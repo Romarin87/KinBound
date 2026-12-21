@@ -1,0 +1,8 @@
+{
+  "tag": "allenoate_scis",
+  "n_atoms": 13,
+  "method": "DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF CPCM(Toluene)",
+  "terminated": true,
+  "e_dlpno_ccsdt_tzvp_tol_eh": -343.971655039345,
+  "wall_sec": 106.74
+}

@@ -1,0 +1,3130 @@
+{
+  "claisen": {
+    "conformers::C_000": {
+      "bucket": "conformers",
+      "label": "C_000",
+      "dir": "C_000",
+      "wall_sec_json": 943.52,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 833.97,
+        "sp_gas": 51.52,
+        "sp_solv": 57.74,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 943.23
+    },
+    "conformers::C_001": {
+      "bucket": "conformers",
+      "label": "C_001",
+      "dir": "C_001",
+      "wall_sec_json": 931.45,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 824.49,
+        "sp_gas": 48.98,
+        "sp_solv": 53.84,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 927.31
+    },
+    "conformers::C_010": {
+      "bucket": "conformers",
+      "label": "C_010",
+      "dir": "C_010",
+      "wall_sec_json": 1127.06,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1010.78,
+        "sp_gas": 54.8,
+        "sp_solv": 60.94,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1126.52
+    },
+    "conformers::C_011": {
+      "bucket": "conformers",
+      "label": "C_011",
+      "dir": "C_011",
+      "wall_sec_json": 1082.67,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 972.51,
+        "sp_gas": 53.22,
+        "sp_solv": 56.63,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1082.36
+    },
+    "conformers::C_100": {
+      "bucket": "conformers",
+      "label": "C_100",
+      "dir": "C_100",
+      "wall_sec_json": 1711.81,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1604.29,
+        "sp_gas": 52.21,
+        "sp_solv": 55.06,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1711.56
+    },
+    "conformers::C_101": {
+      "bucket": "conformers",
+      "label": "C_101",
+      "dir": "C_101",
+      "wall_sec_json": 1050.82,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 940.89,
+        "sp_gas": 52.77,
+        "sp_solv": 56.58,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1050.24
+    },
+    "conformers::C_110": {
+      "bucket": "conformers",
+      "label": "C_110",
+      "dir": "C_110",
+      "wall_sec_json": 1197.54,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1096.6,
+        "sp_gas": 50.18,
+        "sp_solv": 50.56,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1197.34
+    },
+    "conformers::C_111": {
+      "bucket": "conformers",
+      "label": "C_111",
+      "dir": "C_111",
+      "wall_sec_json": 1283.06,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1179.91,
+        "sp_gas": 48.87,
+        "sp_solv": 54.0,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1282.78
+    },
+    "exchange_ts::TS_000_001_allyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_001_allyl",
+      "dir": "TS_000_001_allyl",
+      "wall_sec_json": 1842.83,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 716.68,
+        "opt_freq": 1024.62,
+        "sp_gas": 49.2,
+        "sp_solv": 52.09,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1842.59
+    },
+    "exchange_ts::TS_000_010_CO": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_010_CO",
+      "dir": "TS_000_010_CO",
+      "wall_sec_json": 3775.01,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1180.71,
+        "opt_freq": 1195.68,
+        "sp_gas": 52.58,
+        "sp_solv": 59.89,
+        "endpoints": 1285.82,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3774.68
+    },
+    "exchange_ts::TS_000_100_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_100_EZ",
+      "dir": "TS_000_100_EZ_fix2",
+      "wall_sec_json": 5682.97,
+      "stages_sec": {
+        "guess_neb": 1046.31,
+        "con_opt": 971.94,
+        "opt_freq": 1627.33,
+        "sp_gas": 47.72,
+        "sp_solv": 50.92,
+        "endpoints": 1936.89,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5681.11
+    },
+    "exchange_ts::TS_001_011_CO": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_011_CO",
+      "dir": "TS_001_011_CO",
+      "wall_sec_json": 2574.26,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 765.01,
+        "opt_freq": 830.8,
+        "sp_gas": 55.26,
+        "sp_solv": 58.77,
+        "endpoints": 864.08,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2573.92
+    },
+    "exchange_ts::TS_010_011_allyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_011_allyl",
+      "dir": "TS_010_011_allyl_fix3b",
+      "wall_sec_json": 1974.35,
+      "stages_sec": {
+        "guess_neb": 227.69,
+        "con_opt": 350.82,
+        "opt_freq": 632.62,
+        "sp_gas": 52.07,
+        "sp_solv": 55.28,
+        "endpoints": 655.18,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1973.66
+    },
+    "exchange_ts::TS_100_101_allyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_101_allyl",
+      "dir": "TS_100_101_allyl",
+      "wall_sec_json": 2548.69,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 718.07,
+        "opt_freq": 584.4,
+        "sp_gas": 47.54,
+        "sp_solv": 50.74,
+        "endpoints": 1144.96,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2545.71
+    },
+    "exchange_ts::TS_001_101_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_101_EZ",
+      "dir": "TS_001_101_EZ_fix2",
+      "wall_sec_json": 5576.42,
+      "stages_sec": {
+        "guess_neb": 591.44,
+        "con_opt": 1027.24,
+        "opt_freq": 2744.13,
+        "sp_gas": 57.93,
+        "sp_solv": 60.58,
+        "endpoints": 1089.99,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5571.31
+    },
+    "exchange_ts::TS_010_110_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_110_EZ",
+      "dir": "TS_010_110_EZ_fix2",
+      "wall_sec_json": 6077.39,
+      "stages_sec": {
+        "guess_neb": 1199.79,
+        "con_opt": 704.28,
+        "opt_freq": 2220.04,
+        "sp_gas": 52.29,
+        "sp_solv": 55.51,
+        "endpoints": 1843.94,
+        "other": 0.0
+      },
+      "stages_sum_sec": 6075.85
+    },
+    "exchange_ts::TS_011_111_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_011_111_EZ",
+      "dir": "TS_011_111_EZ_fix2",
+      "wall_sec_json": 6357.16,
+      "stages_sec": {
+        "guess_neb": 1302.5,
+        "con_opt": 1003.85,
+        "opt_freq": 2774.74,
+        "sp_gas": 52.82,
+        "sp_solv": 56.77,
+        "endpoints": 1162.06,
+        "other": 0.0
+      },
+      "stages_sum_sec": 6352.74
+    },
+    "exchange_ts::TS_100_110_CO": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_110_CO",
+      "dir": "TS_100_110_CO",
+      "wall_sec_json": 3394.36,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1074.67,
+        "opt_freq": 991.23,
+        "sp_gas": 47.39,
+        "sp_solv": 54.98,
+        "endpoints": 1225.5,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3393.77
+    },
+    "exchange_ts::TS_101_111_CO": {
+      "bucket": "exchange_ts",
+      "label": "TS_101_111_CO",
+      "dir": "TS_101_111_CO",
+      "wall_sec_json": 3557.25,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1285.91,
+        "opt_freq": 1181.02,
+        "sp_gas": 54.04,
+        "sp_solv": 56.6,
+        "endpoints": 979.3,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3556.87
+    },
+    "exchange_ts::TS_110_111_allyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_110_111_allyl",
+      "dir": "TS_110_111_allyl",
+      "wall_sec_json": 2568.77,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1386.5,
+        "opt_freq": 1072.81,
+        "sp_gas": 51.32,
+        "sp_solv": 57.71,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2568.34
+    },
+    "claisen_ts::CLAISEN_E_chair": {
+      "bucket": "claisen_ts",
+      "label": "CLAISEN_E_chair",
+      "dir": "CLAISEN_E_chair",
+      "wall_sec_json": 4743.61,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1449.21,
+        "opt_freq": 854.88,
+        "sp_gas": 62.38,
+        "sp_solv": 66.53,
+        "endpoints": 2309.47,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4742.47
+    },
+    "claisen_ts::CLAISEN_Z_chair": {
+      "bucket": "claisen_ts",
+      "label": "CLAISEN_Z_chair",
+      "dir": "CLAISEN_Z_chair",
+      "wall_sec_json": 4284.14,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1254.8,
+        "opt_freq": 819.44,
+        "sp_gas": 62.78,
+        "sp_solv": 65.99,
+        "endpoints": 2080.81,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4283.82
+    },
+    "claisen_ts::CLAISEN_E_boat": {
+      "bucket": "claisen_ts",
+      "label": "CLAISEN_E_boat",
+      "dir": "CLAISEN_E_boat",
+      "wall_sec_json": 5713.47,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1547.21,
+        "opt_freq": 929.61,
+        "sp_gas": 64.45,
+        "sp_solv": 66.46,
+        "endpoints": 3103.78,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5711.51
+    },
+    "claisen_ts::CLAISEN_Z_boat": {
+      "bucket": "claisen_ts",
+      "label": "CLAISEN_Z_boat",
+      "dir": "CLAISEN_Z_boat",
+      "wall_sec_json": 5990.06,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1641.9,
+        "opt_freq": 1931.2,
+        "sp_gas": 63.33,
+        "sp_solv": 65.93,
+        "endpoints": 2286.71,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5989.07
+    }
+  },
+  "proline": {
+    "monomer::monomer": {
+      "bucket": "monomer",
+      "dir": null,
+      "wall_sec_json": 285.09,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 0.0,
+        "sp_gas": 0.0,
+        "sp_solv": 0.0,
+        "endpoints": 0.0,
+        "other": 0.0
+      }
+    },
+    "conformers::C_000": {
+      "bucket": "conformers",
+      "label": "C_000",
+      "dir": "C_000",
+      "wall_sec_json": 805.97,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 710.82,
+        "sp_gas": 47.14,
+        "sp_solv": 47.71,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 805.67
+    },
+    "conformers::C_001": {
+      "bucket": "conformers",
+      "label": "C_001",
+      "dir": "C_001",
+      "wall_sec_json": 891.18,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 799.94,
+        "sp_gas": 42.99,
+        "sp_solv": 47.67,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 890.6
+    },
+    "conformers::C_010": {
+      "bucket": "conformers",
+      "label": "C_010",
+      "dir": "C_010",
+      "wall_sec_json": 750.05,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 649.35,
+        "sp_gas": 46.26,
+        "sp_solv": 54.21,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 749.82
+    },
+    "conformers::C_011": {
+      "bucket": "conformers",
+      "label": "C_011",
+      "dir": "C_011",
+      "wall_sec_json": 778.23,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 685.66,
+        "sp_gas": 43.29,
+        "sp_solv": 49.09,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 778.04
+    },
+    "conformers::C_100": {
+      "bucket": "conformers",
+      "label": "C_100",
+      "dir": "C_100",
+      "wall_sec_json": 701.18,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 609.24,
+        "sp_gas": 43.35,
+        "sp_solv": 48.37,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 700.96
+    },
+    "conformers::C_101": {
+      "bucket": "conformers",
+      "label": "C_101",
+      "dir": "C_101",
+      "wall_sec_json": 717.59,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 625.29,
+        "sp_gas": 43.66,
+        "sp_solv": 48.3,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 717.25
+    },
+    "conformers::C_110": {
+      "bucket": "conformers",
+      "label": "C_110",
+      "dir": "C_110",
+      "wall_sec_json": 876.71,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 781.89,
+        "sp_gas": 44.17,
+        "sp_solv": 49.69,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 875.75
+    },
+    "conformers::C_111": {
+      "bucket": "conformers",
+      "label": "C_111",
+      "dir": "C_111",
+      "wall_sec_json": 781.93,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 688.6,
+        "sp_gas": 44.36,
+        "sp_solv": 48.68,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 781.64
+    },
+    "exchange_ts::TS_001_011_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_011_CN",
+      "dir": "TS_001_011_CN",
+      "wall_sec_json": 2121.97,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 540.46,
+        "opt_freq": 765.86,
+        "sp_gas": 40.67,
+        "sp_solv": 42.15,
+        "endpoints": 732.55,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2121.69
+    },
+    "exchange_ts::TS_000_001_COOH": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_001_COOH",
+      "dir": "TS_000_001_COOH_fix3b",
+      "wall_sec_json": 2173.29,
+      "stages_sec": {
+        "guess_neb": 103.31,
+        "con_opt": 410.99,
+        "opt_freq": 357.94,
+        "sp_gas": 43.69,
+        "sp_solv": 46.86,
+        "endpoints": 1209.52,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2172.31
+    },
+    "exchange_ts::TS_000_010_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_010_CN",
+      "dir": "TS_000_010_CN",
+      "wall_sec_json": 2896.74,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 576.99,
+        "opt_freq": 870.23,
+        "sp_gas": 44.44,
+        "sp_solv": 49.16,
+        "endpoints": 1354.51,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2895.33
+    },
+    "exchange_ts::TS_000_100_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_100_EZ",
+      "dir": "TS_000_100_EZ_fix2",
+      "wall_sec_json": 3622.79,
+      "stages_sec": {
+        "guess_neb": 431.5,
+        "con_opt": 518.08,
+        "opt_freq": 1378.54,
+        "sp_gas": 53.86,
+        "sp_solv": 51.08,
+        "endpoints": 1188.8,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3621.86
+    },
+    "exchange_ts::TS_001_101_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_101_EZ",
+      "dir": "TS_001_101_EZ_fix2",
+      "wall_sec_json": 4098.83,
+      "stages_sec": {
+        "guess_neb": 332.26,
+        "con_opt": 532.04,
+        "opt_freq": 1732.95,
+        "sp_gas": 55.21,
+        "sp_solv": 52.51,
+        "endpoints": 1391.26,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4096.23
+    },
+    "exchange_ts::TS_010_011_COOH": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_011_COOH",
+      "dir": "TS_010_011_COOH",
+      "wall_sec_json": 3329.36,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 568.88,
+        "opt_freq": 1072.09,
+        "sp_gas": 44.8,
+        "sp_solv": 49.71,
+        "endpoints": 1592.65,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3328.13
+    },
+    "exchange_ts::TS_010_110_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_110_EZ",
+      "dir": "TS_010_110_EZ_fix2",
+      "wall_sec_json": 3639.32,
+      "stages_sec": {
+        "guess_neb": 776.2,
+        "con_opt": 604.75,
+        "opt_freq": 1405.89,
+        "sp_gas": 55.07,
+        "sp_solv": 56.46,
+        "endpoints": 740.19,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3638.56
+    },
+    "exchange_ts::TS_011_111_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_011_111_EZ",
+      "dir": "TS_011_111_EZ_fix2",
+      "wall_sec_json": 3567.34,
+      "stages_sec": {
+        "guess_neb": 717.76,
+        "con_opt": 461.63,
+        "opt_freq": 1492.95,
+        "sp_gas": 55.21,
+        "sp_solv": 55.34,
+        "endpoints": 783.59,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3566.48
+    },
+    "exchange_ts::TS_100_101_COOH": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_101_COOH",
+      "dir": "TS_100_101_COOH",
+      "wall_sec_json": 2583.47,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 458.3,
+        "opt_freq": 1126.49,
+        "sp_gas": 43.91,
+        "sp_solv": 48.63,
+        "endpoints": 905.84,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2583.17
+    },
+    "exchange_ts::TS_110_111_COOH": {
+      "bucket": "exchange_ts",
+      "label": "TS_110_111_COOH",
+      "dir": "TS_110_111_COOH_fix3b",
+      "wall_sec_json": 2173.42,
+      "stages_sec": {
+        "guess_neb": 124.4,
+        "con_opt": 595.3,
+        "opt_freq": 351.24,
+        "sp_gas": 44.91,
+        "sp_solv": 48.66,
+        "endpoints": 1007.27,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2171.78
+    },
+    "exchange_ts::TS_100_110_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_110_CN",
+      "dir": "TS_100_110_CN_fix2",
+      "wall_sec_json": 3062.4,
+      "stages_sec": {
+        "guess_neb": 361.94,
+        "con_opt": 1001.57,
+        "opt_freq": 441.35,
+        "sp_gas": 46.38,
+        "sp_solv": 48.48,
+        "endpoints": 1161.95,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3061.67
+    },
+    "exchange_ts::TS_101_111_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_101_111_CN",
+      "dir": "TS_101_111_CN",
+      "wall_sec_json": 3751.18,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1177.73,
+        "opt_freq": 1097.57,
+        "sp_gas": 41.9,
+        "sp_solv": 48.78,
+        "endpoints": 1384.62,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3750.6
+    },
+    "michael_ts::MICHAEL_000_cooh_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_000_cooh_face",
+      "dir": "MICHAEL_000_cooh_face",
+      "wall_sec_json": 11590.0,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6236.34,
+        "opt_freq": 1170.06,
+        "sp_gas": 163.59,
+        "sp_solv": 153.91,
+        "endpoints": 3865.04,
+        "other": 0.0
+      },
+      "stages_sum_sec": 11588.94
+    },
+    "michael_ts::MICHAEL_000_open_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_000_open_face",
+      "dir": "MICHAEL_000_open_face",
+      "wall_sec_json": 11701.44,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6383.51,
+        "opt_freq": 2141.39,
+        "sp_gas": 155.45,
+        "sp_solv": 140.05,
+        "endpoints": 2879.99,
+        "other": 0.0
+      },
+      "stages_sum_sec": 11700.39
+    },
+    "michael_ts::MICHAEL_010_open_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_010_open_face",
+      "dir": "MICHAEL_010_open_face",
+      "wall_sec_json": 12041.1,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6398.09,
+        "opt_freq": 2007.11,
+        "sp_gas": 139.65,
+        "sp_solv": 143.33,
+        "endpoints": 3351.02,
+        "other": 0.0
+      },
+      "stages_sum_sec": 12039.2
+    },
+    "michael_ts::MICHAEL_110_open_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_110_open_face",
+      "dir": "MICHAEL_110_open_face",
+      "wall_sec_json": 12688.8,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6628.49,
+        "opt_freq": 2334.89,
+        "sp_gas": 144.08,
+        "sp_solv": 127.72,
+        "endpoints": 3451.44,
+        "other": 0.0
+      },
+      "stages_sum_sec": 12686.62
+    },
+    "michael_ts::MICHAEL_100_cooh_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_100_cooh_face",
+      "dir": "MICHAEL_100_cooh_face",
+      "wall_sec_json": 13736.59,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7338.07,
+        "opt_freq": 2338.39,
+        "sp_gas": 149.42,
+        "sp_solv": 133.76,
+        "endpoints": 3775.05,
+        "other": 0.0
+      },
+      "stages_sum_sec": 13734.69
+    },
+    "michael_ts::MICHAEL_100_open_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_100_open_face",
+      "dir": "MICHAEL_100_open_face",
+      "wall_sec_json": 13474.14,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7060.35,
+        "opt_freq": 2154.26,
+        "sp_gas": 142.48,
+        "sp_solv": 137.89,
+        "endpoints": 3978.27,
+        "other": 0.0
+      },
+      "stages_sum_sec": 13473.25
+    },
+    "michael_ts::MICHAEL_010_cooh_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_010_cooh_face",
+      "dir": "MICHAEL_010_cooh_face",
+      "wall_sec_json": 15420.02,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7487.06,
+        "opt_freq": 2223.84,
+        "sp_gas": 146.19,
+        "sp_solv": 160.87,
+        "endpoints": 5400.97,
+        "other": 0.0
+      },
+      "stages_sum_sec": 15418.93
+    },
+    "michael_ts::MICHAEL_110_cooh_face": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_110_cooh_face",
+      "dir": "MICHAEL_110_cooh_face",
+      "wall_sec_json": 19823.61,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7448.49,
+        "opt_freq": 8068.19,
+        "sp_gas": 157.82,
+        "sp_solv": 139.93,
+        "endpoints": 4007.76,
+        "other": 0.0
+      },
+      "stages_sum_sec": 19822.19
+    }
+  },
+  "hayashi": {
+    "monomer::monomer": {
+      "bucket": "monomer",
+      "dir": null,
+      "wall_sec_json": 281.48,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 0.0,
+        "sp_gas": 0.0,
+        "sp_solv": 0.0,
+        "endpoints": 0.0,
+        "other": 0.0
+      }
+    },
+    "conformers::C_000": {
+      "bucket": "conformers",
+      "label": "C_000",
+      "dir": "C_000",
+      "wall_sec_json": 4548.23,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 3667.51,
+        "sp_gas": 408.29,
+        "sp_solv": 466.92,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4542.72
+    },
+    "conformers::C_010": {
+      "bucket": "conformers",
+      "label": "C_010",
+      "dir": "C_010",
+      "wall_sec_json": 4335.71,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 3486.26,
+        "sp_gas": 412.94,
+        "sp_solv": 430.78,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4329.98
+    },
+    "conformers::C_001": {
+      "bucket": "conformers",
+      "label": "C_001",
+      "dir": "C_001",
+      "wall_sec_json": 4867.24,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4010.04,
+        "sp_gas": 412.7,
+        "sp_solv": 437.82,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4860.56
+    },
+    "conformers::C_100": {
+      "bucket": "conformers",
+      "label": "C_100",
+      "dir": "C_100",
+      "wall_sec_json": 4924.42,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4066.99,
+        "sp_gas": 415.52,
+        "sp_solv": 436.65,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4919.16
+    },
+    "conformers::C_101": {
+      "bucket": "conformers",
+      "label": "C_101",
+      "dir": "C_101",
+      "wall_sec_json": 5643.39,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4811.07,
+        "sp_gas": 410.3,
+        "sp_solv": 416.84,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5638.21
+    },
+    "conformers::C_111": {
+      "bucket": "conformers",
+      "label": "C_111",
+      "dir": "C_111_fix2",
+      "wall_sec_json": 5355.85,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4523.42,
+        "sp_gas": 414.81,
+        "sp_solv": 411.6,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5349.83
+    },
+    "conformers::C_110": {
+      "bucket": "conformers",
+      "label": "C_110",
+      "dir": "C_110",
+      "wall_sec_json": 5850.06,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4985.44,
+        "sp_gas": 418.48,
+        "sp_solv": 439.69,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5843.61
+    },
+    "conformers::C_011": {
+      "bucket": "conformers",
+      "label": "C_011",
+      "dir": "C_011_fix2",
+      "wall_sec_json": 4173.78,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 3340.44,
+        "sp_gas": 407.04,
+        "sp_solv": 416.64,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4164.12
+    },
+    "exchange_ts::TS_000_010_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_010_CN",
+      "dir": "TS_000_010_CN",
+      "wall_sec_json": 18744.71,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6039.21,
+        "opt_freq": 3305.97,
+        "sp_gas": 518.3,
+        "sp_solv": 435.47,
+        "endpoints": 8439.64,
+        "other": 0.0
+      },
+      "stages_sum_sec": 18738.59
+    },
+    "exchange_ts::TS_001_011_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_011_CN",
+      "dir": "TS_001_011_CN",
+      "wall_sec_json": 18527.17,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3954.14,
+        "opt_freq": 6052.33,
+        "sp_gas": 415.68,
+        "sp_solv": 468.78,
+        "endpoints": 7630.63,
+        "other": 0.0
+      },
+      "stages_sum_sec": 18521.56
+    },
+    "exchange_ts::TS_010_011_C1C8": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_011_C1C8",
+      "dir": "TS_010_011_C1C8",
+      "wall_sec_json": 22709.96,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 4908.05,
+        "opt_freq": 4167.06,
+        "sp_gas": 411.5,
+        "sp_solv": 429.45,
+        "endpoints": 12789.53,
+        "other": 0.0
+      },
+      "stages_sum_sec": 22705.59
+    },
+    "exchange_ts::TS_100_101_C1C8": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_101_C1C8",
+      "dir": "TS_100_101_C1C8",
+      "wall_sec_json": 22112.5,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3088.98,
+        "opt_freq": 6223.51,
+        "sp_gas": 403.67,
+        "sp_solv": 424.06,
+        "endpoints": 11964.28,
+        "other": 0.0
+      },
+      "stages_sum_sec": 22104.5
+    },
+    "exchange_ts::TS_000_001_C1C8": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_001_C1C8",
+      "dir": "TS_000_001_C1C8",
+      "wall_sec_json": 25908.9,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2423.59,
+        "opt_freq": 8997.18,
+        "sp_gas": 404.18,
+        "sp_solv": 422.05,
+        "endpoints": 13654.17,
+        "other": 0.0
+      },
+      "stages_sum_sec": 25901.17
+    },
+    "exchange_ts::TS_011_111_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_011_111_EZ",
+      "dir": "TS_011_111_EZ_fix2",
+      "wall_sec_json": 96273.15,
+      "stages_sec": {
+        "guess_neb": 588.6,
+        "con_opt": 3300.31,
+        "opt_freq": 91514.23,
+        "sp_gas": 437.54,
+        "sp_solv": 421.28,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 96261.96
+    },
+    "exchange_ts::TS_110_111_C1C8": {
+      "bucket": "exchange_ts",
+      "label": "TS_110_111_C1C8",
+      "dir": "TS_110_111_C1C8",
+      "wall_sec_json": 24500.08,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2989.3,
+        "opt_freq": 6330.04,
+        "sp_gas": 417.11,
+        "sp_solv": 443.91,
+        "endpoints": 14311.68,
+        "other": 0.0
+      },
+      "stages_sum_sec": 24492.04
+    },
+    "exchange_ts::TS_001_101_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_001_101_EZ",
+      "dir": "TS_001_101_EZ_fix2",
+      "wall_sec_json": 26896.83,
+      "stages_sec": {
+        "guess_neb": 415.0,
+        "con_opt": 5212.78,
+        "opt_freq": 11591.51,
+        "sp_gas": 536.08,
+        "sp_solv": 491.85,
+        "endpoints": 8648.68,
+        "other": 0.0
+      },
+      "stages_sum_sec": 26895.9
+    },
+    "exchange_ts::TS_100_110_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_100_110_CN",
+      "dir": "TS_100_110_CN_fix2",
+      "wall_sec_json": 39363.4,
+      "stages_sec": {
+        "guess_neb": 1073.44,
+        "con_opt": 4590.73,
+        "opt_freq": 27915.03,
+        "sp_gas": 407.81,
+        "sp_solv": 422.47,
+        "endpoints": 4952.84,
+        "other": 0.0
+      },
+      "stages_sum_sec": 39362.32
+    },
+    "exchange_ts::TS_000_100_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_000_100_EZ",
+      "dir": "TS_000_100_EZ_fix2",
+      "wall_sec_json": 24611.28,
+      "stages_sec": {
+        "guess_neb": 533.42,
+        "con_opt": 2753.6,
+        "opt_freq": 12541.22,
+        "sp_gas": 446.9,
+        "sp_solv": 437.97,
+        "endpoints": 7896.63,
+        "other": 0.0
+      },
+      "stages_sum_sec": 24609.74
+    },
+    "exchange_ts::TS_010_110_EZ": {
+      "bucket": "exchange_ts",
+      "label": "TS_010_110_EZ",
+      "dir": "TS_010_110_EZ_fix2",
+      "wall_sec_json": 114090.11,
+      "stages_sec": {
+        "guess_neb": 691.31,
+        "con_opt": 8015.45,
+        "opt_freq": 87061.57,
+        "sp_gas": 470.65,
+        "sp_solv": 467.06,
+        "endpoints": 17382.59,
+        "other": 0.0
+      },
+      "stages_sum_sec": 114088.63
+    },
+    "exchange_ts::TS_101_111_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_101_111_CN",
+      "dir": "TS_101_111_CN",
+      "wall_sec_json": 29639.29,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3047.21,
+        "opt_freq": 15489.77,
+        "sp_gas": 411.19,
+        "sp_solv": 430.31,
+        "endpoints": 10253.56,
+        "other": 0.0
+      },
+      "stages_sum_sec": 29632.04
+    },
+    "michael_ts::MICHAEL_001_bulky_Re": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_001_bulky_Re",
+      "dir": "MICHAEL_001_bulky_Re",
+      "wall_sec_json": 51357.76,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 11344.08,
+        "opt_freq": 19723.1,
+        "sp_gas": 749.91,
+        "sp_solv": 721.67,
+        "endpoints": 18802.85,
+        "other": 0.0
+      },
+      "stages_sum_sec": 51341.61
+    },
+    "michael_ts::MICHAEL_001_open_Si": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_001_open_Si",
+      "dir": "MICHAEL_001_open_Si",
+      "wall_sec_json": 33269.72,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9263.33,
+        "opt_freq": 8514.66,
+        "sp_gas": 744.59,
+        "sp_solv": 661.72,
+        "endpoints": 14069.77,
+        "other": 0.0
+      },
+      "stages_sum_sec": 33254.07
+    },
+    "michael_ts::MICHAEL_010_bulky_Re": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_010_bulky_Re",
+      "dir": "MICHAEL_010_bulky_Re",
+      "wall_sec_json": 34125.91,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8621.69,
+        "opt_freq": 8605.94,
+        "sp_gas": 722.06,
+        "sp_solv": 720.09,
+        "endpoints": 15435.4,
+        "other": 0.0
+      },
+      "stages_sum_sec": 34105.18
+    },
+    "michael_ts::MICHAEL_010_open_Si": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_010_open_Si",
+      "dir": "MICHAEL_010_open_Si",
+      "wall_sec_json": 40041.36,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9704.74,
+        "opt_freq": 13843.43,
+        "sp_gas": 753.97,
+        "sp_solv": 708.27,
+        "endpoints": 15017.19,
+        "other": 0.0
+      },
+      "stages_sum_sec": 40027.6
+    },
+    "michael_ts::MICHAEL_101_bulky_Re": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_101_bulky_Re",
+      "dir": "MICHAEL_101_bulky_Re",
+      "wall_sec_json": 33855.69,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8772.03,
+        "opt_freq": 9109.68,
+        "sp_gas": 727.1,
+        "sp_solv": 682.61,
+        "endpoints": 14553.11,
+        "other": 0.0
+      },
+      "stages_sum_sec": 33844.53
+    },
+    "michael_ts::MICHAEL_110_bulky_Re": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_110_bulky_Re",
+      "dir": "MICHAEL_110_bulky_Re",
+      "wall_sec_json": 41528.47,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 10221.9,
+        "opt_freq": 13170.37,
+        "sp_gas": 751.4,
+        "sp_solv": 693.4,
+        "endpoints": 16672.99,
+        "other": 0.0
+      },
+      "stages_sum_sec": 41510.06
+    },
+    "michael_ts::MICHAEL_110_open_Si": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_110_open_Si",
+      "dir": "MICHAEL_110_open_Si",
+      "wall_sec_json": 40579.44,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9719.51,
+        "opt_freq": 12506.95,
+        "sp_gas": 722.37,
+        "sp_solv": 708.46,
+        "endpoints": 16908.12,
+        "other": 0.0
+      },
+      "stages_sum_sec": 40565.41
+    },
+    "michael_ts::MICHAEL_101_open_Si": {
+      "bucket": "michael_ts",
+      "label": "MICHAEL_101_open_Si",
+      "dir": "MICHAEL_101_open_Si_fix2",
+      "wall_sec_json": 41447.97,
+      "stages_sec": {
+        "guess_neb": 231.14,
+        "con_opt": 6316.26,
+        "opt_freq": 13934.84,
+        "sp_gas": 722.32,
+        "sp_solv": 722.71,
+        "endpoints": 19503.43,
+        "other": 0.0
+      },
+      "stages_sum_sec": 41430.7
+    }
+  },
+  "pph3_lu": {
+    "monomers::acrolein": {
+      "bucket": "monomers",
+      "label": "acrolein",
+      "dir": "acrolein",
+      "wall_sec_json": 61.54,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 49.24,
+        "sp_gas": 5.99,
+        "sp_solv": 6.16,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 61.39
+    },
+    "monomers::fumaronitrile": {
+      "bucket": "monomers",
+      "label": "fumaronitrile",
+      "dir": "fumaronitrile",
+      "wall_sec_json": 72.83,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 56.7,
+        "sp_gas": 7.75,
+        "sp_solv": 8.17,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 72.62
+    },
+    "conformers::C_10": {
+      "bucket": "conformers",
+      "label": "C_10",
+      "dir": "C_10",
+      "wall_sec_json": 2708.24,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2051.59,
+        "sp_gas": 318.92,
+        "sp_solv": 334.66,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2705.17
+    },
+    "conformers::C_11": {
+      "bucket": "conformers",
+      "label": "C_11",
+      "dir": "C_11",
+      "wall_sec_json": 2444.28,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1783.16,
+        "sp_gas": 324.56,
+        "sp_solv": 333.68,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2441.4
+    },
+    "conformers::C_00": {
+      "bucket": "conformers",
+      "label": "C_00",
+      "dir": "C_00",
+      "wall_sec_json": 3890.19,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 3217.05,
+        "sp_gas": 318.71,
+        "sp_solv": 351.11,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3886.87
+    },
+    "conformers::C_01": {
+      "bucket": "conformers",
+      "label": "C_01",
+      "dir": "C_01",
+      "wall_sec_json": 5161.31,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 4480.93,
+        "sp_gas": 340.58,
+        "sp_solv": 336.77,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5158.28
+    },
+    "exchange_ts::EX_10_11_est": {
+      "bucket": "exchange_ts",
+      "label": "EX_10_11_est",
+      "dir": "EX_10_11_est",
+      "wall_sec_json": 11138.09,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1837.51,
+        "opt_freq": 4678.93,
+        "sp_gas": 329.28,
+        "sp_solv": 336.96,
+        "endpoints": 3950.93,
+        "other": 0.0
+      },
+      "stages_sum_sec": 11133.61
+    },
+    "exchange_ts::EX_01_11_ZE": {
+      "bucket": "exchange_ts",
+      "label": "EX_01_11_ZE",
+      "dir": "EX_01_11_ZE_fix3b",
+      "wall_sec_json": 31853.3,
+      "stages_sec": {
+        "guess_neb": 522.95,
+        "con_opt": 3047.77,
+        "opt_freq": 21417.24,
+        "sp_gas": 345.42,
+        "sp_solv": 356.9,
+        "endpoints": 6160.72,
+        "other": 0.0
+      },
+      "stages_sum_sec": 31851.0
+    },
+    "exchange_ts::EX_00_10_ZE": {
+      "bucket": "exchange_ts",
+      "label": "EX_00_10_ZE",
+      "dir": "EX_00_10_ZE_fix3b",
+      "wall_sec_json": 16935.1,
+      "stages_sec": {
+        "guess_neb": 520.12,
+        "con_opt": 1629.11,
+        "opt_freq": 8958.04,
+        "sp_gas": 350.55,
+        "sp_solv": 347.61,
+        "endpoints": 5127.96,
+        "other": 0.0
+      },
+      "stages_sum_sec": 16933.39
+    },
+    "exchange_ts::EX_00_01_est": {
+      "bucket": "exchange_ts",
+      "label": "EX_00_01_est",
+      "dir": "EX_00_01_est",
+      "wall_sec_json": 29105.05,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2755.73,
+        "opt_freq": 17868.64,
+        "sp_gas": 347.5,
+        "sp_solv": 358.08,
+        "endpoints": 7770.24,
+        "other": 0.0
+      },
+      "stages_sum_sec": 29100.19
+    },
+    "chemical_ts::CHEM_acrolein_00_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_00_gamma",
+      "dir": "CHEM_acrolein_00_gamma",
+      "wall_sec_json": 21150.35,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 5479.28,
+        "opt_freq": 6461.67,
+        "sp_gas": 505.1,
+        "sp_solv": 527.45,
+        "endpoints": 8165.09,
+        "other": 0.0
+      },
+      "stages_sum_sec": 21138.59
+    },
+    "chemical_ts::CHEM_acrolein_00_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_00_alpha",
+      "dir": "CHEM_acrolein_00_alpha",
+      "wall_sec_json": 22923.63,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6371.5,
+        "opt_freq": 7170.39,
+        "sp_gas": 526.53,
+        "sp_solv": 547.92,
+        "endpoints": 8296.13,
+        "other": 0.0
+      },
+      "stages_sum_sec": 22912.47
+    },
+    "chemical_ts::CHEM_fumaronitrile_11_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_11_alpha",
+      "dir": "CHEM_fumaronitrile_11_alpha",
+      "wall_sec_json": 18553.12,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6643.31,
+        "opt_freq": 4568.78,
+        "sp_gas": 533.1,
+        "sp_solv": 527.59,
+        "endpoints": 6262.97,
+        "other": 0.0
+      },
+      "stages_sum_sec": 18535.75
+    },
+    "chemical_ts::CHEM_acrolein_11_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_11_gamma",
+      "dir": "CHEM_acrolein_11_gamma",
+      "wall_sec_json": 21205.23,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 4614.21,
+        "opt_freq": 6199.9,
+        "sp_gas": 466.58,
+        "sp_solv": 513.01,
+        "endpoints": 9403.33,
+        "other": 0.0
+      },
+      "stages_sum_sec": 21197.03
+    },
+    "chemical_ts::CHEM_acrolein_01_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_01_gamma",
+      "dir": "CHEM_acrolein_01_gamma",
+      "wall_sec_json": 26594.89,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9070.4,
+        "opt_freq": 6738.9,
+        "sp_gas": 511.78,
+        "sp_solv": 537.47,
+        "endpoints": 9726.56,
+        "other": 0.0
+      },
+      "stages_sum_sec": 26585.11
+    },
+    "chemical_ts::CHEM_fumaronitrile_10_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_10_gamma",
+      "dir": "CHEM_fumaronitrile_10_gamma",
+      "wall_sec_json": 22660.38,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7400.55,
+        "opt_freq": 4236.01,
+        "sp_gas": 487.2,
+        "sp_solv": 506.55,
+        "endpoints": 10021.58,
+        "other": 0.0
+      },
+      "stages_sum_sec": 22651.89
+    },
+    "chemical_ts::CHEM_fumaronitrile_11_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_11_gamma",
+      "dir": "CHEM_fumaronitrile_11_gamma",
+      "wall_sec_json": 22760.57,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 5944.6,
+        "opt_freq": 3837.59,
+        "sp_gas": 538.43,
+        "sp_solv": 568.55,
+        "endpoints": 11858.7,
+        "other": 0.0
+      },
+      "stages_sum_sec": 22747.87
+    },
+    "chemical_ts::CHEM_acrolein_10_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_10_alpha",
+      "dir": "CHEM_acrolein_10_alpha_fix3",
+      "wall_sec_json": 29912.65,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3209.59,
+        "opt_freq": 10978.6,
+        "sp_gas": 488.94,
+        "sp_solv": 517.94,
+        "endpoints": 14711.71,
+        "other": 0.0
+      },
+      "stages_sum_sec": 29906.78
+    },
+    "chemical_ts::CHEM_fumaronitrile_00_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_00_alpha",
+      "dir": "CHEM_fumaronitrile_00_alpha",
+      "wall_sec_json": 24658.08,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8231.46,
+        "opt_freq": 6605.03,
+        "sp_gas": 565.29,
+        "sp_solv": 557.68,
+        "endpoints": 8685.33,
+        "other": 0.0
+      },
+      "stages_sum_sec": 24644.79
+    },
+    "chemical_ts::CHEM_acrolein_01_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_01_alpha",
+      "dir": "CHEM_acrolein_01_alpha",
+      "wall_sec_json": 42990.28,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9282.48,
+        "opt_freq": 24336.33,
+        "sp_gas": 598.12,
+        "sp_solv": 518.47,
+        "endpoints": 8246.18,
+        "other": 0.0
+      },
+      "stages_sum_sec": 42981.58
+    },
+    "chemical_ts::CHEM_acrolein_10_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_10_gamma",
+      "dir": "CHEM_acrolein_10_gamma",
+      "wall_sec_json": 33157.43,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6445.29,
+        "opt_freq": 12312.18,
+        "sp_gas": 506.4,
+        "sp_solv": 532.74,
+        "endpoints": 13209.58,
+        "other": 0.0
+      },
+      "stages_sum_sec": 33006.19
+    },
+    "chemical_ts::CHEM_acrolein_11_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_acrolein_11_alpha",
+      "dir": "CHEM_acrolein_11_alpha",
+      "wall_sec_json": 47434.4,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8393.73,
+        "opt_freq": 31302.35,
+        "sp_gas": 492.57,
+        "sp_solv": 513.87,
+        "endpoints": 6710.5,
+        "other": 0.0
+      },
+      "stages_sum_sec": 47413.02
+    },
+    "chemical_ts::CHEM_fumaronitrile_00_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_00_gamma",
+      "dir": "CHEM_fumaronitrile_00_gamma",
+      "wall_sec_json": 30575.89,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 9927.97,
+        "opt_freq": 6909.2,
+        "sp_gas": 533.15,
+        "sp_solv": 556.81,
+        "endpoints": 12638.13,
+        "other": 0.0
+      },
+      "stages_sum_sec": 30565.26
+    },
+    "chemical_ts::CHEM_fumaronitrile_01_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_01_alpha",
+      "dir": "CHEM_fumaronitrile_01_alpha",
+      "wall_sec_json": 31747.58,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 10797.85,
+        "opt_freq": 8064.38,
+        "sp_gas": 584.79,
+        "sp_solv": 584.63,
+        "endpoints": 11697.69,
+        "other": 0.0
+      },
+      "stages_sum_sec": 31729.34
+    },
+    "chemical_ts::CHEM_fumaronitrile_01_gamma": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_01_gamma",
+      "dir": "CHEM_fumaronitrile_01_gamma",
+      "wall_sec_json": 26175.31,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 6855.26,
+        "opt_freq": 7413.45,
+        "sp_gas": 553.51,
+        "sp_solv": 553.88,
+        "endpoints": 10785.12,
+        "other": 0.0
+      },
+      "stages_sum_sec": 26161.22
+    },
+    "chemical_ts::CHEM_fumaronitrile_10_alpha": {
+      "bucket": "chemical_ts",
+      "label": "CHEM_fumaronitrile_10_alpha",
+      "dir": "CHEM_fumaronitrile_10_alpha_fix2",
+      "wall_sec_json": 26309.09,
+      "stages_sec": {
+        "guess_neb": 847.61,
+        "con_opt": 3446.4,
+        "opt_freq": 20957.25,
+        "sp_gas": 505.81,
+        "sp_solv": 533.47,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 26290.54
+    }
+  },
+  "germacrene": {
+    "conformers::DD_iso0": {
+      "bucket": "conformers",
+      "label": "DD_iso0",
+      "dir": "DD_iso0",
+      "wall_sec_json": 1310.85,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1045.16,
+        "sp_gas": 128.62,
+        "sp_solv": 134.19,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1307.97
+    },
+    "conformers::DD_iso1": {
+      "bucket": "conformers",
+      "label": "DD_iso1",
+      "dir": "DD_iso1",
+      "wall_sec_json": 1240.19,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 969.64,
+        "sp_gas": 130.44,
+        "sp_solv": 137.5,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1237.58
+    },
+    "conformers::DU_iso0": {
+      "bucket": "conformers",
+      "label": "DU_iso0",
+      "dir": "DU_iso0",
+      "wall_sec_json": 1441.47,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1194.56,
+        "sp_gas": 120.36,
+        "sp_solv": 124.73,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1439.65
+    },
+    "conformers::DU_iso1": {
+      "bucket": "conformers",
+      "label": "DU_iso1",
+      "dir": "DU_iso1",
+      "wall_sec_json": 1635.49,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1386.57,
+        "sp_gas": 120.79,
+        "sp_solv": 126.08,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1633.44
+    },
+    "conformers::UD_iso0": {
+      "bucket": "conformers",
+      "label": "UD_iso0",
+      "dir": "UD_iso0",
+      "wall_sec_json": 2968.47,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2719.52,
+        "sp_gas": 120.78,
+        "sp_solv": 126.06,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2966.36
+    },
+    "conformers::UD_iso1": {
+      "bucket": "conformers",
+      "label": "UD_iso1",
+      "dir": "UD_iso1",
+      "wall_sec_json": 1772.75,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1508.94,
+        "sp_gas": 128.66,
+        "sp_solv": 132.88,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1770.48
+    },
+    "conformers::UU_iso0": {
+      "bucket": "conformers",
+      "label": "UU_iso0",
+      "dir": "UU_iso0",
+      "wall_sec_json": 1142.37,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 895.05,
+        "sp_gas": 119.98,
+        "sp_solv": 125.46,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1140.49
+    },
+    "conformers::UU_iso1": {
+      "bucket": "conformers",
+      "label": "UU_iso1",
+      "dir": "UU_iso1",
+      "wall_sec_json": 1198.51,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 942.23,
+        "sp_gas": 128.52,
+        "sp_solv": 125.85,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 1196.6
+    },
+    "flip_ts::ISO_DD_0_to_1": {
+      "bucket": "flip_ts",
+      "label": "ISO_DD_0_to_1",
+      "dir": "ISO_DD_0_to_1",
+      "wall_sec_json": 3419.14,
+      "stages_sec": {
+        "guess_neb": 173.11,
+        "con_opt": 0.0,
+        "opt_freq": 1196.01,
+        "sp_gas": 122.57,
+        "sp_solv": 134.18,
+        "endpoints": 1792.28,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3418.15
+    },
+    "flip_ts::ISO_UU_0_to_1": {
+      "bucket": "flip_ts",
+      "label": "ISO_UU_0_to_1",
+      "dir": "ISO_UU_0_to_1",
+      "wall_sec_json": 3840.32,
+      "stages_sec": {
+        "guess_neb": 208.55,
+        "con_opt": 0.0,
+        "opt_freq": 1206.98,
+        "sp_gas": 126.21,
+        "sp_solv": 131.56,
+        "endpoints": 2164.77,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3838.07
+    },
+    "flip_ts::FLIP_DU_to_DD": {
+      "bucket": "flip_ts",
+      "label": "FLIP_DU_to_DD",
+      "dir": "FLIP_DU_to_DD",
+      "wall_sec_json": 5354.35,
+      "stages_sec": {
+        "guess_neb": 379.7,
+        "con_opt": 0.0,
+        "opt_freq": 1202.0,
+        "sp_gas": 119.91,
+        "sp_solv": 124.25,
+        "endpoints": 3527.53,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5353.39
+    },
+    "flip_ts::FLIP_UD_to_DD": {
+      "bucket": "flip_ts",
+      "label": "FLIP_UD_to_DD",
+      "dir": "FLIP_UD_to_DD_fix3b",
+      "wall_sec_json": 6822.95,
+      "stages_sec": {
+        "guess_neb": 519.02,
+        "con_opt": 0.0,
+        "opt_freq": 3282.59,
+        "sp_gas": 132.51,
+        "sp_solv": 138.18,
+        "endpoints": 2749.55,
+        "other": 0.0
+      },
+      "stages_sum_sec": 6821.85
+    },
+    "flip_ts::FLIP_UU_to_DU": {
+      "bucket": "flip_ts",
+      "label": "FLIP_UU_to_DU",
+      "dir": "FLIP_UU_to_DU_fix2",
+      "wall_sec_json": 7297.28,
+      "stages_sec": {
+        "guess_neb": 825.67,
+        "con_opt": 0.0,
+        "opt_freq": 3831.98,
+        "sp_gas": 121.56,
+        "sp_solv": 127.2,
+        "endpoints": 2389.64,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7296.05
+    },
+    "flip_ts::FLIP_UU_to_UD": {
+      "bucket": "flip_ts",
+      "label": "FLIP_UU_to_UD",
+      "dir": "FLIP_UU_to_UD",
+      "wall_sec_json": 4030.24,
+      "stages_sec": {
+        "guess_neb": 204.4,
+        "con_opt": 0.0,
+        "opt_freq": 1150.53,
+        "sp_gas": 119.4,
+        "sp_solv": 123.75,
+        "endpoints": 2431.22,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4029.3
+    },
+    "flip_ts::ISO_DU_0_to_1": {
+      "bucket": "flip_ts",
+      "label": "ISO_DU_0_to_1",
+      "dir": "ISO_DU_0_to_1",
+      "wall_sec_json": 5162.26,
+      "stages_sec": {
+        "guess_neb": 202.07,
+        "con_opt": 0.0,
+        "opt_freq": 1847.14,
+        "sp_gas": 126.19,
+        "sp_solv": 123.8,
+        "endpoints": 2862.17,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5161.37
+    },
+    "flip_ts::ISO_UD_0_to_1": {
+      "bucket": "flip_ts",
+      "label": "ISO_UD_0_to_1",
+      "dir": "ISO_UD_0_to_1",
+      "wall_sec_json": 4478.73,
+      "stages_sec": {
+        "guess_neb": 223.19,
+        "con_opt": 0.0,
+        "opt_freq": 1775.24,
+        "sp_gas": 128.04,
+        "sp_solv": 124.81,
+        "endpoints": 2226.46,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4477.74
+    },
+    "cope_ts::COPE_DD": {
+      "bucket": "cope_ts",
+      "label": "COPE_DD",
+      "dir": "COPE_DD",
+      "wall_sec_json": 5015.42,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 739.33,
+        "opt_freq": 1884.75,
+        "sp_gas": 139.62,
+        "sp_solv": 143.89,
+        "endpoints": 2103.68,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5011.27
+    },
+    "cope_ts::COPE_DU": {
+      "bucket": "cope_ts",
+      "label": "COPE_DU",
+      "dir": "COPE_DU",
+      "wall_sec_json": 4784.63,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 882.8,
+        "opt_freq": 980.99,
+        "sp_gas": 136.42,
+        "sp_solv": 134.46,
+        "endpoints": 2646.23,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4780.9
+    },
+    "cope_ts::COPE_UD": {
+      "bucket": "cope_ts",
+      "label": "COPE_UD",
+      "dir": "COPE_UD",
+      "wall_sec_json": 4397.82,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 929.34,
+        "opt_freq": 972.4,
+        "sp_gas": 136.47,
+        "sp_solv": 142.46,
+        "endpoints": 2213.4,
+        "other": 0.0
+      },
+      "stages_sum_sec": 4394.07
+    },
+    "cope_ts::COPE_UU": {
+      "bucket": "cope_ts",
+      "label": "COPE_UU",
+      "dir": "COPE_UU",
+      "wall_sec_json": 5266.5,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 975.78,
+        "opt_freq": 1955.73,
+        "sp_gas": 131.06,
+        "sp_solv": 135.22,
+        "endpoints": 2064.79,
+        "other": 0.0
+      },
+      "stages_sum_sec": 5262.58
+    }
+  },
+  "moc_imdaf": {
+    "conformers::C_0000": {
+      "bucket": "conformers",
+      "label": "C_0000",
+      "dir": "C_0000",
+      "wall_sec_json": 2843.61,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2309.37,
+        "sp_gas": 258.27,
+        "sp_solv": 268.93,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2836.57
+    },
+    "conformers::C_0001": {
+      "bucket": "conformers",
+      "label": "C_0001",
+      "dir": "C_0001",
+      "wall_sec_json": 2432.35,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1904.78,
+        "sp_gas": 250.54,
+        "sp_solv": 274.02,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2429.34
+    },
+    "conformers::C_0010": {
+      "bucket": "conformers",
+      "label": "C_0010",
+      "dir": "C_0010",
+      "wall_sec_json": 2607.62,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2038.87,
+        "sp_gas": 297.88,
+        "sp_solv": 266.16,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2602.91
+    },
+    "conformers::C_0011": {
+      "bucket": "conformers",
+      "label": "C_0011",
+      "dir": "C_0011",
+      "wall_sec_json": 2750.01,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2194.88,
+        "sp_gas": 262.83,
+        "sp_solv": 288.77,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2746.48
+    },
+    "conformers::C_0100": {
+      "bucket": "conformers",
+      "label": "C_0100",
+      "dir": "C_0100",
+      "wall_sec_json": 2664.4,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2169.93,
+        "sp_gas": 241.77,
+        "sp_solv": 250.66,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2662.36
+    },
+    "conformers::C_0101": {
+      "bucket": "conformers",
+      "label": "C_0101",
+      "dir": "C_0101",
+      "wall_sec_json": 3327.91,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2759.44,
+        "sp_gas": 274.19,
+        "sp_solv": 284.93,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3318.56
+    },
+    "conformers::C_0110": {
+      "bucket": "conformers",
+      "label": "C_0110",
+      "dir": "C_0110",
+      "wall_sec_json": 2646.53,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2134.15,
+        "sp_gas": 256.02,
+        "sp_solv": 253.89,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2644.06
+    },
+    "conformers::C_0111": {
+      "bucket": "conformers",
+      "label": "C_0111",
+      "dir": "C_0111",
+      "wall_sec_json": 3816.95,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 3255.57,
+        "sp_gas": 268.51,
+        "sp_solv": 289.46,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 3813.54
+    },
+    "conformers::C_1000": {
+      "bucket": "conformers",
+      "label": "C_1000",
+      "dir": "C_1000",
+      "wall_sec_json": 2791.73,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2184.91,
+        "sp_gas": 266.0,
+        "sp_solv": 337.36,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2788.27
+    },
+    "conformers::C_1001": {
+      "bucket": "conformers",
+      "label": "C_1001",
+      "dir": "C_1001",
+      "wall_sec_json": 2523.6,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1981.37,
+        "sp_gas": 262.23,
+        "sp_solv": 274.83,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2518.43
+    },
+    "conformers::C_1010": {
+      "bucket": "conformers",
+      "label": "C_1010",
+      "dir": "C_1010",
+      "wall_sec_json": 2941.66,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2393.14,
+        "sp_gas": 265.47,
+        "sp_solv": 279.42,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2938.03
+    },
+    "conformers::C_1011": {
+      "bucket": "conformers",
+      "label": "C_1011",
+      "dir": "C_1011",
+      "wall_sec_json": 2998.28,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2459.13,
+        "sp_gas": 262.59,
+        "sp_solv": 273.88,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2995.6
+    },
+    "conformers::C_1101": {
+      "bucket": "conformers",
+      "label": "C_1101",
+      "dir": "C_1101",
+      "wall_sec_json": 2919.18,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 2312.72,
+        "sp_gas": 294.31,
+        "sp_solv": 306.48,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2913.51
+    },
+    "conformers::C_1111": {
+      "bucket": "conformers",
+      "label": "C_1111",
+      "dir": "C_1111",
+      "wall_sec_json": 2559.29,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 1997.43,
+        "sp_gas": 278.3,
+        "sp_solv": 278.34,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 2554.07
+    },
+    "conformers::C_1100": {
+      "bucket": "conformers",
+      "label": "C_1100",
+      "dir": "C_1100",
+      "wall_sec_json": 7885.45,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 7343.05,
+        "sp_gas": 265.6,
+        "sp_solv": 273.26,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7881.91
+    },
+    "conformers::C_1110": {
+      "bucket": "conformers",
+      "label": "C_1110",
+      "dir": "C_1110",
+      "wall_sec_json": 7957.22,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 7414.35,
+        "sp_gas": 264.33,
+        "sp_solv": 275.05,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7953.73
+    },
+    "exchange_ts::TS_0000_0010_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_0000_0010_vinyl",
+      "dir": "TS_0000_0010_vinyl",
+      "wall_sec_json": 9414.66,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2010.69,
+        "opt_freq": 2402.26,
+        "sp_gas": 235.06,
+        "sp_solv": 244.33,
+        "endpoints": 4519.97,
+        "other": 0.0
+      },
+      "stages_sum_sec": 9412.31
+    },
+    "exchange_ts::TS_0100_0110_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_0100_0110_vinyl",
+      "dir": "TS_0100_0110_vinyl",
+      "wall_sec_json": 7439.49,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2936.34,
+        "opt_freq": 1788.64,
+        "sp_gas": 253.05,
+        "sp_solv": 266.8,
+        "endpoints": 2192.02,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7436.85
+    },
+    "exchange_ts::TS_0010_0110_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0010_0110_CN",
+      "dir": "TS_0010_0110_CN",
+      "wall_sec_json": 12485.72,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1398.44,
+        "opt_freq": 4177.53,
+        "sp_gas": 250.95,
+        "sp_solv": 265.6,
+        "endpoints": 6390.4,
+        "other": 0.0
+      },
+      "stages_sum_sec": 12482.92
+    },
+    "exchange_ts::TS_1000_1001_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_1000_1001_fur",
+      "dir": "TS_1000_1001_fur",
+      "wall_sec_json": 8308.61,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1052.95,
+        "opt_freq": 6708.01,
+        "sp_gas": 265.3,
+        "sp_solv": 278.57,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 8304.83
+    },
+    "exchange_ts::TS_1000_1010_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_1000_1010_vinyl",
+      "dir": "TS_1000_1010_vinyl",
+      "wall_sec_json": 7594.84,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1377.98,
+        "opt_freq": 1834.06,
+        "sp_gas": 280.16,
+        "sp_solv": 291.71,
+        "endpoints": 3807.38,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7591.29
+    },
+    "exchange_ts::TS_1001_1011_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_1001_1011_vinyl",
+      "dir": "TS_1001_1011_vinyl",
+      "wall_sec_json": 8081.19,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1020.0,
+        "opt_freq": 2356.23,
+        "sp_gas": 253.49,
+        "sp_solv": 257.92,
+        "endpoints": 4191.11,
+        "other": 0.0
+      },
+      "stages_sum_sec": 8078.75
+    },
+    "exchange_ts::TS_1101_1111_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_1101_1111_vinyl",
+      "dir": "TS_1101_1111_vinyl",
+      "wall_sec_json": 7322.89,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1149.17,
+        "opt_freq": 1986.69,
+        "sp_gas": 276.19,
+        "sp_solv": 291.7,
+        "endpoints": 3614.5,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7318.25
+    },
+    "exchange_ts::TS_0000_0001_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_0000_0001_fur",
+      "dir": "TS_0000_0001_fur_fix3b",
+      "wall_sec_json": 10852.04,
+      "stages_sec": {
+        "guess_neb": 227.32,
+        "con_opt": 2734.52,
+        "opt_freq": 3603.01,
+        "sp_gas": 277.71,
+        "sp_solv": 288.79,
+        "endpoints": 3718.99,
+        "other": 0.0
+      },
+      "stages_sum_sec": 10850.34
+    },
+    "exchange_ts::TS_0001_0011_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_0001_0011_vinyl",
+      "dir": "TS_0001_0011_vinyl",
+      "wall_sec_json": 14839.1,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1192.91,
+        "opt_freq": 5374.24,
+        "sp_gas": 263.44,
+        "sp_solv": 274.55,
+        "endpoints": 7728.96,
+        "other": 0.0
+      },
+      "stages_sum_sec": 14834.1
+    },
+    "exchange_ts::TS_0101_0111_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_0101_0111_vinyl",
+      "dir": "TS_0101_0111_vinyl",
+      "wall_sec_json": 11882.51,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1381.87,
+        "opt_freq": 6090.73,
+        "sp_gas": 257.92,
+        "sp_solv": 271.33,
+        "endpoints": 3877.64,
+        "other": 0.0
+      },
+      "stages_sum_sec": 11879.49
+    },
+    "exchange_ts::TS_0000_1000_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0000_1000_ArN",
+      "dir": "TS_0000_1000_ArN_fix2",
+      "wall_sec_json": 46379.02,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3685.81,
+        "opt_freq": 38464.11,
+        "sp_gas": 264.53,
+        "sp_solv": 264.33,
+        "endpoints": 4782.67,
+        "other": 0.0
+      },
+      "stages_sum_sec": 47461.45
+    },
+    "exchange_ts::TS_0001_0101_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0001_0101_CN",
+      "dir": "TS_0001_0101_CN",
+      "wall_sec_json": 16038.63,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1987.69,
+        "opt_freq": 7218.96,
+        "sp_gas": 269.53,
+        "sp_solv": 280.67,
+        "endpoints": 6279.19,
+        "other": 0.0
+      },
+      "stages_sum_sec": 16036.04
+    },
+    "exchange_ts::TS_0001_1001_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0001_1001_ArN",
+      "dir": "TS_0001_1001_ArN_fix2",
+      "wall_sec_json": 28514.72,
+      "stages_sec": {
+        "guess_neb": 1282.28,
+        "con_opt": 3341.29,
+        "opt_freq": 20335.41,
+        "sp_gas": 254.14,
+        "sp_solv": 266.06,
+        "endpoints": 3034.89,
+        "other": 0.0
+      },
+      "stages_sum_sec": 28514.07
+    },
+    "exchange_ts::TS_0010_0011_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_0010_0011_fur",
+      "dir": "TS_0010_0011_fur",
+      "wall_sec_json": 15659.55,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2176.97,
+        "opt_freq": 8776.95,
+        "sp_gas": 255.63,
+        "sp_solv": 265.12,
+        "endpoints": 4180.85,
+        "other": 0.0
+      },
+      "stages_sum_sec": 15655.52
+    },
+    "exchange_ts::TS_0011_0111_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0011_0111_CN",
+      "dir": "TS_0011_0111_CN",
+      "wall_sec_json": 15906.35,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1070.83,
+        "opt_freq": 6029.96,
+        "sp_gas": 264.92,
+        "sp_solv": 272.01,
+        "endpoints": 8261.96,
+        "other": 0.0
+      },
+      "stages_sum_sec": 15899.68
+    },
+    "exchange_ts::TS_1000_1100_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_1000_1100_CN",
+      "dir": "TS_1000_1100_CN",
+      "wall_sec_json": 12155.93,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1118.04,
+        "opt_freq": 5473.09,
+        "sp_gas": 254.38,
+        "sp_solv": 266.76,
+        "endpoints": 5039.45,
+        "other": 0.0
+      },
+      "stages_sum_sec": 12151.72
+    },
+    "exchange_ts::TS_1011_1111_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_1011_1111_CN",
+      "dir": "TS_1011_1111_CN_fix2",
+      "wall_sec_json": 9152.03,
+      "stages_sec": {
+        "guess_neb": 713.94,
+        "con_opt": 1322.36,
+        "opt_freq": 1909.63,
+        "sp_gas": 280.43,
+        "sp_solv": 283.62,
+        "endpoints": 4640.95,
+        "other": 0.0
+      },
+      "stages_sum_sec": 9150.93
+    },
+    "exchange_ts::TS_1100_1110_vinyl": {
+      "bucket": "exchange_ts",
+      "label": "TS_1100_1110_vinyl",
+      "dir": "TS_1100_1110_vinyl",
+      "wall_sec_json": 10934.13,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2135.13,
+        "opt_freq": 2018.14,
+        "sp_gas": 273.36,
+        "sp_solv": 267.52,
+        "endpoints": 6235.78,
+        "other": 0.0
+      },
+      "stages_sum_sec": 10929.93
+    },
+    "exchange_ts::TS_0101_1101_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0101_1101_ArN",
+      "dir": "TS_0101_1101_ArN",
+      "wall_sec_json": 16545.64,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1301.12,
+        "opt_freq": 6058.01,
+        "sp_gas": 274.87,
+        "sp_solv": 288.65,
+        "endpoints": 8616.79,
+        "other": 0.0
+      },
+      "stages_sum_sec": 16539.44
+    },
+    "exchange_ts::TS_1001_1101_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_1001_1101_CN",
+      "dir": "TS_1001_1101_CN",
+      "wall_sec_json": 14262.75,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1338.44,
+        "opt_freq": 5664.74,
+        "sp_gas": 268.99,
+        "sp_solv": 279.28,
+        "endpoints": 6705.7,
+        "other": 0.0
+      },
+      "stages_sum_sec": 14257.15
+    },
+    "exchange_ts::TS_0011_1011_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0011_1011_ArN",
+      "dir": "TS_0011_1011_ArN_fix2",
+      "wall_sec_json": 56653.37,
+      "stages_sec": {
+        "guess_neb": 925.35,
+        "con_opt": 3117.82,
+        "opt_freq": 49141.51,
+        "sp_gas": 276.53,
+        "sp_solv": 276.63,
+        "endpoints": 2912.54,
+        "other": 0.0
+      },
+      "stages_sum_sec": 56650.38
+    },
+    "exchange_ts::TS_0100_0101_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_0100_0101_fur",
+      "dir": "TS_0100_0101_fur",
+      "wall_sec_json": 17835.54,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1647.73,
+        "opt_freq": 15607.33,
+        "sp_gas": 275.28,
+        "sp_solv": 297.36,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 17827.7
+    },
+    "exchange_ts::TS_0110_0111_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_0110_0111_fur",
+      "dir": "TS_0110_0111_fur",
+      "wall_sec_json": 17043.34,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1696.65,
+        "opt_freq": 14802.02,
+        "sp_gas": 272.58,
+        "sp_solv": 267.46,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 17038.71
+    },
+    "exchange_ts::TS_0110_1110_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0110_1110_ArN",
+      "dir": "TS_0110_1110_ArN",
+      "wall_sec_json": 19568.52,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1428.16,
+        "opt_freq": 9764.34,
+        "sp_gas": 269.29,
+        "sp_solv": 279.73,
+        "endpoints": 7820.63,
+        "other": 0.0
+      },
+      "stages_sum_sec": 19562.15
+    },
+    "exchange_ts::TS_0100_1100_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0100_1100_ArN",
+      "dir": "TS_0100_1100_ArN_fix2",
+      "wall_sec_json": 29408.27,
+      "stages_sec": {
+        "guess_neb": 1069.47,
+        "con_opt": 2528.23,
+        "opt_freq": 22208.63,
+        "sp_gas": 274.82,
+        "sp_solv": 261.86,
+        "endpoints": 3063.86,
+        "other": 0.0
+      },
+      "stages_sum_sec": 29406.87
+    },
+    "exchange_ts::TS_0111_1111_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0111_1111_ArN",
+      "dir": "TS_0111_1111_ArN_fix2",
+      "wall_sec_json": 54977.73,
+      "stages_sec": {
+        "guess_neb": 674.46,
+        "con_opt": 2899.8,
+        "opt_freq": 47704.95,
+        "sp_gas": 278.5,
+        "sp_solv": 271.61,
+        "endpoints": 3146.58,
+        "other": 0.0
+      },
+      "stages_sum_sec": 54975.9
+    },
+    "exchange_ts::TS_1100_1101_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_1100_1101_fur",
+      "dir": "TS_1100_1101_fur",
+      "wall_sec_json": 19182.95,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1129.1,
+        "opt_freq": 14129.5,
+        "sp_gas": 241.02,
+        "sp_solv": 275.87,
+        "endpoints": 3402.64,
+        "other": 0.0
+      },
+      "stages_sum_sec": 19178.13
+    },
+    "exchange_ts::TS_0010_1010_ArN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0010_1010_ArN",
+      "dir": "TS_0010_1010_ArN_fix2",
+      "wall_sec_json": 43469.56,
+      "stages_sec": {
+        "guess_neb": 1532.77,
+        "con_opt": 2059.11,
+        "opt_freq": 39310.85,
+        "sp_gas": 276.18,
+        "sp_solv": 288.02,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 43466.93
+    },
+    "exchange_ts::TS_1010_1011_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_1010_1011_fur",
+      "dir": "TS_1010_1011_fur",
+      "wall_sec_json": 20609.92,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 2173.94,
+        "opt_freq": 12750.21,
+        "sp_gas": 272.77,
+        "sp_solv": 282.77,
+        "endpoints": 5123.6,
+        "other": 0.0
+      },
+      "stages_sum_sec": 20603.29
+    },
+    "exchange_ts::TS_1110_1111_fur": {
+      "bucket": "exchange_ts",
+      "label": "TS_1110_1111_fur",
+      "dir": "TS_1110_1111_fur",
+      "wall_sec_json": 19832.34,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 3738.2,
+        "opt_freq": 8582.95,
+        "sp_gas": 252.15,
+        "sp_solv": 264.28,
+        "endpoints": 6989.44,
+        "other": 0.0
+      },
+      "stages_sum_sec": 19827.02
+    },
+    "exchange_ts::TS_0000_0100_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_0000_0100_CN",
+      "dir": "TS_0000_0100_CN",
+      "wall_sec_json": 13886.82,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 1498.64,
+        "opt_freq": 5389.3,
+        "sp_gas": 261.65,
+        "sp_solv": 269.65,
+        "endpoints": 6464.61,
+        "other": 0.0
+      },
+      "stages_sum_sec": 13883.85
+    },
+    "exchange_ts::TS_1010_1110_CN": {
+      "bucket": "exchange_ts",
+      "label": "TS_1010_1110_CN",
+      "dir": "TS_1010_1110_CN_fix2",
+      "wall_sec_json": 8692.56,
+      "stages_sec": {
+        "guess_neb": 447.73,
+        "con_opt": 1292.67,
+        "opt_freq": 1915.39,
+        "sp_gas": 257.8,
+        "sp_solv": 282.07,
+        "endpoints": 4495.29,
+        "other": 0.0
+      },
+      "stages_sum_sec": 8690.95
+    },
+    "imdaf_ts::IMDAF_M_endo": {
+      "bucket": "imdaf_ts",
+      "label": "IMDAF_M_endo",
+      "dir": "IMDAF_M_endo_fix2",
+      "wall_sec_json": 7108.21,
+      "stages_sec": {
+        "guess_neb": 207.53,
+        "con_opt": 1500.23,
+        "opt_freq": 1905.82,
+        "sp_gas": 253.33,
+        "sp_solv": 264.96,
+        "endpoints": 2966.25,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7098.12
+    },
+    "imdaf_ts::IMDAF_M_exo": {
+      "bucket": "imdaf_ts",
+      "label": "IMDAF_M_exo",
+      "dir": "IMDAF_M_exo_fix2",
+      "wall_sec_json": 7876.41,
+      "stages_sec": {
+        "guess_neb": 227.1,
+        "con_opt": 1797.47,
+        "opt_freq": 1949.86,
+        "sp_gas": 261.5,
+        "sp_solv": 260.46,
+        "endpoints": 3372.9,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7869.29
+    },
+    "imdaf_ts::IMDAF_P_endo": {
+      "bucket": "imdaf_ts",
+      "label": "IMDAF_P_endo",
+      "dir": "IMDAF_P_endo_fix2",
+      "wall_sec_json": 7940.31,
+      "stages_sec": {
+        "guess_neb": 263.29,
+        "con_opt": 1649.1,
+        "opt_freq": 1917.88,
+        "sp_gas": 265.81,
+        "sp_solv": 278.31,
+        "endpoints": 3558.91,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7933.3
+    },
+    "imdaf_ts::IMDAF_P_exo": {
+      "bucket": "imdaf_ts",
+      "label": "IMDAF_P_exo",
+      "dir": "IMDAF_P_exo_fix2",
+      "wall_sec_json": 7454.28,
+      "stages_sec": {
+        "guess_neb": 251.62,
+        "con_opt": 1579.13,
+        "opt_freq": 1908.26,
+        "sp_gas": 256.04,
+        "sp_solv": 267.57,
+        "endpoints": 3185.14,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7447.76
+    }
+  },
+  "pd_tsuji": {
+    "monomer::monomer": {
+      "bucket": "monomer",
+      "dir": null,
+      "wall_sec_json": 59.31,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 0.0,
+        "sp_gas": 0.0,
+        "sp_solv": 0.0,
+        "endpoints": 0.0,
+        "other": 0.0
+      }
+    },
+    "conformers::anti_endo": {
+      "bucket": "conformers",
+      "label": "anti_endo",
+      "dir": "anti_endo",
+      "wall_sec_json": 8290.76,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 6897.8,
+        "sp_gas": 675.3,
+        "sp_solv": 703.49,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 8276.59
+    },
+    "conformers::anti_exo": {
+      "bucket": "conformers",
+      "label": "anti_exo",
+      "dir": "anti_exo",
+      "wall_sec_json": 7302.07,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 5915.06,
+        "sp_gas": 669.93,
+        "sp_solv": 705.98,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 7290.97
+    },
+    "conformers::syn_endo": {
+      "bucket": "conformers",
+      "label": "syn_endo",
+      "dir": "syn_endo",
+      "wall_sec_json": 8601.82,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 7222.14,
+        "sp_gas": 662.33,
+        "sp_solv": 705.68,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 8590.15
+    },
+    "conformers::syn_exo": {
+      "bucket": "conformers",
+      "label": "syn_exo",
+      "dir": "syn_exo",
+      "wall_sec_json": 9729.93,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 8349.26,
+        "sp_gas": 667.52,
+        "sp_solv": 701.41,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 9718.19
+    },
+    "isomer_ts::TS_syn_endo_to_anti_endo_psp": {
+      "bucket": "isomer_ts",
+      "label": "TS_syn_endo_to_anti_endo_psp",
+      "dir": "TS_syn_endo_to_anti_endo_psp_fix2",
+      "wall_sec_json": 81056.69,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8078.03,
+        "opt_freq": 71603.4,
+        "sp_gas": 664.51,
+        "sp_solv": 694.12,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 81040.06
+    },
+    "isomer_ts::TS_syn_exo_to_syn_endo_flap": {
+      "bucket": "isomer_ts",
+      "label": "TS_syn_exo_to_syn_endo_flap",
+      "dir": "TS_syn_exo_to_syn_endo_flap_fix2",
+      "wall_sec_json": 79492.66,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 7735.71,
+        "opt_freq": 70283.12,
+        "sp_gas": 727.93,
+        "sp_solv": 738.21,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 79484.97
+    },
+    "isomer_ts::TS_syn_exo_to_anti_exo_psp": {
+      "bucket": "isomer_ts",
+      "label": "TS_syn_exo_to_anti_exo_psp",
+      "dir": "TS_syn_exo_to_anti_exo_psp_fix2",
+      "wall_sec_json": 65818.77,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 8824.75,
+        "opt_freq": 55552.63,
+        "sp_gas": 680.34,
+        "sp_solv": 742.46,
+        "endpoints": 0.0,
+        "other": 0.0
+      },
+      "stages_sum_sec": 65800.18
+    },
+    "isomer_ts::TS_anti_exo_to_anti_endo_flap": {
+      "bucket": "isomer_ts",
+      "label": "TS_anti_exo_to_anti_endo_flap",
+      "dir": "TS_anti_exo_to_anti_endo_flap_fix2",
+      "wall_sec_json": 100934.51,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 0.0,
+        "opt_freq": 77205.5,
+        "sp_gas": 702.5,
+        "sp_solv": 730.88,
+        "endpoints": 22293.93,
+        "other": 0.0
+      },
+      "stages_sum_sec": 100932.81
+    },
+    "attack_ts::ATK_anti_endo_linear_Z": {
+      "bucket": "attack_ts",
+      "label": "ATK_anti_endo_linear_Z",
+      "dir": "ATK_anti_endo_linear_Z",
+      "wall_sec_json": 46810.25,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 12041.43,
+        "opt_freq": 15958.77,
+        "sp_gas": 838.37,
+        "sp_solv": 886.36,
+        "endpoints": 17069.73,
+        "other": 0.0
+      },
+      "stages_sum_sec": 46794.66
+    },
+    "attack_ts::ATK_anti_exo_linear_Z": {
+      "bucket": "attack_ts",
+      "label": "ATK_anti_exo_linear_Z",
+      "dir": "ATK_anti_exo_linear_Z",
+      "wall_sec_json": 52853.27,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 18423.35,
+        "opt_freq": 16790.09,
+        "sp_gas": 823.02,
+        "sp_solv": 915.1,
+        "endpoints": 15879.43,
+        "other": 0.0
+      },
+      "stages_sum_sec": 52830.99
+    },
+    "attack_ts::ATK_syn_endo_linear_E": {
+      "bucket": "attack_ts",
+      "label": "ATK_syn_endo_linear_E",
+      "dir": "ATK_syn_endo_linear_E",
+      "wall_sec_json": 44876.98,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 11200.87,
+        "opt_freq": 15793.25,
+        "sp_gas": 824.31,
+        "sp_solv": 882.26,
+        "endpoints": 16149.09,
+        "other": 0.0
+      },
+      "stages_sum_sec": 44849.78
+    },
+    "attack_ts::ATK_syn_exo_linear_E": {
+      "bucket": "attack_ts",
+      "label": "ATK_syn_exo_linear_E",
+      "dir": "ATK_syn_exo_linear_E",
+      "wall_sec_json": 46742.12,
+      "stages_sec": {
+        "guess_neb": 0.0,
+        "con_opt": 12420.92,
+        "opt_freq": 16227.25,
+        "sp_gas": 833.38,
+        "sp_solv": 890.85,
+        "endpoints": 16349.05,
+        "other": 0.0
+      },
+      "stages_sum_sec": 46721.45
+    },
+    "attack_ts::ATK_syn_exo_branched": {
+      "bucket": "attack_ts",
+      "label": "ATK_syn_exo_branched",
+      "dir": "ATK_syn_exo_branched_fix2",
+      "wall_sec_json": 42620.84,
+      "stages_sec": {
+        "guess_neb": 323.2,
+        "con_opt": 9359.82,
+        "opt_freq": 10975.85,
+        "sp_gas": 793.86,
+        "sp_solv": 894.58,
+        "endpoints": 20240.2,
+        "other": 0.0
+      },
+      "stages_sum_sec": 42587.51
+    },
+    "attack_ts::ATK_anti_exo_branched": {
+      "bucket": "attack_ts",
+      "label": "ATK_anti_exo_branched",
+      "dir": "ATK_anti_exo_branched_fix2",
+      "wall_sec_json": 38076.75,
+      "stages_sec": {
+        "guess_neb": 495.2,
+        "con_opt": 9117.94,
+        "opt_freq": 9683.56,
+        "sp_gas": 797.49,
+        "sp_solv": 935.06,
+        "endpoints": 17017.18,
+        "other": 0.0
+      },
+      "stages_sum_sec": 38046.43
+    }
+  }
+}

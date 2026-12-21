@@ -1,0 +1,263 @@
+{
+  "cope_me": {
+    "system": "3-Methyl-1,5-hexadiene [3,3]-Cope (19 atoms, blind prospective)",
+    "n_states": 4,
+    "n_ts": 8,
+    "Q_DFT_E_pct": 92.205,
+    "Q_CH_E_pct": 92.205,
+    "Q_MACE_raw_pct": 19.972,
+    "Q_xTB_raw_pct": 40.469,
+    "M_frozen_s0_pp": 100.0,
+    "M_physical_s1_pp": 0.0,
+    "E_N_ex": 2.437e+25,
+    "mace_seed_mae_kcal": 1.438,
+    "kinbound_refined": 2,
+    "kinbound_refined_labels": [
+      "EXIT_chair_eq_E",
+      "EXIT_chair_ax_Z"
+    ],
+    "kinbound_Q_est_pct": 92.205,
+    "kinbound_err_pp": 0.0,
+    "kinbound_W_out_pp": 0.0,
+    "kinbound_certified": true,
+    "box_covered_truth": true,
+    "exhaustive_20core_hr": 0.758,
+    "kinbound_20core_hr": 0.177,
+    "time_saved_pct": 76.7,
+    "rows": [
+      {
+        "kind": "exchange",
+        "label": "EX_00_10_CC",
+        "g_dft": 4.81,
+        "g_mace_seed": 5.021,
+        "err_mace": 0.21,
+        "g_xtb_seed": 4.174,
+        "f0": -97.51,
+        "wall_sec": 202.0
+      },
+      {
+        "kind": "exchange",
+        "label": "EX_01_11_CC",
+        "g_dft": 2.958,
+        "g_mace_seed": 3.034,
+        "err_mace": 0.076,
+        "g_xtb_seed": 2.251,
+        "f0": -80.11,
+        "wall_sec": 187.5
+      },
+      {
+        "kind": "exchange",
+        "label": "EX_00_01_vin",
+        "g_dft": 4.573,
+        "g_mace_seed": 2.879,
+        "err_mace": -1.694,
+        "g_xtb_seed": 3.716,
+        "f0": -76.03,
+        "wall_sec": 473.9
+      },
+      {
+        "kind": "exchange",
+        "label": "EX_10_11_vin",
+        "g_dft": 2.491,
+        "g_mace_seed": 2.376,
+        "err_mace": -0.115,
+        "g_xtb_seed": 2.205,
+        "f0": -94.79,
+        "wall_sec": 215.9
+      },
+      {
+        "kind": "exit",
+        "label": "EXIT_chair_ax_Z",
+        "is_E": true,
+        "g_dft": 36.52,
+        "g_mace_seed": 39.808,
+        "err_mace": 3.288,
+        "g_xtb_seed": 25.637,
+        "f0": -684.91,
+        "wall_sec": 243.1
+      },
+      {
+        "kind": "exit",
+        "label": "EXIT_chair_eq_E",
+        "is_E": false,
+        "g_dft": 37.984,
+        "g_mace_seed": 38.985,
+        "err_mace": 1.002,
+        "g_xtb_seed": 25.409,
+        "f0": -660.58,
+        "wall_sec": 209.5
+      },
+      {
+        "kind": "exit",
+        "label": "EXIT_boat_ax_Z",
+        "is_E": true,
+        "g_dft": 45.226,
+        "g_mace_seed": 49.255,
+        "err_mace": 4.029,
+        "g_xtb_seed": 31.337,
+        "f0": -695.78,
+        "wall_sec": 241.1
+      },
+      {
+        "kind": "exit",
+        "label": "EXIT_boat_eq_E",
+        "is_E": true,
+        "g_dft": 73.316,
+        "g_mace_seed": 74.41,
+        "err_mace": 1.094,
+        "g_xtb_seed": 60.537,
+        "f0": -626.95,
+        "wall_sec": 771.8
+      }
+    ]
+  },
+  "claisen_me": {
+    "system": "N-Ethyl Eschenmoser-Claisen (31 atoms, blind prospective, E-init)",
+    "n_states": 8,
+    "n_ts": 11,
+    "Q_DFT_syn_pct": 96.626,
+    "Q_CH_syn_pct": 96.626,
+    "Q_MACE_raw_pct": 100.0,
+    "Q_xTB_raw_pct": 100.0,
+    "M_physical_s1_pp": 95.436,
+    "mace_seed_mae_kcal": 12.058,
+    "loso": {
+      "refined": 0,
+      "labels": [],
+      "Q_est_pct": 100.0,
+      "err_pp": 3.374,
+      "W_out_pp": 0.0,
+      "certified": true,
+      "box_covered_truth": false,
+      "time_saved_pct": 95.7
+    },
+    "dual": {
+      "refined": 0,
+      "labels": [],
+      "Q_est_pct": 100.0,
+      "err_pp": 3.374,
+      "W_out_pp": 0.0,
+      "certified": true,
+      "box_covered_truth": false,
+      "time_saved_pct": 95.7
+    },
+    "exhaustive_20core_hr": 6.15,
+    "kinbound_20core_hr": 0.267,
+    "rows": [
+      {
+        "kind": "exchange",
+        "label": "TS_000_001_allyl",
+        "g_dft": 1.289,
+        "g_mace_seed": 5.375,
+        "err_mace": 4.086,
+        "g_xtb_seed": 8.11,
+        "f0": -76.93,
+        "wall_sec": 2685.2
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_000_010_CO",
+        "g_dft": -1.53,
+        "g_mace_seed": 3.474,
+        "err_mace": 5.003,
+        "g_xtb_seed": 7.803,
+        "f0": -121.84,
+        "wall_sec": 2106.2
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_001_011_CO",
+        "g_dft": 0.493,
+        "g_mace_seed": 3.437,
+        "err_mace": 2.944,
+        "g_xtb_seed": 5.017,
+        "f0": -88.32,
+        "wall_sec": 1413.6
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_010_011_allyl",
+        "g_dft": 5.262,
+        "g_mace_seed": 8.647,
+        "err_mace": 3.385,
+        "g_xtb_seed": 9.537,
+        "f0": -88.61,
+        "wall_sec": 2055.1
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_100_101_allyl",
+        "g_dft": 1.53,
+        "g_mace_seed": 10.709,
+        "err_mace": 9.179,
+        "g_xtb_seed": 10.926,
+        "f0": -64.81,
+        "wall_sec": 1398.3
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_101_111_CO",
+        "g_dft": 3.188,
+        "g_mace_seed": 8.121,
+        "err_mace": 4.933,
+        "g_xtb_seed": 10.149,
+        "f0": -60.43,
+        "wall_sec": 1329.2
+      },
+      {
+        "kind": "exchange",
+        "label": "TS_110_111_allyl",
+        "g_dft": 4.067,
+        "g_mace_seed": 13.005,
+        "err_mace": 8.938,
+        "g_xtb_seed": 15.64,
+        "f0": -239.82,
+        "wall_sec": 1517.2
+      },
+      {
+        "kind": "exit",
+        "label": "CLAISEN_E_chair",
+        "is_syn": true,
+        "g_dft": 24.642,
+        "g_mace_seed": 30.691,
+        "err_mace": 6.049,
+        "g_xtb_seed": 25.481,
+        "f0": -612.81,
+        "wall_sec": 1492.5
+      },
+      {
+        "kind": "exit",
+        "label": "CLAISEN_E_boat",
+        "is_syn": false,
+        "g_dft": 26.63,
+        "g_mace_seed": 62.683,
+        "err_mace": 36.054,
+        "g_xtb_seed": 60.639,
+        "f0": -568.35,
+        "wall_sec": 2617.5
+      },
+      {
+        "kind": "exit",
+        "label": "CLAISEN_Z_chair",
+        "is_syn": false,
+        "g_dft": 19.833,
+        "g_mace_seed": 25.483,
+        "err_mace": 5.65,
+        "g_xtb_seed": 22.66,
+        "f0": -599.11,
+        "wall_sec": 1450.5
+      },
+      {
+        "kind": "exit",
+        "label": "CLAISEN_Z_boat",
+        "is_syn": true,
+        "g_dft": 22.451,
+        "g_mace_seed": 68.869,
+        "err_mace": 46.418,
+        "g_xtb_seed": 66.697,
+        "f0": -571.54,
+        "wall_sec": 3113.3
+      }
+    ]
+  }
+}

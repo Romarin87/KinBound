@@ -1,0 +1,8 @@
+{
+  "tag": "PPh3",
+  "n_atoms": 34,
+  "method": "DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF CPCM(Toluene)",
+  "terminated": true,
+  "e_dlpno_ccsdt_tzvp_tol_eh": -1034.512159972746,
+  "wall_sec": 3241.86
+}

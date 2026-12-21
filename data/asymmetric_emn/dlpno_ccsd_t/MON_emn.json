@@ -1,0 +1,8 @@
+{
+  "tag": "MON_emn",
+  "n_atoms": 11,
+  "method": "DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF CPCM(Toluene)",
+  "terminated": true,
+  "e_dlpno_ccsdt_tzvp_tol_eh": -301.864521919037,
+  "wall_sec": 110.89
+}

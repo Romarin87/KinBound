@@ -1,0 +1,8 @@
+{
+  "tag": "CHEM_C_00_gamma",
+  "n_atoms": 58,
+  "method": "DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF CPCM(Toluene)",
+  "terminated": true,
+  "e_dlpno_ccsdt_tzvp_tol_eh": -1680.370832362044,
+  "wall_sec": 17213.21
+}

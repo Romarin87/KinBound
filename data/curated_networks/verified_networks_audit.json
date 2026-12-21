@@ -1,0 +1,3416 @@
+{
+  "systems": {
+    "claisen": {
+      "system": "claisen",
+      "counts": {
+        "monomers": 0,
+        "raw_conformers": 8,
+        "passing_conformers": 8,
+        "unique_canonical_states": 8,
+        "raw_exchange_ts": 12,
+        "passing_exchange_ts": 0,
+        "xyz_matched_exchange_ts": 10,
+        "raw_exit_ts": 4,
+        "passing_exit_ts": 4,
+        "total_records": 24,
+        "total_issues": 12
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [
+        {
+          "ts_a": "TS_100_110_CO",
+          "ts_b": "TS_101_111_CO",
+          "rmsd_all_A": 0.03285,
+          "pair_a": [
+            "C_101",
+            "C_110"
+          ],
+          "pair_b": [
+            "C_101",
+            "C_110"
+          ]
+        }
+      ],
+      "canonical_states": [
+        {
+          "state_id": "C_011",
+          "members": [
+            "C_011"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "state_id": "C_010",
+          "members": [
+            "C_010"
+          ],
+          "g_rel_kcal": 0.13650879315010372,
+          "bits": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_001",
+          "members": [
+            "C_001"
+          ],
+          "g_rel_kcal": 1.357905397759871,
+          "bits": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_101",
+          "members": [
+            "C_101"
+          ],
+          "g_rel_kcal": 1.5096604516173813,
+          "bits": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_100",
+          "members": [
+            "C_100"
+          ],
+          "g_rel_kcal": 2.6822626053402945,
+          "bits": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_000",
+          "members": [
+            "C_000"
+          ],
+          "g_rel_kcal": 2.8858448878011624,
+          "bits": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_111",
+          "members": [
+            "C_111"
+          ],
+          "g_rel_kcal": 3.3371331541154503,
+          "bits": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "state_id": "C_110",
+          "members": [
+            "C_110"
+          ],
+          "g_rel_kcal": 3.377164523626341,
+          "bits": [
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "verified_edges": [],
+      "verified_exits": [
+        {
+          "label": "CLAISEN_E_boat",
+          "g_rel_solv_kcal": 30.097,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -579.14,
+          "ep_evidence": "reactant/product",
+          "meta": {
+            "is_E": true,
+            "boat": true
+          }
+        },
+        {
+          "label": "CLAISEN_E_chair",
+          "g_rel_solv_kcal": 27.772,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -615.52,
+          "ep_evidence": "product/reactant",
+          "meta": {
+            "is_E": true,
+            "boat": false
+          }
+        },
+        {
+          "label": "CLAISEN_Z_boat",
+          "g_rel_solv_kcal": 25.487,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -574.48,
+          "ep_evidence": "reactant/product",
+          "meta": {
+            "is_E": false,
+            "boat": true
+          }
+        },
+        {
+          "label": "CLAISEN_Z_chair",
+          "g_rel_solv_kcal": 23.101,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -601.47,
+          "ep_evidence": "reactant/product",
+          "meta": {
+            "is_E": false,
+            "boat": false
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_000_001_allyl",
+          "flags": [
+            "soft_imag(-19.3)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -19.33,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_000_010_CO",
+          "flags": [
+            "ep_unmatched_rmsd(0.64,0.65)",
+            "same_endpoint_xyz(C_001)"
+          ],
+          "lowest_cm1": -129.84,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_001",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            1.1333,
+            1.1956
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_000_100_EZ",
+          "flags": [
+            "ep_unmatched_rmsd(0.99,0.37)"
+          ],
+          "lowest_cm1": -483.25,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_000",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            1.573,
+            0.6159
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_001_011_CO",
+          "flags": [
+            "ep_unmatched_rmsd(0.35,0.64)",
+            "same_endpoint_xyz(C_001)"
+          ],
+          "lowest_cm1": -144.07,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_001",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            0.583,
+            1.1254
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_001_101_EZ",
+          "flags": [
+            "same_endpoint_xyz(C_001)"
+          ],
+          "lowest_cm1": -141.12,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_001",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            0.8159,
+            0.5801
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_010_011_allyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.88,0.96)",
+            "same_endpoint_xyz(C_101)"
+          ],
+          "lowest_cm1": -30.94,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_101",
+            "C_101"
+          ],
+          "ep_rmsd": [
+            1.3667,
+            1.4325
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_010_110_EZ",
+          "flags": [
+            "ep_unmatched_rmsd(0.50,0.01)"
+          ],
+          "lowest_cm1": -507.19,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_011",
+            "C_101"
+          ],
+          "ep_rmsd": [
+            1.0019,
+            0.0119
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_011_111_EZ",
+          "flags": [
+            "ep_unmatched_rmsd(0.90,0.89)",
+            "same_endpoint_xyz(C_000)"
+          ],
+          "lowest_cm1": -140.8,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_000",
+            "C_000"
+          ],
+          "ep_rmsd": [
+            1.0866,
+            1.2374
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_100_101_allyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.01,0.55)"
+          ],
+          "lowest_cm1": -45.31,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_101",
+            "C_100"
+          ],
+          "ep_rmsd": [
+            0.0117,
+            0.938
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_100_110_CO",
+          "flags": [
+            "ep_unmatched_rmsd(0.94,0.58)"
+          ],
+          "lowest_cm1": -74.55,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_110",
+            "C_101"
+          ],
+          "ep_rmsd": [
+            1.1875,
+            0.9967
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_101_111_CO",
+          "flags": [
+            "ep_unmatched_rmsd(0.31,0.94)"
+          ],
+          "lowest_cm1": -75.52,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_101",
+            "C_110"
+          ],
+          "ep_rmsd": [
+            0.527,
+            1.1906
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "claisen",
+          "bucket": "exchange_ts",
+          "task": "TS_110_111_allyl",
+          "flags": [
+            "soft_imag(-21.4)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -21.41,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.0,
+        "conformer": 2.59,
+        "exchange_ts": 13.23,
+        "exit_ts": 5.76,
+        "total": 21.58,
+        "exchange_ts_share_pct": 61.3,
+        "all_ts_share_pct": 87.99
+      }
+    },
+    "proline": {
+      "system": "proline",
+      "counts": {
+        "monomers": 1,
+        "raw_conformers": 8,
+        "passing_conformers": 8,
+        "unique_canonical_states": 8,
+        "raw_exchange_ts": 12,
+        "passing_exchange_ts": 2,
+        "xyz_matched_exchange_ts": 12,
+        "raw_exit_ts": 8,
+        "passing_exit_ts": 8,
+        "total_records": 29,
+        "total_issues": 10
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [
+        {
+          "state_id": "C_010",
+          "members": [
+            "C_010"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_011",
+          "members": [
+            "C_011"
+          ],
+          "g_rel_kcal": 0.22234631858438975,
+          "bits": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "state_id": "C_000",
+          "members": [
+            "C_000"
+          ],
+          "g_rel_kcal": 0.6847075574402651,
+          "bits": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_001",
+          "members": [
+            "C_001"
+          ],
+          "g_rel_kcal": 0.8293954414493382,
+          "bits": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_100",
+          "members": [
+            "C_100"
+          ],
+          "g_rel_kcal": 2.212434299835395,
+          "bits": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_101",
+          "members": [
+            "C_101"
+          ],
+          "g_rel_kcal": 2.985038637428281,
+          "bits": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_110",
+          "members": [
+            "C_110"
+          ],
+          "g_rel_kcal": 3.7499949064412617,
+          "bits": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_111",
+          "members": [
+            "C_111"
+          ],
+          "g_rel_kcal": 3.8780194262656265,
+          "bits": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "verified_edges": [
+        {
+          "label": "TS_010_011_COOH",
+          "u": "C_010",
+          "v": "C_011",
+          "g_rel_kcal": 5.0025,
+          "lowest_cm1": -62.07,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.2324,
+            0.0046
+          ],
+          "wall_sec_20core": 3329.36
+        },
+        {
+          "label": "TS_100_101_COOH",
+          "u": "C_101",
+          "v": "C_100",
+          "g_rel_kcal": 5.4774,
+          "lowest_cm1": -48.79,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0084,
+            0.0053
+          ],
+          "wall_sec_20core": 2583.47
+        }
+      ],
+      "verified_exits": [
+        {
+          "label": "MICHAEL_000_cooh_face",
+          "g_rel_solv_kcal": 23.93,
+          "g_rel_1M_kcal": 23.93,
+          "lowest_cm1": -543.38,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              0,
+              0
+            ],
+            "face": "cooh_face"
+          }
+        },
+        {
+          "label": "MICHAEL_000_open_face",
+          "g_rel_solv_kcal": 20.087,
+          "g_rel_1M_kcal": 20.087,
+          "lowest_cm1": -528.06,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              0,
+              0
+            ],
+            "face": "open_face"
+          }
+        },
+        {
+          "label": "MICHAEL_010_cooh_face",
+          "g_rel_solv_kcal": 20.034,
+          "g_rel_1M_kcal": 20.034,
+          "lowest_cm1": -482.44,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              1,
+              0
+            ],
+            "face": "cooh_face"
+          }
+        },
+        {
+          "label": "MICHAEL_010_open_face",
+          "g_rel_solv_kcal": 19.316,
+          "g_rel_1M_kcal": 19.316,
+          "lowest_cm1": -499.73,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              1,
+              0
+            ],
+            "face": "open_face"
+          }
+        },
+        {
+          "label": "MICHAEL_100_cooh_face",
+          "g_rel_solv_kcal": 24.508,
+          "g_rel_1M_kcal": 24.508,
+          "lowest_cm1": -523.99,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              0,
+              0
+            ],
+            "face": "cooh_face"
+          }
+        },
+        {
+          "label": "MICHAEL_100_open_face",
+          "g_rel_solv_kcal": 21.197,
+          "g_rel_1M_kcal": 21.197,
+          "lowest_cm1": -473.31,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              0,
+              0
+            ],
+            "face": "open_face"
+          }
+        },
+        {
+          "label": "MICHAEL_110_cooh_face",
+          "g_rel_solv_kcal": 25.219,
+          "g_rel_1M_kcal": 25.219,
+          "lowest_cm1": -550.52,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              1,
+              0
+            ],
+            "face": "cooh_face"
+          }
+        },
+        {
+          "label": "MICHAEL_110_open_face",
+          "g_rel_solv_kcal": 24.308,
+          "g_rel_1M_kcal": 24.308,
+          "lowest_cm1": -532.43,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              1,
+              1,
+              0
+            ],
+            "face": "open_face"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_000_001_COOH",
+          "flags": [
+            "same_endpoint_xyz(C_001)"
+          ],
+          "lowest_cm1": -78.67,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_001",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            0.6153,
+            0.0023
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_000_010_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.49,0.13)"
+          ],
+          "lowest_cm1": -58.95,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_000",
+            "C_010"
+          ],
+          "ep_rmsd": [
+            0.867,
+            0.6383
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_000_100_EZ",
+          "flags": [
+            "high_imag_check_Hshift(-928.1)"
+          ],
+          "lowest_cm1": -928.07,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_000",
+            "C_100"
+          ],
+          "ep_rmsd": [
+            0.6227,
+            0.6184
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_001_011_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.01,0.45)"
+          ],
+          "lowest_cm1": -48.08,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_011",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            0.617,
+            0.8232
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_001_101_EZ",
+          "flags": [
+            "high_imag_check_Hshift(-946.2)"
+          ],
+          "lowest_cm1": -946.2,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_101",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            0.6177,
+            0.6196
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_010_110_EZ",
+          "flags": [
+            "topo_diff(brk=0,frm=1)",
+            "ep_topo_rearranged",
+            "ep_unmatched_rmsd(0.54,0.60)",
+            "same_endpoint_xyz(C_110)"
+          ],
+          "lowest_cm1": -112.98,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_110",
+            "C_110"
+          ],
+          "ep_rmsd": [
+            0.9391,
+            1.1392
+          ],
+          "broken": [],
+          "formed": [
+            "C6-C8"
+          ]
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_011_111_EZ",
+          "flags": [
+            "topo_diff(brk=0,frm=1)",
+            "ep_topo_rearranged",
+            "ep_unmatched_rmsd(0.47,0.90)"
+          ],
+          "lowest_cm1": -35.16,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_011"
+          ],
+          "ep_rmsd": [
+            0.8487,
+            1.2205
+          ],
+          "broken": [],
+          "formed": [
+            "C6-C8"
+          ]
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_100_110_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.55,0.25)"
+          ],
+          "lowest_cm1": -43.99,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_100",
+            "C_110"
+          ],
+          "ep_rmsd": [
+            1.1689,
+            0.5952
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_101_111_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.53,0.00)"
+          ],
+          "lowest_cm1": -30.75,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_101"
+          ],
+          "ep_rmsd": [
+            1.0393,
+            0.0068
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "proline",
+          "bucket": "exchange_ts",
+          "task": "TS_110_111_COOH",
+          "flags": [
+            "same_endpoint_xyz(C_111)"
+          ],
+          "lowest_cm1": -101.76,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_111"
+          ],
+          "ep_rmsd": [
+            0.6143,
+            0.0049
+          ],
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.08,
+        "conformer": 1.75,
+        "exchange_ts": 10.73,
+        "exit_ts": 30.69,
+        "total": 43.25,
+        "exchange_ts_share_pct": 24.81,
+        "all_ts_share_pct": 95.77
+      }
+    },
+    "hayashi": {
+      "system": "hayashi",
+      "counts": {
+        "monomers": 1,
+        "raw_conformers": 8,
+        "passing_conformers": 8,
+        "unique_canonical_states": 8,
+        "raw_exchange_ts": 12,
+        "passing_exchange_ts": 1,
+        "xyz_matched_exchange_ts": 12,
+        "raw_exit_ts": 8,
+        "passing_exit_ts": 8,
+        "total_records": 29,
+        "total_issues": 11
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [
+        {
+          "state_id": "C_001",
+          "members": [
+            "C_001"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_000",
+          "members": [
+            "C_000"
+          ],
+          "g_rel_kcal": 1.1218806973370734,
+          "bits": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_101",
+          "members": [
+            "C_101"
+          ],
+          "g_rel_kcal": 1.447496400047714,
+          "bits": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_100",
+          "members": [
+            "C_100"
+          ],
+          "g_rel_kcal": 2.0251667680986687,
+          "bits": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_011",
+          "members": [
+            "C_011"
+          ],
+          "g_rel_kcal": 2.595282830091022,
+          "bits": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "state_id": "C_010",
+          "members": [
+            "C_010"
+          ],
+          "g_rel_kcal": 3.301880289484012,
+          "bits": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_111",
+          "members": [
+            "C_111"
+          ],
+          "g_rel_kcal": 7.254172885302347,
+          "bits": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "state_id": "C_110",
+          "members": [
+            "C_110"
+          ],
+          "g_rel_kcal": 7.949600858100988,
+          "bits": [
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "verified_edges": [
+        {
+          "label": "TS_000_010_CN",
+          "u": "C_000",
+          "v": "C_010",
+          "g_rel_kcal": 8.1302,
+          "lowest_cm1": -56.89,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.403,
+            0.4033
+          ],
+          "wall_sec_20core": 18744.71
+        }
+      ],
+      "verified_exits": [
+        {
+          "label": "MICHAEL_001_bulky_Re",
+          "g_rel_solv_kcal": 21.197,
+          "g_rel_1M_kcal": 21.197,
+          "lowest_cm1": -521.39,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              0,
+              0,
+              1
+            ],
+            "face": "bulky_Re"
+          }
+        },
+        {
+          "label": "MICHAEL_001_open_Si",
+          "g_rel_solv_kcal": 19.481,
+          "g_rel_1M_kcal": 19.481,
+          "lowest_cm1": -511.94,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              0,
+              1
+            ],
+            "face": "open_Si"
+          }
+        },
+        {
+          "label": "MICHAEL_010_bulky_Re",
+          "g_rel_solv_kcal": 30.202,
+          "g_rel_1M_kcal": 30.202,
+          "lowest_cm1": -514.57,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              0,
+              1,
+              0
+            ],
+            "face": "bulky_Re"
+          }
+        },
+        {
+          "label": "MICHAEL_010_open_Si",
+          "g_rel_solv_kcal": 22.412,
+          "g_rel_1M_kcal": 22.412,
+          "lowest_cm1": -453.34,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              0,
+              1,
+              0
+            ],
+            "face": "open_Si"
+          }
+        },
+        {
+          "label": "MICHAEL_101_bulky_Re",
+          "g_rel_solv_kcal": 22.818,
+          "g_rel_1M_kcal": 22.818,
+          "lowest_cm1": -526.78,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              0,
+              1
+            ],
+            "face": "bulky_Re"
+          }
+        },
+        {
+          "label": "MICHAEL_101_open_Si",
+          "g_rel_solv_kcal": 20.119,
+          "g_rel_1M_kcal": 20.119,
+          "lowest_cm1": -465.93,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              0,
+              1
+            ],
+            "face": "open_Si"
+          }
+        },
+        {
+          "label": "MICHAEL_110_bulky_Re",
+          "g_rel_solv_kcal": 34.966,
+          "g_rel_1M_kcal": 34.966,
+          "lowest_cm1": -595.84,
+          "ep_evidence": "reactant/adduct",
+          "meta": {
+            "source_bits": [
+              1,
+              1,
+              0
+            ],
+            "face": "bulky_Re"
+          }
+        },
+        {
+          "label": "MICHAEL_110_open_Si",
+          "g_rel_solv_kcal": 30.285,
+          "g_rel_1M_kcal": 30.285,
+          "lowest_cm1": -484.68,
+          "ep_evidence": "adduct/reactant",
+          "meta": {
+            "source_bits": [
+              1,
+              1,
+              0
+            ],
+            "face": "open_Si"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_000_001_C1C8",
+          "flags": [
+            "ep_unmatched_rmsd(1.00,0.53)"
+          ],
+          "lowest_cm1": -43.35,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_100",
+            "C_001"
+          ],
+          "ep_rmsd": [
+            1.4038,
+            0.6883
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_000_100_EZ",
+          "flags": [
+            "high_imag_check_Hshift(-808.2)"
+          ],
+          "lowest_cm1": -808.24,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_000",
+            "C_100"
+          ],
+          "ep_rmsd": [
+            0.4027,
+            0.4035
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_001_011_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.34,0.40)",
+            "same_endpoint_xyz(C_011)"
+          ],
+          "lowest_cm1": -51.61,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_011",
+            "C_011"
+          ],
+          "ep_rmsd": [
+            0.5751,
+            0.7787
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_001_101_EZ",
+          "flags": [
+            "high_imag_check_Hshift(-818.4)"
+          ],
+          "lowest_cm1": -818.36,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_001",
+            "C_101"
+          ],
+          "ep_rmsd": [
+            0.4031,
+            0.4021
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_010_011_C1C8",
+          "flags": [
+            "ep_unmatched_rmsd(0.86,0.48)"
+          ],
+          "lowest_cm1": -40.05,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_010"
+          ],
+          "ep_rmsd": [
+            1.2095,
+            0.7176
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_010_110_EZ",
+          "flags": [
+            "topo_diff(brk=1,frm=1)",
+            "ep_topo_rearranged",
+            "ep_unmatched_rmsd(0.73,1.20)",
+            "same_endpoint_xyz(C_010)"
+          ],
+          "lowest_cm1": -272.45,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_010",
+            "C_010"
+          ],
+          "ep_rmsd": [
+            1.0918,
+            1.5273
+          ],
+          "broken": [
+            "C6-C7"
+          ],
+          "formed": [
+            "C6-O9"
+          ]
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_011_111_EZ",
+          "flags": [
+            "not_converged",
+            "imag=0",
+            "ep_topo_rearranged",
+            "ep_unmatched_rmsd(0.88,0.88)",
+            "same_endpoint_xyz(C_111)"
+          ],
+          "lowest_cm1": 34.02,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_111"
+          ],
+          "ep_rmsd": [
+            1.2347,
+            1.2995
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_100_101_C1C8",
+          "flags": [
+            "ep_unmatched_rmsd(0.59,0.01)"
+          ],
+          "lowest_cm1": -34.86,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_101",
+            "C_100"
+          ],
+          "ep_rmsd": [
+            0.7598,
+            0.0084
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_100_110_CN",
+          "flags": [
+            "same_endpoint_xyz(C_010)"
+          ],
+          "lowest_cm1": -130.68,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_010",
+            "C_010"
+          ],
+          "ep_rmsd": [
+            0.4034,
+            0.5695
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_101_111_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.02,0.45)"
+          ],
+          "lowest_cm1": -61.44,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_111",
+            "C_011"
+          ],
+          "ep_rmsd": [
+            0.405,
+            0.797
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "hayashi",
+          "bucket": "exchange_ts",
+          "task": "TS_110_111_C1C8",
+          "flags": [
+            "ep_unmatched_rmsd(0.70,0.73)"
+          ],
+          "lowest_cm1": -30.91,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_110",
+            "C_111"
+          ],
+          "ep_rmsd": [
+            1.0243,
+            1.0005
+          ],
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.08,
+        "conformer": 11.03,
+        "exchange_ts": 128.72,
+        "exit_ts": 87.84,
+        "total": 227.66,
+        "exchange_ts_share_pct": 56.54,
+        "all_ts_share_pct": 95.12
+      }
+    },
+    "pph3_lu": {
+      "system": "pph3_lu",
+      "counts": {
+        "monomers": 2,
+        "raw_conformers": 4,
+        "passing_conformers": 4,
+        "unique_canonical_states": 4,
+        "raw_exchange_ts": 4,
+        "passing_exchange_ts": 2,
+        "xyz_matched_exchange_ts": 4,
+        "raw_exit_ts": 16,
+        "passing_exit_ts": 14,
+        "total_records": 26,
+        "total_issues": 4
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [
+        {
+          "state_id": "C_00",
+          "members": [
+            "C_00"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": [
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_10",
+          "members": [
+            "C_10"
+          ],
+          "g_rel_kcal": 2.7601864607392503,
+          "bits": [
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_01",
+          "members": [
+            "C_01"
+          ],
+          "g_rel_kcal": 3.896601107003987,
+          "bits": [
+            0,
+            1
+          ]
+        },
+        {
+          "state_id": "C_11",
+          "members": [
+            "C_11"
+          ],
+          "g_rel_kcal": 4.846054969260222,
+          "bits": [
+            1,
+            1
+          ]
+        }
+      ],
+      "verified_edges": [
+        {
+          "label": "EX_00_01_est",
+          "u": "C_01",
+          "v": "C_00",
+          "g_rel_kcal": 21.8584,
+          "lowest_cm1": -228.8,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.4479,
+            0.4497
+          ],
+          "wall_sec_20core": 29105.05
+        },
+        {
+          "label": "EX_10_11_est",
+          "u": "C_10",
+          "v": "C_11",
+          "g_rel_kcal": 19.0314,
+          "lowest_cm1": -182.44,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0072,
+            0.0095
+          ],
+          "wall_sec_20core": 11138.09
+        }
+      ],
+      "verified_exits": [
+        {
+          "label": "CHEM_acrolein_00_alpha",
+          "g_rel_solv_kcal": 19.799,
+          "g_rel_1M_kcal": 19.799,
+          "lowest_cm1": -441.29,
+          "ep_evidence": "1.61/3.90",
+          "meta": {
+            "source_bits": [
+              0,
+              0
+            ],
+            "site": "alpha",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_00_gamma",
+          "g_rel_solv_kcal": 23.556,
+          "g_rel_1M_kcal": 23.556,
+          "lowest_cm1": -540.77,
+          "ep_evidence": "1.59/3.51",
+          "meta": {
+            "source_bits": [
+              0,
+              0
+            ],
+            "site": "gamma",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_01_alpha",
+          "g_rel_solv_kcal": 19.696,
+          "g_rel_1M_kcal": 19.696,
+          "lowest_cm1": -399.59,
+          "ep_evidence": "1.58/3.63",
+          "meta": {
+            "source_bits": [
+              0,
+              1
+            ],
+            "site": "alpha",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_01_gamma",
+          "g_rel_solv_kcal": 26.766,
+          "g_rel_1M_kcal": 26.766,
+          "lowest_cm1": -555.74,
+          "ep_evidence": "1.55/3.65",
+          "meta": {
+            "source_bits": [
+              0,
+              1
+            ],
+            "site": "gamma",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_10_gamma",
+          "g_rel_solv_kcal": 23.483,
+          "g_rel_1M_kcal": 23.483,
+          "lowest_cm1": -574.3,
+          "ep_evidence": "3.80/1.53",
+          "meta": {
+            "source_bits": [
+              1,
+              0
+            ],
+            "site": "gamma",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_11_alpha",
+          "g_rel_solv_kcal": 18.341,
+          "g_rel_1M_kcal": 18.341,
+          "lowest_cm1": -348.97,
+          "ep_evidence": "3.05/1.54",
+          "meta": {
+            "source_bits": [
+              1,
+              1
+            ],
+            "site": "alpha",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_acrolein_11_gamma",
+          "g_rel_solv_kcal": 26.766,
+          "g_rel_1M_kcal": 26.766,
+          "lowest_cm1": -571.32,
+          "ep_evidence": "1.55/3.41",
+          "meta": {
+            "source_bits": [
+              1,
+              1
+            ],
+            "site": "gamma",
+            "electrophile": "acrolein"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_00_alpha",
+          "g_rel_solv_kcal": 17.186,
+          "g_rel_1M_kcal": 17.186,
+          "lowest_cm1": -439.99,
+          "ep_evidence": "1.64/3.18",
+          "meta": {
+            "source_bits": [
+              0,
+              0
+            ],
+            "site": "alpha",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_00_gamma",
+          "g_rel_solv_kcal": 13.368,
+          "g_rel_1M_kcal": 13.368,
+          "lowest_cm1": -330.6,
+          "ep_evidence": "1.54/3.31",
+          "meta": {
+            "source_bits": [
+              0,
+              0
+            ],
+            "site": "gamma",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_01_alpha",
+          "g_rel_solv_kcal": 17.253,
+          "g_rel_1M_kcal": 17.253,
+          "lowest_cm1": -486.86,
+          "ep_evidence": "1.56/3.46",
+          "meta": {
+            "source_bits": [
+              0,
+              1
+            ],
+            "site": "alpha",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_01_gamma",
+          "g_rel_solv_kcal": 21.234,
+          "g_rel_1M_kcal": 21.234,
+          "lowest_cm1": -269.82,
+          "ep_evidence": "3.29/1.57",
+          "meta": {
+            "source_bits": [
+              0,
+              1
+            ],
+            "site": "gamma",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_10_gamma",
+          "g_rel_solv_kcal": 19.243,
+          "g_rel_1M_kcal": 19.243,
+          "lowest_cm1": -489.66,
+          "ep_evidence": "1.56/3.10",
+          "meta": {
+            "source_bits": [
+              1,
+              0
+            ],
+            "site": "gamma",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_11_alpha",
+          "g_rel_solv_kcal": 16.044,
+          "g_rel_1M_kcal": 16.044,
+          "lowest_cm1": -469.34,
+          "ep_evidence": "1.57/2.96",
+          "meta": {
+            "source_bits": [
+              1,
+              1
+            ],
+            "site": "alpha",
+            "electrophile": "fumaronitrile"
+          }
+        },
+        {
+          "label": "CHEM_fumaronitrile_11_gamma",
+          "g_rel_solv_kcal": 20.567,
+          "g_rel_1M_kcal": 20.567,
+          "lowest_cm1": -361.6,
+          "ep_evidence": "3.28/1.56",
+          "meta": {
+            "source_bits": [
+              1,
+              1
+            ],
+            "site": "gamma",
+            "electrophile": "fumaronitrile"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "pph3_lu",
+          "bucket": "exchange_ts",
+          "task": "EX_00_10_ZE",
+          "flags": [
+            "ep_unmatched_rmsd(1.56,1.56)",
+            "same_endpoint_xyz(C_11)"
+          ],
+          "lowest_cm1": -127.41,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_11",
+            "C_11"
+          ],
+          "ep_rmsd": [
+            1.9558,
+            1.9236
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "pph3_lu",
+          "bucket": "exchange_ts",
+          "task": "EX_01_11_ZE",
+          "flags": [
+            "ep_unmatched_rmsd(1.48,1.48)",
+            "same_endpoint_xyz(C_11)"
+          ],
+          "lowest_cm1": -102.07,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_11",
+            "C_11"
+          ],
+          "ep_rmsd": [
+            2.0021,
+            2.0334
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "pph3_lu",
+          "bucket": "chemical_ts",
+          "task": "CHEM_acrolein_10_alpha",
+          "flags": [
+            "not_converged",
+            "chem_dist(3.75/3.59)"
+          ],
+          "lowest_cm1": -53.33,
+          "ep_evidence": "3.75/3.59"
+        },
+        {
+          "system": "pph3_lu",
+          "bucket": "chemical_ts",
+          "task": "CHEM_fumaronitrile_10_alpha",
+          "flags": [
+            "imag=0",
+            "chem_dist()"
+          ],
+          "lowest_cm1": -11.03,
+          "ep_evidence": ""
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.04,
+        "conformer": 3.95,
+        "exchange_ts": 20.0,
+        "exit_ts": 131.71,
+        "total": 155.69,
+        "exchange_ts_share_pct": 12.85,
+        "all_ts_share_pct": 97.44
+      }
+    },
+    "pd_tsuji": {
+      "system": "pd_tsuji",
+      "counts": {
+        "monomers": 1,
+        "raw_conformers": 4,
+        "passing_conformers": 4,
+        "unique_canonical_states": 4,
+        "raw_exchange_ts": 4,
+        "passing_exchange_ts": 0,
+        "xyz_matched_exchange_ts": 1,
+        "raw_exit_ts": 6,
+        "passing_exit_ts": 6,
+        "total_records": 15,
+        "total_issues": 4
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [
+        {
+          "state_id": "syn_endo",
+          "members": [
+            "syn_endo"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": null
+        },
+        {
+          "state_id": "syn_exo",
+          "members": [
+            "syn_exo"
+          ],
+          "g_rel_kcal": 0.2876618363298256,
+          "bits": null
+        },
+        {
+          "state_id": "anti_exo",
+          "members": [
+            "anti_exo"
+          ],
+          "g_rel_kcal": 1.4611527694204376,
+          "bits": null
+        },
+        {
+          "state_id": "anti_endo",
+          "members": [
+            "anti_endo"
+          ],
+          "g_rel_kcal": 2.536840956245326,
+          "bits": null
+        }
+      ],
+      "verified_edges": [],
+      "verified_exits": [
+        {
+          "label": "ATK_anti_endo_linear_Z",
+          "g_rel_solv_kcal": 26.599,
+          "g_rel_1M_kcal": 26.599,
+          "lowest_cm1": -299.65,
+          "ep_evidence": "3.68/1.51",
+          "meta": {
+            "source_state": "anti_endo",
+            "site": "linear",
+            "product": "Z_linear"
+          }
+        },
+        {
+          "label": "ATK_anti_exo_branched",
+          "g_rel_solv_kcal": 23.808,
+          "g_rel_1M_kcal": 23.808,
+          "lowest_cm1": -290.5,
+          "ep_evidence": "1.53/3.83",
+          "meta": {
+            "source_state": "anti_exo",
+            "site": "branched",
+            "product": "branched"
+          }
+        },
+        {
+          "label": "ATK_anti_exo_linear_Z",
+          "g_rel_solv_kcal": 25.423,
+          "g_rel_1M_kcal": 25.423,
+          "lowest_cm1": -303.18,
+          "ep_evidence": "3.74/1.51",
+          "meta": {
+            "source_state": "anti_exo",
+            "site": "linear",
+            "product": "Z_linear"
+          }
+        },
+        {
+          "label": "ATK_syn_endo_linear_E",
+          "g_rel_solv_kcal": 24.393,
+          "g_rel_1M_kcal": 24.393,
+          "lowest_cm1": -296.02,
+          "ep_evidence": "3.67/1.52",
+          "meta": {
+            "source_state": "syn_endo",
+            "site": "linear",
+            "product": "E_linear"
+          }
+        },
+        {
+          "label": "ATK_syn_exo_branched",
+          "g_rel_solv_kcal": 23.115,
+          "g_rel_1M_kcal": 23.115,
+          "lowest_cm1": -296.38,
+          "ep_evidence": "1.54/3.79",
+          "meta": {
+            "source_state": "syn_exo",
+            "site": "branched",
+            "product": "branched"
+          }
+        },
+        {
+          "label": "ATK_syn_exo_linear_E",
+          "g_rel_solv_kcal": 24.197,
+          "g_rel_1M_kcal": 24.197,
+          "lowest_cm1": -301.26,
+          "ep_evidence": "3.68/1.52",
+          "meta": {
+            "source_state": "syn_exo",
+            "site": "linear",
+            "product": "E_linear"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "pd_tsuji",
+          "bucket": "isomer_ts",
+          "task": "TS_anti_exo_to_anti_endo_flap",
+          "flags": [
+            "not_converged",
+            "ep_unmatched_rmsd(0.60,0.29)"
+          ],
+          "lowest_cm1": -73.72,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "anti_endo",
+            "anti_exo"
+          ],
+          "ep_rmsd": [
+            0.9413,
+            0.5712
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "pd_tsuji",
+          "bucket": "isomer_ts",
+          "task": "TS_syn_endo_to_anti_endo_psp",
+          "flags": [
+            "not_converged",
+            "soft_imag(-19.2)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -19.17,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "pd_tsuji",
+          "bucket": "isomer_ts",
+          "task": "TS_syn_exo_to_anti_exo_psp",
+          "flags": [
+            "soft_imag(-8.6)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -8.56,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "pd_tsuji",
+          "bucket": "isomer_ts",
+          "task": "TS_syn_exo_to_syn_endo_flap",
+          "flags": [
+            "not_converged",
+            "soft_imag(-19.5)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -19.47,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.02,
+        "conformer": 9.42,
+        "exchange_ts": 90.92,
+        "exit_ts": 75.55,
+        "total": 175.91,
+        "exchange_ts_share_pct": 51.68,
+        "all_ts_share_pct": 94.63
+      }
+    },
+    "germacrene": {
+      "system": "germacrene",
+      "counts": {
+        "monomers": 0,
+        "raw_conformers": 8,
+        "passing_conformers": 8,
+        "unique_canonical_states": 8,
+        "raw_exchange_ts": 8,
+        "passing_exchange_ts": 3,
+        "xyz_matched_exchange_ts": 8,
+        "raw_exit_ts": 4,
+        "passing_exit_ts": 4,
+        "total_records": 20,
+        "total_issues": 5
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [
+        {
+          "state_id": "UD_iso0",
+          "members": [
+            "UD_iso0"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": null
+        },
+        {
+          "state_id": "UU_iso0",
+          "members": [
+            "UU_iso0"
+          ],
+          "g_rel_kcal": 0.22546086086235376,
+          "bits": null
+        },
+        {
+          "state_id": "UU_iso1",
+          "members": [
+            "UU_iso1"
+          ],
+          "g_rel_kcal": 1.0528065640063367,
+          "bits": null
+        },
+        {
+          "state_id": "DD_iso1",
+          "members": [
+            "DD_iso1"
+          ],
+          "g_rel_kcal": 4.8883961503574485,
+          "bits": null
+        },
+        {
+          "state_id": "DD_iso0",
+          "members": [
+            "DD_iso0"
+          ],
+          "g_rel_kcal": 6.110440815942371,
+          "bits": null
+        },
+        {
+          "state_id": "UD_iso1",
+          "members": [
+            "UD_iso1"
+          ],
+          "g_rel_kcal": 8.135941291705313,
+          "bits": null
+        },
+        {
+          "state_id": "DU_iso0",
+          "members": [
+            "DU_iso0"
+          ],
+          "g_rel_kcal": 8.682614295614906,
+          "bits": null
+        },
+        {
+          "state_id": "DU_iso1",
+          "members": [
+            "DU_iso1"
+          ],
+          "g_rel_kcal": 9.683659623685028,
+          "bits": null
+        }
+      ],
+      "verified_edges": [
+        {
+          "label": "FLIP_UU_to_UD",
+          "u": "UU_iso0",
+          "v": "UD_iso0",
+          "g_rel_kcal": 17.3481,
+          "lowest_cm1": -157.73,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0013,
+            0.7791
+          ],
+          "wall_sec_20core": 4030.24
+        },
+        {
+          "label": "ISO_DU_0_to_1",
+          "u": "DU_iso1",
+          "v": "DU_iso0",
+          "g_rel_kcal": 14.6564,
+          "lowest_cm1": -56.02,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0092,
+            0.0043
+          ],
+          "wall_sec_20core": 5162.26
+        },
+        {
+          "label": "ISO_UU_0_to_1",
+          "u": "UU_iso1",
+          "v": "UU_iso0",
+          "g_rel_kcal": 6.7037,
+          "lowest_cm1": -71.18,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0061,
+            0.0033
+          ],
+          "wall_sec_20core": 3840.32
+        }
+      ],
+      "verified_exits": [
+        {
+          "label": "COPE_DD",
+          "g_rel_solv_kcal": 33.255,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -622.44,
+          "ep_evidence": "germacrene/elemene",
+          "meta": {
+            "source_ring": "DD"
+          }
+        },
+        {
+          "label": "COPE_DU",
+          "g_rel_solv_kcal": 38.753,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -664.29,
+          "ep_evidence": "germacrene/elemene",
+          "meta": {
+            "source_ring": "DU"
+          }
+        },
+        {
+          "label": "COPE_UD",
+          "g_rel_solv_kcal": 39.545,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -658.2,
+          "ep_evidence": "germacrene/elemene",
+          "meta": {
+            "source_ring": "UD"
+          }
+        },
+        {
+          "label": "COPE_UU",
+          "g_rel_solv_kcal": 31.085,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -624.77,
+          "ep_evidence": "elemene/germacrene",
+          "meta": {
+            "source_ring": "UU"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "germacrene",
+          "bucket": "flip_ts",
+          "task": "FLIP_DU_to_DD",
+          "flags": [
+            "ep_unmatched_rmsd(0.96,0.00)",
+            "same_endpoint_xyz(DU_iso0)"
+          ],
+          "lowest_cm1": -158.97,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "DU_iso0",
+            "DU_iso0"
+          ],
+          "ep_rmsd": [
+            1.483,
+            0.0052
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "germacrene",
+          "bucket": "flip_ts",
+          "task": "FLIP_UD_to_DD",
+          "flags": [
+            "ep_unmatched_rmsd(0.91,0.38)",
+            "same_endpoint_xyz(UD_iso0)"
+          ],
+          "lowest_cm1": -137.04,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "UD_iso0",
+            "UD_iso0"
+          ],
+          "ep_rmsd": [
+            1.4892,
+            0.7621
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "germacrene",
+          "bucket": "flip_ts",
+          "task": "FLIP_UU_to_DU",
+          "flags": [
+            "ep_unmatched_rmsd(0.39,0.00)",
+            "same_endpoint_xyz(DU_iso0)"
+          ],
+          "lowest_cm1": -129.77,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "DU_iso0",
+            "DU_iso0"
+          ],
+          "ep_rmsd": [
+            0.741,
+            0.0094
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "germacrene",
+          "bucket": "flip_ts",
+          "task": "ISO_DD_0_to_1",
+          "flags": [
+            "ep_unmatched_rmsd(0.00,0.42)"
+          ],
+          "lowest_cm1": -67.08,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "DD_iso0",
+            "DD_iso1"
+          ],
+          "ep_rmsd": [
+            0.0026,
+            0.65
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "germacrene",
+          "bucket": "flip_ts",
+          "task": "ISO_UD_0_to_1",
+          "flags": [
+            "ep_unmatched_rmsd(0.88,0.01)"
+          ],
+          "lowest_cm1": -75.11,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "UD_iso0",
+            "UD_iso1"
+          ],
+          "ep_rmsd": [
+            1.2412,
+            0.0116
+          ],
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.0,
+        "conformer": 3.53,
+        "exchange_ts": 10.62,
+        "exit_ts": 5.41,
+        "total": 19.56,
+        "exchange_ts_share_pct": 54.3,
+        "all_ts_share_pct": 81.95
+      }
+    },
+    "moc_imdaf": {
+      "system": "moc_imdaf",
+      "counts": {
+        "monomers": 0,
+        "raw_conformers": 16,
+        "passing_conformers": 16,
+        "unique_canonical_states": 15,
+        "raw_exchange_ts": 32,
+        "passing_exchange_ts": 4,
+        "xyz_matched_exchange_ts": 29,
+        "raw_exit_ts": 4,
+        "passing_exit_ts": 4,
+        "total_records": 52,
+        "total_issues": 28
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [
+        {
+          "canonical": "C_1100",
+          "duplicate": "C_1110",
+          "rmsd_all_A": 0.00557,
+          "rmsd_heavy_A": 0.00356,
+          "dg_kcal": 0.0019
+        }
+      ],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [
+        {
+          "ts_a": "TS_0000_0100_CN",
+          "ts_b": "TS_0000_1000_ArN",
+          "rmsd_all_A": 0.01848,
+          "pair_a": [
+            "C_0000",
+            "C_0100"
+          ],
+          "pair_b": [
+            "C_0000",
+            "C_0100"
+          ]
+        },
+        {
+          "ts_a": "TS_0001_0101_CN",
+          "ts_b": "TS_0011_0111_CN",
+          "rmsd_all_A": 0.01235,
+          "pair_a": [
+            "C_0001",
+            "C_0101"
+          ],
+          "pair_b": [
+            "C_0001",
+            "C_0101"
+          ]
+        },
+        {
+          "ts_a": "TS_0100_0101_fur",
+          "ts_b": "TS_0110_0111_fur",
+          "rmsd_all_A": 0.00353,
+          "pair_a": null,
+          "pair_b": null
+        }
+      ],
+      "canonical_states": [
+        {
+          "state_id": "C_1001",
+          "members": [
+            "C_1001"
+          ],
+          "g_rel_kcal": 0.0,
+          "bits": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0000",
+          "members": [
+            "C_0000"
+          ],
+          "g_rel_kcal": 0.8340137713069863,
+          "bits": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0001",
+          "members": [
+            "C_0001"
+          ],
+          "g_rel_kcal": 2.645472111421722,
+          "bits": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1000",
+          "members": [
+            "C_1000"
+          ],
+          "g_rel_kcal": 2.988077354520497,
+          "bits": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1101",
+          "members": [
+            "C_1101"
+          ],
+          "g_rel_kcal": 3.9804283606799262,
+          "bits": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0010",
+          "members": [
+            "C_0010"
+          ],
+          "g_rel_kcal": 4.00235679655749,
+          "bits": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1100",
+          "members": [
+            "C_1100",
+            "C_1110"
+          ],
+          "g_rel_kcal": 4.067358539484599,
+          "bits": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0100",
+          "members": [
+            "C_0100"
+          ],
+          "g_rel_kcal": 4.8618413092685255,
+          "bits": [
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1111",
+          "members": [
+            "C_1111"
+          ],
+          "g_rel_kcal": 5.75851697185873,
+          "bits": [
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0111",
+          "members": [
+            "C_0111"
+          ],
+          "g_rel_kcal": 6.190746277570512,
+          "bits": [
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1011",
+          "members": [
+            "C_1011"
+          ],
+          "g_rel_kcal": 6.22080469236512,
+          "bits": [
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0011",
+          "members": [
+            "C_0011"
+          ],
+          "g_rel_kcal": 6.300574558847905,
+          "bits": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0101",
+          "members": [
+            "C_0101"
+          ],
+          "g_rel_kcal": 6.371793161154574,
+          "bits": [
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "state_id": "C_0110",
+          "members": [
+            "C_0110"
+          ],
+          "g_rel_kcal": 6.416911884259083,
+          "bits": [
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "state_id": "C_1010",
+          "members": [
+            "C_1010"
+          ],
+          "g_rel_kcal": 6.727694901461934,
+          "bits": [
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "verified_edges": [
+        {
+          "label": "TS_0001_0011_vinyl",
+          "u": "C_0001",
+          "v": "C_0011",
+          "g_rel_kcal": 7.891,
+          "lowest_cm1": -44.41,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0049,
+            0.0049
+          ],
+          "wall_sec_20core": 14839.1
+        },
+        {
+          "label": "TS_1000_1010_vinyl",
+          "u": "C_1000",
+          "v": "C_1010",
+          "g_rel_kcal": 7.3648,
+          "lowest_cm1": -106.85,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0063,
+            0.015
+          ],
+          "wall_sec_20core": 7594.84
+        },
+        {
+          "label": "TS_1011_1111_CN",
+          "u": "C_1101",
+          "v": "C_1001",
+          "g_rel_kcal": 24.0114,
+          "lowest_cm1": -94.1,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0076,
+            0.0111
+          ],
+          "wall_sec_20core": 9152.03
+        },
+        {
+          "label": "TS_1101_1111_vinyl",
+          "u": "C_1111",
+          "v": "C_1101",
+          "g_rel_kcal": 6.4026,
+          "lowest_cm1": -84.16,
+          "ep_mode": "xyz_kabsch",
+          "ep_rmsd_A": [
+            0.0052,
+            0.004
+          ],
+          "wall_sec_20core": 7322.89
+        }
+      ],
+      "verified_exits": [
+        {
+          "label": "IMDAF_M_endo",
+          "g_rel_solv_kcal": 39.313,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -658.48,
+          "ep_evidence": "cycloadduct/reactant",
+          "meta": {
+            "atrop": "M",
+            "mode": "endo"
+          }
+        },
+        {
+          "label": "IMDAF_M_exo",
+          "g_rel_solv_kcal": 27.567,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -622.51,
+          "ep_evidence": "cycloadduct/reactant",
+          "meta": {
+            "atrop": "M",
+            "mode": "exo"
+          }
+        },
+        {
+          "label": "IMDAF_P_endo",
+          "g_rel_solv_kcal": 37.542,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -658.77,
+          "ep_evidence": "reactant/cycloadduct",
+          "meta": {
+            "atrop": "P",
+            "mode": "endo"
+          }
+        },
+        {
+          "label": "IMDAF_P_exo",
+          "g_rel_solv_kcal": 28.315,
+          "g_rel_1M_kcal": null,
+          "lowest_cm1": -614.38,
+          "ep_evidence": "cycloadduct/reactant",
+          "meta": {
+            "atrop": "P",
+            "mode": "exo"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0000_0001_fur",
+          "flags": [
+            "ep_unmatched_rmsd(1.68,1.76)"
+          ],
+          "lowest_cm1": -41.3,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0001",
+            "C_0100"
+          ],
+          "ep_rmsd": [
+            2.1905,
+            2.1568
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0000_0010_vinyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.50,0.53)"
+          ],
+          "lowest_cm1": -136.04,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0000",
+            "C_0010"
+          ],
+          "ep_rmsd": [
+            0.8097,
+            0.8378
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0000_0100_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.02,0.51)"
+          ],
+          "lowest_cm1": -89.76,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0000",
+            "C_0100"
+          ],
+          "ep_rmsd": [
+            0.0209,
+            0.8248
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0000_1000_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(0.52,0.01)"
+          ],
+          "lowest_cm1": -89.75,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0100",
+            "C_0000"
+          ],
+          "ep_rmsd": [
+            0.8462,
+            0.0185
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0001_0101_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.00,0.91)"
+          ],
+          "lowest_cm1": -72.28,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0001",
+            "C_0101"
+          ],
+          "ep_rmsd": [
+            0.007,
+            1.5072
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0001_1001_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(0.99,1.21)"
+          ],
+          "lowest_cm1": -239.41,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0100",
+            "C_0111"
+          ],
+          "ep_rmsd": [
+            1.4833,
+            1.5336
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0010_0011_fur",
+          "flags": [
+            "ep_unmatched_rmsd(1.85,1.72)"
+          ],
+          "lowest_cm1": -57.1,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0100",
+            "C_0010"
+          ],
+          "ep_rmsd": [
+            2.2889,
+            2.0483
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0010_0110_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.50,0.01)"
+          ],
+          "lowest_cm1": -104.76,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0100",
+            "C_0010"
+          ],
+          "ep_rmsd": [
+            0.8132,
+            0.0096
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0010_1010_ArN",
+          "flags": [
+            "not_converged",
+            "soft_imag(-15.0)",
+            "ep_topo_rearranged",
+            "ep_unmatched_rmsd(1.72,1.70)",
+            "same_endpoint_xyz(C_1001)"
+          ],
+          "lowest_cm1": -14.97,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1001",
+            "C_1001"
+          ],
+          "ep_rmsd": [
+            2.4796,
+            2.4333
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0011_0111_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.01,0.90)"
+          ],
+          "lowest_cm1": -71.47,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0001",
+            "C_0101"
+          ],
+          "ep_rmsd": [
+            0.0192,
+            1.596
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0011_1011_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(0.72,0.72)",
+            "same_endpoint_xyz(C_1100)"
+          ],
+          "lowest_cm1": -257.69,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1100",
+            "C_1100"
+          ],
+          "ep_rmsd": [
+            1.2441,
+            1.3145
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0100_0101_fur",
+          "flags": [
+            "soft_imag(-21.6)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -21.56,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0100_0110_vinyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.49,0.55)",
+            "same_endpoint_xyz(C_0100)"
+          ],
+          "lowest_cm1": -65.23,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0100",
+            "C_0100"
+          ],
+          "ep_rmsd": [
+            0.8104,
+            0.9384
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0100_1100_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(0.79,0.79)"
+          ],
+          "lowest_cm1": -90.35,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1101",
+            "C_1111"
+          ],
+          "ep_rmsd": [
+            1.0251,
+            1.0262
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0101_0111_vinyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.01,0.66)",
+            "same_endpoint_xyz(C_0101)"
+          ],
+          "lowest_cm1": -25.79,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0101",
+            "C_0101"
+          ],
+          "ep_rmsd": [
+            0.0173,
+            0.932
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0101_1101_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(1.61,1.74)"
+          ],
+          "lowest_cm1": -46.04,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1100",
+            "C_0001"
+          ],
+          "ep_rmsd": [
+            2.1492,
+            2.4179
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0110_0111_fur",
+          "flags": [
+            "soft_imag(-22.3)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -22.26,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0110_1110_ArN",
+          "flags": [
+            "ep_unmatched_rmsd(0.77,0.79)"
+          ],
+          "lowest_cm1": -50.23,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_0000",
+            "C_1101"
+          ],
+          "ep_rmsd": [
+            1.0068,
+            1.1198
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_0111_1111_ArN",
+          "flags": [
+            "not_converged",
+            "same_endpoint_xyz(C_1111)"
+          ],
+          "lowest_cm1": -78.76,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1111",
+            "C_1111"
+          ],
+          "ep_rmsd": [
+            0.029,
+            0.0316
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1000_1001_fur",
+          "flags": [
+            "soft_imag(-16.2)",
+            "missing_endpoints"
+          ],
+          "lowest_cm1": -16.22,
+          "ep_mode": "none",
+          "endpoints": [
+            null,
+            null
+          ],
+          "ep_rmsd": null,
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1000_1100_CN",
+          "flags": [
+            "ep_unmatched_rmsd(1.46,1.15)"
+          ],
+          "lowest_cm1": -69.19,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1000",
+            "C_1001"
+          ],
+          "ep_rmsd": [
+            2.0823,
+            1.4403
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1001_1011_vinyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.01,0.46)",
+            "same_endpoint_xyz(C_1011)"
+          ],
+          "lowest_cm1": -114.44,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1011",
+            "C_1011"
+          ],
+          "ep_rmsd": [
+            0.0166,
+            0.774
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1001_1101_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.45,0.01)"
+          ],
+          "lowest_cm1": -90.57,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1101",
+            "C_1001"
+          ],
+          "ep_rmsd": [
+            0.7439,
+            0.0078
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1010_1011_fur",
+          "flags": [
+            "ep_unmatched_rmsd(1.37,1.40)",
+            "same_endpoint_xyz(C_1011)"
+          ],
+          "lowest_cm1": -67.79,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1011",
+            "C_1011"
+          ],
+          "ep_rmsd": [
+            1.8035,
+            1.8931
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1010_1110_CN",
+          "flags": [
+            "ep_unmatched_rmsd(0.77,0.80)"
+          ],
+          "lowest_cm1": -93.81,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1011",
+            "C_1100"
+          ],
+          "ep_rmsd": [
+            1.285,
+            1.0261
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1100_1101_fur",
+          "flags": [
+            "ep_unmatched_rmsd(1.56,1.58)",
+            "same_endpoint_xyz(C_1101)"
+          ],
+          "lowest_cm1": -27.31,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1101",
+            "C_1101"
+          ],
+          "ep_rmsd": [
+            2.0353,
+            2.0992
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1100_1110_vinyl",
+          "flags": [
+            "ep_unmatched_rmsd(0.85,1.45)"
+          ],
+          "lowest_cm1": -32.51,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1100",
+            "C_1000"
+          ],
+          "ep_rmsd": [
+            1.1118,
+            1.9141
+          ],
+          "broken": [],
+          "formed": []
+        },
+        {
+          "system": "moc_imdaf",
+          "bucket": "exchange_ts",
+          "task": "TS_1110_1111_fur",
+          "flags": [
+            "ep_unmatched_rmsd(1.65,1.95)"
+          ],
+          "lowest_cm1": -49.17,
+          "ep_mode": "xyz_kabsch",
+          "endpoints": [
+            "C_1100",
+            "C_0110"
+          ],
+          "ep_rmsd": [
+            2.1652,
+            2.4161
+          ],
+          "broken": [],
+          "formed": []
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.0,
+        "conformer": 15.46,
+        "exchange_ts": 169.1,
+        "exit_ts": 8.44,
+        "total": 193.0,
+        "exchange_ts_share_pct": 87.62,
+        "all_ts_share_pct": 91.99
+      }
+    },
+    "lu_electrophiles": {
+      "system": "lu_electrophiles",
+      "counts": {
+        "monomers": 2,
+        "raw_conformers": 0,
+        "passing_conformers": 0,
+        "unique_canonical_states": 0,
+        "raw_exchange_ts": 0,
+        "passing_exchange_ts": 0,
+        "xyz_matched_exchange_ts": 0,
+        "raw_exit_ts": 16,
+        "passing_exit_ts": 14,
+        "total_records": 18,
+        "total_issues": 2
+      },
+      "std_state_1M_sign_ok": true,
+      "duplicate_conformers": [],
+      "enantiomer_pairs": [],
+      "duplicate_exchange_ts": [],
+      "canonical_states": [],
+      "verified_edges": [],
+      "verified_exits": [
+        {
+          "label": "dicyanoethene/CHEM_00_alpha",
+          "g_rel_solv_kcal": 4.029,
+          "g_rel_1M_kcal": 4.029,
+          "lowest_cm1": -209.25,
+          "ep_evidence": "1.54/2.74",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_00_gamma",
+          "g_rel_solv_kcal": 9.271,
+          "g_rel_1M_kcal": 9.271,
+          "lowest_cm1": -314.07,
+          "ep_evidence": "3.59/1.53",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_01_alpha",
+          "g_rel_solv_kcal": 10.235,
+          "g_rel_1M_kcal": 10.235,
+          "lowest_cm1": -251.36,
+          "ep_evidence": "2.75/1.57",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_01_gamma",
+          "g_rel_solv_kcal": 14.42,
+          "g_rel_1M_kcal": 14.42,
+          "lowest_cm1": -273.35,
+          "ep_evidence": "1.53/3.61",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_10_gamma",
+          "g_rel_solv_kcal": 9.479,
+          "g_rel_1M_kcal": 9.479,
+          "lowest_cm1": -255.73,
+          "ep_evidence": "1.54/3.34",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_11_alpha",
+          "g_rel_solv_kcal": 7.967,
+          "g_rel_1M_kcal": 7.967,
+          "lowest_cm1": -59.34,
+          "ep_evidence": "1.54/2.70",
+          "meta": {}
+        },
+        {
+          "label": "dicyanoethene/CHEM_11_gamma",
+          "g_rel_solv_kcal": 11.536,
+          "g_rel_1M_kcal": 11.536,
+          "lowest_cm1": -221.98,
+          "ep_evidence": "3.43/1.54",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_00_gamma",
+          "g_rel_solv_kcal": 18.389,
+          "g_rel_1M_kcal": 18.389,
+          "lowest_cm1": -346.47,
+          "ep_evidence": "3.56/1.55",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_01_alpha",
+          "g_rel_solv_kcal": 18.147,
+          "g_rel_1M_kcal": 18.147,
+          "lowest_cm1": -467.87,
+          "ep_evidence": "3.23/1.59",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_01_gamma",
+          "g_rel_solv_kcal": 23.173,
+          "g_rel_1M_kcal": 23.173,
+          "lowest_cm1": -361.75,
+          "ep_evidence": "3.57/1.55",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_10_alpha",
+          "g_rel_solv_kcal": 17.108,
+          "g_rel_1M_kcal": 17.108,
+          "lowest_cm1": -436.3,
+          "ep_evidence": "1.61/3.35",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_10_gamma",
+          "g_rel_solv_kcal": 18.328,
+          "g_rel_1M_kcal": 18.328,
+          "lowest_cm1": -364.83,
+          "ep_evidence": "1.55/3.52",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_11_alpha",
+          "g_rel_solv_kcal": 18.073,
+          "g_rel_1M_kcal": 18.073,
+          "lowest_cm1": -442.54,
+          "ep_evidence": "3.86/1.55",
+          "meta": {}
+        },
+        {
+          "label": "fumaronitrile/CHEM_11_gamma",
+          "g_rel_solv_kcal": 19.802,
+          "g_rel_1M_kcal": 19.802,
+          "lowest_cm1": -369.22,
+          "ep_evidence": "3.39/1.55",
+          "meta": {}
+        }
+      ],
+      "issues": [
+        {
+          "system": "lu_electrophiles",
+          "bucket": "chemical_ts",
+          "task": "dicyanoethene/CHEM_10_alpha",
+          "flags": [
+            "not_converged",
+            "imag=0",
+            "chem_dist()"
+          ],
+          "lowest_cm1": -18.64,
+          "ep_evidence": ""
+        },
+        {
+          "system": "lu_electrophiles",
+          "bucket": "chemical_ts",
+          "task": "fumaronitrile/CHEM_00_alpha",
+          "flags": [
+            "not_converged",
+            "chem_dist(2.85/2.86)"
+          ],
+          "lowest_cm1": -34.32,
+          "ep_evidence": "2.85/2.86"
+        }
+      ],
+      "costs_20core_hours": {
+        "monomer": 0.04,
+        "conformer": 0.0,
+        "exchange_ts": 0.0,
+        "exit_ts": 72.73,
+        "total": 72.76,
+        "exchange_ts_share_pct": 0.0,
+        "all_ts_share_pct": 99.95
+      }
+    }
+  },
+  "totals": {
+    "total_records": 213,
+    "total_issues": 76,
+    "exchange_ts_20core_hours": 443.32,
+    "all_ts_20core_hours": 861.45,
+    "total_20core_hours": 909.41,
+    "exchange_only_ceiling_pct": 48.75,
+    "joint_ex_exit_ceiling_pct": 94.73
+  }
+}

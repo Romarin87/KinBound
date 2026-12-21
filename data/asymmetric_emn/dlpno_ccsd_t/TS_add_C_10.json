@@ -1,0 +1,8 @@
+{
+  "tag": "TS_add_C_10",
+  "n_atoms": 47,
+  "method": "DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF CPCM(Toluene)",
+  "terminated": true,
+  "e_dlpno_ccsdt_tzvp_tol_eh": -1378.465172908681,
+  "wall_sec": 8556.71
+}

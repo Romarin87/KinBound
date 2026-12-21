@@ -1,0 +1,148 @@
+{
+  "system": "claisen",
+  "protocol": "blind_prospective_xtb_mace_alpb_adaptive_inflation_orca611_20core",
+  "static_box_result": {
+    "loso_delta_ex_kcal": 5.23,
+    "loso_delta_exit_kcal": 4.38,
+    "n_dft_ts_queried": 1,
+    "final": {
+      "step": 1,
+      "q_syn_pct": 0.0008,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 1.302,
+      "outer_width_pp": 1.302,
+      "certified": true
+    },
+    "prospective_total_sec": 4974.95,
+    "diagnosis": "Cross-geometry xTB->DFT distortion on pericyclic CLAISEN_E_boat (+7.75 kcal/mol) breached static same-geometry LOSO box (+/-4.38 kcal/mol), causing OOB stop at k=1."
+  },
+  "adaptive_inflation_events": [
+    {
+      "after_step": 1,
+      "trigger_label": "CLAISEN_E_boat",
+      "observed_residual_kcal": 7.7518,
+      "old_delta_exit_kcal": 4.38,
+      "new_delta_exit_kcal": 8.915
+    },
+    {
+      "after_step": 2,
+      "trigger_label": "CLAISEN_E_chair",
+      "observed_residual_kcal": 9.2734,
+      "new_delta_exit_kcal": 10.664
+    }
+  ],
+  "n_dft_ts_queried": 2,
+  "timing_sec_20core": {
+    "phase1_surrogate_total": 148.51,
+    "phase2_ref_conf_dft": 501.28,
+    "phase2_queried_ts_dft": 7500.98,
+    "prospective_end_to_end_total": 8150.77,
+    "prospective_end_to_end_hours": 2.2641
+  },
+  "trace": [
+    {
+      "step": 0,
+      "q_syn_pct": 79.6239,
+      "q_min_outer_pct": 0.0001,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 99.9998,
+      "certified": true
+    },
+    {
+      "step": 1,
+      "q_syn_pct": 0.0008,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 96.5315,
+      "outer_width_pp": 96.5315,
+      "certified": true,
+      "delta_ex_kcal": 5.23,
+      "delta_exit_kcal": 8.915
+    },
+    {
+      "step": 2,
+      "q_syn_pct": 98.0755,
+      "q_min_outer_pct": 98.0755,
+      "q_max_outer_pct": 98.0755,
+      "outer_width_pp": 0.0,
+      "certified": true,
+      "delta_ex_kcal": 5.23,
+      "delta_exit_kcal": 10.664
+    }
+  ],
+  "final": {
+    "step": 2,
+    "q_syn_pct": 98.0755,
+    "q_min_outer_pct": 98.0755,
+    "q_max_outer_pct": 98.0755,
+    "outer_width_pp": 0.0,
+    "certified": true,
+    "delta_ex_kcal": 5.23,
+    "delta_exit_kcal": 10.664
+  },
+  "dft_queries": [
+    {
+      "step": 1,
+      "kind": "exit",
+      "label": "CLAISEN_E_boat",
+      "g_surr_kcal": 37.6625,
+      "g_dft_kcal": 29.9107,
+      "wall_sec": 4325.14,
+      "opt_converged": true,
+      "n_imag_lt_m25": 1,
+      "lowest_freq_cm1": -579.31,
+      "g_wb97mv_tol_eh": -482.80382186397503,
+      "g_wb97mv_eh": -482.79895009962104,
+      "endpoints": [
+        {
+          "tag": "ep_plus",
+          "kind": "reactant",
+          "bits": [
+            1,
+            0,
+            0
+          ],
+          "diast": null
+        },
+        {
+          "tag": "ep_minus",
+          "kind": "product",
+          "bits": null,
+          "diast": "anti"
+        }
+      ],
+      "ts_diast": "anti"
+    },
+    {
+      "step": 2,
+      "kind": "exit",
+      "label": "CLAISEN_E_chair",
+      "g_surr_kcal": 36.855,
+      "g_dft_kcal": 27.5816,
+      "wall_sec": 3175.84,
+      "opt_converged": true,
+      "n_imag_lt_m25": 1,
+      "lowest_freq_cm1": -615.48,
+      "g_wb97mv_tol_eh": -482.807533504146,
+      "g_wb97mv_eh": -482.802825962874,
+      "endpoints": [
+        {
+          "tag": "ep_plus",
+          "kind": "reactant",
+          "bits": [
+            1,
+            1,
+            0
+          ],
+          "diast": null
+        },
+        {
+          "tag": "ep_minus",
+          "kind": "product",
+          "bits": null,
+          "diast": "syn"
+        }
+      ],
+      "ts_diast": "syn"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "kinbound_preregistered_blind_pilots_w6_v1",
+  "sealed_utc": "2026-12-16T12:40:00Z",
+  "purpose": "Strictly pre-registered frozen-rule end-to-end blind prospective pilots on hard non-Curtin-Hammett systems (zero prior DFT geometries or energies) with paired same-pool exhaustive DFT reference for 5-way apples-to-apples workflow benchmarking (Major Concerns 5 & 6).",
+  "frozen_inflation_rule": "if abs(g_dft - g_surr) > delta_kind: delta_kind = round(1.15 * abs(g_dft - g_surr), 3)",
+  "tol": 0.02,
+  "seed": 0,
+  "exact_box_threshold": 10,
+  "live_qc_gate": "terminated and opt_converged and n_imag_lt_m25 == 1 and valid_endpoints and complete_sp_gas_and_solv",
+  "pilots": {
+    "proline_z_init": {
+      "system": "proline",
+      "atoms": 35,
+      "solvent": "dmso",
+      "conc_M": 1.0,
+      "p0_mode": "Z_init_uniform",
+      "target_product": "syn",
+      "loso_delta_ex_kcal": 2.0,
+      "loso_delta_exit_kcal": 4.21,
+      "surrogate": "GFN2-xTB(ALPB=DMSO) geoms + xTB G_corr + MACE-omol-0-extra-large-1024(float64) + dG_ALPB(DMSO)",
+      "dft_reference_level": "ORCA 6.1.1 wB97M-V/def2-TZVPD(CPCM=DMSO)//wB97X-3c(CPCM=DMSO) on 20-core CPU",
+      "v2_phase1_amendment": "v1 steric placement heuristic dropped all anti approaches of prochiral nitropropene (yielding 8/8 syn and trivial q=100% at Step 0); v2 explicitly generates diastereomer-balanced 4 core x 2 faces x 2 diastereomers (16 exits + 12 exchanges = 28 TSs) with identical frozen algorithmic rules."
+    },
+    "pph3_lu_fumaronitrile_5mM": {
+      "system": "pph3_lu",
+      "electrophile": "fumaronitrile",
+      "atoms": 55,
+      "solvent": "toluene",
+      "conc_M": 0.005,
+      "p0_mode": "s_trans_uniform",
+      "target_product": "alpha",
+      "loso_delta_ex_kcal": 5.06,
+      "loso_delta_exit_kcal": 4.43,
+      "surrogate": "GFN2-xTB(ALPB=Toluene) geoms + xTB G_corr + MACE-omol-0-extra-large-1024(float64) + dG_ALPB(Toluene)",
+      "dft_reference_level": "ORCA 6.1.1 wB97M-V/def2-TZVPD(CPCM=Toluene)//wB97X-3c(CPCM=Toluene) on 20-core CPU",
+      "v2_phase1_amendment": "Fixed positional ChemicalExit(state, g_ts, is_target) bug in v1 and added Phase-1 acyclic bond-topology guard (re-constrain non-forming C-C >= 2.95 A if xTB collapses into ring-closed adduct) with identical frozen algorithmic rules."
+    }
+  }
+}

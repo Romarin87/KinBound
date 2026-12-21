@@ -1,0 +1,26 @@
+{
+  "tag": "C_1010",
+  "target_bits": [
+    1,
+    0,
+    1,
+    0
+  ],
+  "r_P_C1_xtb_raw_A": 3.469,
+  "r_P_C1_bound_seed_A": 1.85,
+  "r_P_C1_dft_opt_A": 1.831,
+  "dft_dissociated": false,
+  "dft_final_bits": [
+    1,
+    0,
+    1,
+    0
+  ],
+  "preserved_target_bits": true,
+  "terminated": true,
+  "opt_converged": true,
+  "lowest_freq_cm1": 31.04,
+  "e_wb97x3c_eh": -129.876598386031,
+  "g_wb97x3c_eh": -129.61469037,
+  "wall_sec_20core": 4557.64
+}

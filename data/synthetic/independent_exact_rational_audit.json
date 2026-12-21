@@ -1,0 +1,11 @@
+{
+  "n_networks_checked": 25,
+  "total_vertices_solved_in_pure_fraction": 576,
+  "inward_gaps_zero_ulp_tolerance": 0,
+  "max_enum_outward_slack": 5.76444880948359e-12,
+  "independent_taylor_exp_audit": {
+    "n_exp_points_checked": 7,
+    "outward_exp_enclosure_failures": 0
+  },
+  "status": "PASS"
+}
