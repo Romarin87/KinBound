@@ -1,6 +1,6 @@
 tag,kind,nominal,G_dft_kcal,lowest_freq_cm1,ts_basin,archived_endpoints,irc_endpoints,verdict
-EX_0000_0001_Ar,exchange,C_0000<->C_0001,1.51,-118.79,C_0000,empty,not_run,empty_endpoints
-EX_0000_0010_PC,exchange,C_0000<->C_0010,1.47,-120.16,C_0000,empty,not_run,empty_endpoints
+EX_0000_0001_Ar,exchange,C_0000<->C_0001,1.51,-118.79,C_0000,empty,C_0000/C_0000,IRC_self_loop
+EX_0000_0010_PC,exchange,C_0000<->C_0010,1.47,-120.16,C_0000,empty,C_0000/C_0000,IRC_self_loop
 EX_0000_0100_est,exchange,C_0000<->C_0100,19.94,-233.17,C_0100,empty,not_run,empty_endpoints
 EX_0000_1000_ZE,exchange,C_0000<->C_1000,10.93,-33.11,C_0001,C_0000/C_0001,C_0001/C_0000,IRC_reassigned(C_0001<->C_0000)
 EX_0001_0011_PC,exchange,C_0001<->C_0011,1.43,-131.93,C_0000,C_0000/C_0000,C_0000/C_0000,IRC_self_loop
@@ -9,7 +9,7 @@ EX_0001_1001_ZE,exchange,C_0001<->C_1001,10.84,-64.74,C_0000,C_0001/C_0010,C_000
 EX_0010_0011_Ar,exchange,C_0010<->C_0011,8.62,-159.53,C_0011,C_0010/C_0010,C_0010/C_0010,IRC_self_loop
 EX_0010_0110_est,exchange,C_0010<->C_0110,21.84,-242.34,C_0110,empty,not_run,empty_endpoints
 EX_0010_1010_ZE,exchange,C_0010<->C_1010,7.98,-171.21,C_0010,empty,C_0010/C_0010,IRC_self_loop
-EX_0011_0111_est,exchange,C_0011<->C_0111,22.07,-242.91,C_0110,empty,not_run,empty_endpoints
+EX_0011_0111_est,exchange,C_0011<->C_0111,22.07,-242.91,C_0110,empty,C_0010/C_0110,IRC_reassigned(C_0010<->C_0110)
 EX_0011_1011_ZE,exchange,C_0011<->C_1011,8.01,-176.22,C_0010,empty,C_0010/C_0010,IRC_self_loop
 EX_0100_0101_Ar,exchange,C_0100<->C_0101,6.0,-99.98,C_0100,empty,not_run,empty_endpoints
 EX_0100_0110_PC,exchange,C_0100<->C_0110,11.7,-39.13,C_0110,empty,not_run,empty_endpoints
@@ -21,14 +21,14 @@ EX_0110_1110_ZE,exchange,C_0110<->C_1110,11.96,-48.69,C_1110,empty,not_run,empty
 EX_1000_1001_Ar,exchange,C_1000<->C_1001,4.33,-129.31,C_1010,empty,not_run,empty_endpoints
 EX_1000_1010_PC,exchange,C_1000<->C_1010,3.28,-110.81,C_1000,C_1000/C_1000,C_1000/C_1000,IRC_self_loop
 EX_1000_1100_est,exchange,C_1000<->C_1100,18.72,-212.44,C_1100,empty,not_run,empty_endpoints
-EX_1001_1011_PC,exchange,C_1001<->C_1011,3.7,-130.89,C_1000,empty,not_run,empty_endpoints
+EX_1001_1011_PC,exchange,C_1001<->C_1011,3.7,-130.89,C_1000,empty,C_1000/C_1000,IRC_self_loop
 EX_1001_1101_est,exchange,C_1001<->C_1101,20.52,-244.56,C_1101,empty,not_run,empty_endpoints
 EX_1010_1011_Ar,exchange,C_1010<->C_1011,7.19,-14.77,C_1001,empty,C_1000/C_1001,IRC_reassigned(C_1000<->C_1001)
 EX_1010_1110_est,exchange,C_1010<->C_1110,18.65,-189.8,C_1110,empty,not_run,empty_endpoints
 EX_1011_1111_est,exchange,C_1011<->C_1111,20.5,-244.13,C_1001,empty,not_run,empty_endpoints
 EX_1100_1101_Ar,exchange,C_1100<->C_1101,7.73,-132.75,C_1101,empty,not_run,empty_endpoints
 EX_1100_1110_PC,exchange,C_1100<->C_1110,5.32,-105.67,C_1100,C_1100/C_1100,C_1100/C_1100,IRC_self_loop
-EX_1101_1111_PC,exchange,C_1101<->C_1111,6.01,-133.25,C_1100,empty,not_run,empty_endpoints
+EX_1101_1111_PC,exchange,C_1101<->C_1111,6.01,-133.25,C_1100,empty,C_1100/C_1100,IRC_self_loop
 EXIT_0000_alpha,alpha_exit,C_0000,7.15,-247.72,C_0000,C_0000(r=1.56)/C_0000(r=3.06),archived_disp,archived_match
 EXIT_0000_gamma,gamma_exit,C_0000,9.35,-289.42,C_0000,C_0000(r=3.21)/C_0000(r=1.55),archived_disp,archived_match
 EXIT_0001_alpha,alpha_exit,C_0001,7.78,-242.09,C_0001,empty,C_0001(r=1.56)/C_0001(r=3.16),IRC_confirmed
@@ -37,7 +37,7 @@ EXIT_0010_alpha,alpha_exit,C_0010,8.43,-253.51,C_0010,empty,C_0010(r=3.17)/C_001
 EXIT_0010_gamma,gamma_exit,C_0010,9.72,-289.34,C_0010,empty,C_0010(r=3.17)/C_0010(r=1.55),IRC_confirmed
 EXIT_0011_alpha,alpha_exit,C_0011,8.31,-251.46,C_0010,empty,C_0010(r=1.56)/C_0010(r=3.11),IRC_reassigned(C_0010)
 EXIT_0011_gamma,gamma_exit,C_0011,9.8,-289.89,C_0010,empty,C_0010(r=1.55)/C_0010(r=3.17),IRC_reassigned(C_0010)
-EXIT_0100_alpha,alpha_exit,C_0100,9.85,-227.77,C_0100,empty,not_run,empty_endpoints
+EXIT_0100_alpha,alpha_exit,C_0100,9.85,-227.77,C_0100,empty,C_0100(r=1.56)/C_0100(r=3.20),IRC_confirmed
 EXIT_0100_gamma,gamma_exit,C_0100,13.38,-269.27,C_0100,empty,not_run,empty_endpoints
 EXIT_0101_alpha,alpha_exit,C_0101,11.32,-220.94,C_0101,empty,not_run,empty_endpoints
 EXIT_0101_gamma,gamma_exit,C_0101,15.19,-290.99,C_0101,empty,not_run,empty_endpoints

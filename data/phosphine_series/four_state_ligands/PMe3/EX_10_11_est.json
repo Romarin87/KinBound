@@ -16,9 +16,9 @@
   "r_PC1_A": 1.792,
   "e_wb97x3c_eh": -93.257613107172,
   "g_wb97x3c_eh": -93.07921334,
-  "g_corr_eh": null,
+  "g_corr_eh": 0.17839976717201012,
   "e_wb97mv_tol_eh": -805.598169187424,
-  "g_wb97mv_tol_eh": null,
+  "g_wb97mv_tol_eh": -805.419769420252,
   "e_xtb_tol_seed_eh": -35.358772892331,
   "e_xtb_gas_seed_eh": -35.32951160954,
   "e_xtb_tol_dft_eh": -35.349364580473,
@@ -315,5 +315,6 @@
     "H",
     "H"
   ],
-  "wall_sec_20core": 2249.73
+  "wall_sec_20core": 2249.73,
+  "g_wb97mv_tol_provenance": "reconstructed_from_e_wb97mv_tol_plus_wb97x3c_qrrho_g_corr"
 }

@@ -33,7 +33,7 @@ CONC_1M = -RT * math.log(24.4654)
 def run_mc8_16state_full_dft_benchmark() -> dict:
     """Prospective xTB-geometry MACE-OMol+ALPB -> full-DFT (wB97M-V/def2-TZVPD(Tol)//wB97X-3c(Tol))
     benchmark on the COMPLETE 16-state 58-TS (74 stationary points) PMe2(o-Tol) network!"""
-    w8 = RES / "real_systems" / "wave8_hpc"
+    w8 = ROOT / "data" / "phosphine_series" / "pme2_otol_16state_full_dft"
     p1 = json.loads((w8 / "phase1_16state.json").read_text())
     th = json.loads((w8 / "phase1_16state_thermo.json").read_text())
     dft_dir = w8 / "dft_tasks"
@@ -353,12 +353,12 @@ def run_mc6_risk_coverage_cost_audit() -> dict:
     """Compare calibration strategies (Static LOSO, Split-Conformal alpha=0.10/0.05,
     Online Residual Inflation, Dual-Surrogate Consensus, and Combined Dual+Online)
     across the 6 curated 1 M real molecular networks (91 TSs, 375.65 h)."""
-    import evaluate_real_systems_clean as erc
+    from benchmarks import run_real_systems as erc
 
-    eval_data = json.loads((RES / "real_systems" / "clean_real_systems_evaluation.json").read_text())
+    eval_data = json.loads((ROOT / "data" / "curated_networks" / "clean_real_systems_evaluation.json").read_text())
     audit_rows = eval_data["surrogate_audit"]["rows"]
-    mace_all = json.loads((RES / "real_systems" / "real_systems_mace_sp.json").read_text())
-    manifest = json.loads((RES / "real_systems" / "curated_network_manifest.json").read_text())
+    mace_all = json.loads((ROOT / "data" / "curated_networks" / "real_systems_mace_sp.json").read_text())
+    manifest = json.loads((ROOT / "data" / "curated_networks" / "curated_network_manifest.json").read_text())
 
     built_6 = [
         erc._build_from_manifest("pph3_lu", manifest, mace_all, "s_trans", electrophile="fumaronitrile", conc_M=1.0),

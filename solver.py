@@ -3075,6 +3075,40 @@ def simulate_refinement(
         if isinstance(max_steps, bool) or not isinstance(max_steps, (int, np.integer)) or int(max_steps) < 0:
             raise ValueError(f"max_steps must be a non-negative integer, got {max_steps!r}")
 
+    # Validate p0_vertices compatibility with nominal estimator (MC10c invariant: certified => L_out <= Q_hat <= U_out)
+    if p0_vertices is not None:
+        v_arr = np.asarray(p0_vertices, dtype=float)
+        if v_arr.ndim != 2 or v_arr.shape[0] < 1 or v_arr.shape[1] != true_network.n_states:
+            raise ValueError(f"p0_vertices must have shape (K, {true_network.n_states}), got {v_arr.shape}")
+        if not np.all(np.isfinite(v_arr)) or np.any(v_arr < -1e-12):
+            raise ValueError("p0_vertices must be finite and non-negative")
+        v_sums = np.sum(v_arr, axis=1)
+        if not np.allclose(v_sums, 1.0, atol=1e-6):
+            raise ValueError("Each row of p0_vertices must sum to 1")
+        if not use_midpoint_estimator:
+            # Verify true_network.p0 lies inside conv(p0_vertices) via LP feasibility
+            from scipy.optimize import linprog
+            k_v = v_arr.shape[0]
+            A_eq = np.vstack([v_arr.T, np.ones((1, k_v), dtype=float)])
+            b_eq = np.concatenate([np.asarray(true_network.p0, dtype=float), [1.0]])
+            lp_chk = linprog(
+                c=np.zeros(k_v, dtype=float),
+                A_eq=A_eq,
+                b_eq=b_eq,
+                bounds=[(0.0, 1.0)] * k_v,
+                method="highs",
+            )
+            in_hull = bool(
+                lp_chk.success
+                and lp_chk.x is not None
+                and np.max(np.abs(v_arr.T @ lp_chk.x - true_network.p0)) <= 1e-6
+            )
+            if not in_hull:
+                raise ValueError(
+                    "Nominal true_network.p0 lies outside conv(p0_vertices); "
+                    "pass a consistent p0 inside the certified polytope P or set use_midpoint_estimator=True"
+                )
+
     n_edges = true_network.n_edges
     n_exits = true_network.n_exits
     g_true = true_network.edge_barriers()
@@ -3190,6 +3224,11 @@ def simulate_refinement(
             if (use_midpoint_estimator and box is not None and box.certified)
             else sol_cur.q_alpha
         )
+        if is_cert and not (box.q_min_outer - 1e-11 <= q_est_val <= box.q_max_outer + 1e-11):
+            raise AssertionError(
+                f"Certified estimator invariant violated: q_est={q_est_val} outside "
+                f"[{box.q_min_outer}, {box.q_max_outer}]"
+            )
         err = abs(q_est_val - q_true)
 
         step_rec = RefinementStep(

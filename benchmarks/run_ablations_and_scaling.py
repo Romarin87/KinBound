@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import solver as kb
-from evaluate_real_systems_clean import _build_from_manifest, _loso_delta
+from benchmarks.run_real_systems import _build_from_manifest, _loso_delta
 
 
 # ==============================================================================
@@ -314,9 +314,9 @@ def run_mc9_ablations() -> dict:
 
 def run_mc10_oracle_regret() -> dict:
     print("=== Running MC10 Exact Oracle Minimum Subset k* & Cost Regret ===", flush=True)
-    m = json.loads((ROOT / "results" / "real_systems" / "curated_network_manifest.json").read_text())
-    mace_all = json.loads((ROOT / "results" / "real_systems" / "real_systems_mace_sp.json").read_text())
-    eval_j = json.loads((ROOT / "results" / "real_systems" / "clean_real_systems_evaluation.json").read_text())
+    m = json.loads((ROOT / "data" / "curated_networks" / "curated_network_manifest.json").read_text())
+    mace_all = json.loads((ROOT / "data" / "curated_networks" / "real_systems_mace_sp.json").read_text())
+    eval_j = json.loads((ROOT / "data" / "curated_networks" / "clean_real_systems_evaluation.json").read_text())
     audit_rows = eval_j["surrogate_audit"]["rows"]
 
     specs = [
@@ -541,8 +541,8 @@ def run_mc11_scalability() -> dict:
 
 def run_mc12_topological_sensitivity() -> dict:
     print("=== Running MC12 Topological Sensitivity of Excluded/Missing Paths ===", flush=True)
-    m = json.loads((ROOT / "results" / "real_systems" / "curated_network_manifest.json").read_text())
-    mace_all = json.loads((ROOT / "results" / "real_systems" / "real_systems_mace_sp.json").read_text())
+    m = json.loads((ROOT / "data" / "curated_networks" / "curated_network_manifest.json").read_text())
+    mace_all = json.loads((ROOT / "data" / "curated_networks" / "real_systems_mace_sp.json").read_text())
 
     cat_counts = {"cat1_duplicate_or_same_endpoint": 0, "cat2_rearranged_or_different_connectivity": 0, "cat3_unknown_or_unlocated": 0}
     excluded_detail = []
@@ -638,8 +638,8 @@ def run_mc12_topological_sensitivity() -> dict:
 
 def run_mc7_p0_polytope() -> dict:
     print("=== Running MC7 Convex-Polytope p0 Certification on PPh3-Lu ===", flush=True)
-    m = json.loads((ROOT / "results" / "real_systems" / "curated_network_manifest.json").read_text())
-    mace_all = json.loads((ROOT / "results" / "real_systems" / "real_systems_mace_sp.json").read_text())
+    m = json.loads((ROOT / "data" / "curated_networks" / "curated_network_manifest.json").read_text())
+    mace_all = json.loads((ROOT / "data" / "curated_networks" / "real_systems_mace_sp.json").read_text())
     rows = []
     for conc in (1.0, 0.005):
         lu_net = _build_from_manifest("pph3_lu", m, mace_all, electrophile="fumaronitrile", conc_M=conc, p0_mode="s_trans")["network"]
@@ -681,9 +681,9 @@ def run_mc7_p0_polytope() -> dict:
 
 def run_mc4_mc6_stress() -> dict:
     print("=== Running MC4 Calibration Pareto & MC6 4 Blind-Spot Stress Tests ===", flush=True)
-    m = json.loads((ROOT / "results" / "real_systems" / "curated_network_manifest.json").read_text())
-    mace_all = json.loads((ROOT / "results" / "real_systems" / "real_systems_mace_sp.json").read_text())
-    eval_j = json.loads((ROOT / "results" / "real_systems" / "clean_real_systems_evaluation.json").read_text())
+    m = json.loads((ROOT / "data" / "curated_networks" / "curated_network_manifest.json").read_text())
+    mace_all = json.loads((ROOT / "data" / "curated_networks" / "real_systems_mace_sp.json").read_text())
+    eval_j = json.loads((ROOT / "data" / "curated_networks" / "clean_real_systems_evaluation.json").read_text())
     audit_rows = eval_j["surrogate_audit"]["rows"]
 
     # MC4: System-level max residual s_j across the 6 curated systems + Pareto curve over scale factors

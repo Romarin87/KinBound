@@ -9,7 +9,8 @@ import pytest
 
 import sys
 from pathlib import Path as _P
-sys.path.insert(0, str(_P(__file__).resolve().parent.parent))
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+
 from solver import (
     R_KCAL,
     ChemicalExit,
@@ -948,9 +949,11 @@ def test_wave7_mc1_table_rebuilt_asymmetric_emn_regression():
     import json
     from pathlib import Path
 
-    w6_path = Path(__file__).resolve().parent.parent / "data" / "asymmetric_emn" / "emn_summary.json"
+    w6_path = Path(__file__).resolve().parent / "results" / "real_systems" / "wave6_hpc_analysis.json"
     if not w6_path.exists():
-        pytest.skip("wave6_hpc_analysis.json not present")
+        w6_path = Path(__file__).resolve().parents[1] / "data" / "asymmetric_emn" / "emn_summary.json"
+    if not w6_path.exists():
+        pytest.skip("emn_summary.json not present")
     pb = json.loads(w6_path.read_text())["part_b_1b_asymmetric_emn"]
     st = pb["state_labels"]
     assert st == ["C_00", "C_01", "C_10", "C_11"]
@@ -1547,5 +1550,68 @@ def test_mc3_exact_rational_witness_certification_and_inbox_enforcement():
     # Case C: inverted box rejected
     with pytest.raises(ValueError):
         certify_conformational_memory_bound(net_oob, [7.0], [6.0], gx_b, gx_b)
+
+
+def test_mc10c_polytope_p0_consistency_and_certified_invariant():
+    """MC10c regression: certified estimation over p0_vertices must reject nominal p0
+    outside conv(p0_vertices) unless midpoint estimator is used, and always enforce
+    certified=True ==> q_min_outer <= q_est <= q_max_outer."""
+    net = ConformerNetwork(
+        2,
+        np.array([1.0, 0.0]),
+        (ExchangeEdge(0, 1, 30.0, "e01"),),
+        (
+            ChemicalExit(0, 10.0, True, "a0"),
+            ChemicalExit(0, 25.0, False, "b0"),
+            ChemicalExit(1, 25.0, True, "a1"),
+            ChemicalExit(1, 10.0, False, "b1"),
+        ),
+    )
+    p0_verts = [[0.0, 1.0], [0.01, 0.99]]
+    # Inconsistent nominal p0=(1,0) outside conv({(0,1),(0.01,0.99)}) must raise ValueError
+    with pytest.raises(ValueError, match="outside conv"):
+        simulate_refinement(
+            net,
+            low_edge_barriers=[30.0],
+            delta_uncertainty=0.1,
+            strategy="interval_gate",
+            tol=0.02,
+            low_exit_barriers=[10.0, 25.0, 25.0, 10.0],
+            exit_delta_uncertainty=0.1,
+            p0_vertices=p0_verts,
+            use_midpoint_estimator=False,
+        )
+    # With midpoint estimator OR consistent nominal p0 inside P, certified invariant holds strictly
+    tr_mid = simulate_refinement(
+        net,
+        low_edge_barriers=[30.0],
+        delta_uncertainty=0.1,
+        strategy="interval_gate",
+        tol=0.02,
+        low_exit_barriers=[10.0, 25.0, 25.0, 10.0],
+        exit_delta_uncertainty=0.1,
+        p0_vertices=p0_verts,
+        use_midpoint_estimator=True,
+    )
+    assert tr_mid.certified is True
+    last_m = tr_mid.steps[-1]
+    assert last_m.q_min_outer - 1e-11 <= last_m.q_est <= last_m.q_max_outer + 1e-11
+
+    net_ok = ConformerNetwork(2, np.array([0.005, 0.995]), net.edges, net.exits)
+    tr_ok = simulate_refinement(
+        net_ok,
+        low_edge_barriers=[30.0],
+        delta_uncertainty=0.1,
+        strategy="interval_gate",
+        tol=0.02,
+        low_exit_barriers=[10.0, 25.0, 25.0, 10.0],
+        exit_delta_uncertainty=0.1,
+        p0_vertices=p0_verts,
+        use_midpoint_estimator=False,
+    )
+    assert tr_ok.certified is True
+    last_ok = tr_ok.steps[-1]
+    assert last_ok.q_min_outer - 1e-11 <= last_ok.q_est <= last_ok.q_max_outer + 1e-11
+
 
 

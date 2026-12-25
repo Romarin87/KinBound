@@ -53,9 +53,9 @@ CONC_SHIFT_1ATM_TO_1M = RT_STD * math.log(24.4654)
 
 
 def load_all():
-    p1 = json.loads((ROOT / "results/real_systems/wave8_hpc/phase1_16state.json").read_text())
-    th = json.loads((ROOT / "results/real_systems/wave8_hpc/phase1_16state_thermo.json").read_text())
-    sp_dir = ROOT / "results/real_systems/wave8_hpc/dft_wb97x3c_sp"
+    p1 = json.loads((ROOT / "data/phosphine_series/pme2_otol_16state_full_dft/phase1_surrogate.json").read_text())
+    th = json.loads((ROOT / "data/phosphine_series/pme2_otol_16state_full_dft/phase1_thermo.json").read_text())
+    sp_dir = ROOT / "data/phosphine_series/pme2_otol_16state_full_dft/dft_tasks"
     dft = {p.stem: json.loads(p.read_text()) for p in sorted(sp_dir.glob("*.json"))}
 
     c0 = p1["conformers"]["C_0000"]

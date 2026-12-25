@@ -14,9 +14,6 @@ Covering:
   6. MC6 / MC10 / MC11 / Minor 4.1: Stratified savings, uniformization rate nu stiffness, and all micro-checks.
 """
 from __future__ import annotations
-import sys
-from pathlib import Path as _P
-sys.path.insert(0, str(_P(__file__).resolve().parent.parent))
 
 import json
 import math
@@ -26,10 +23,41 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import eigh
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT))
 
-from analyze_wave11_local import build_emn_full_precision
+
+def build_emn_full_precision() -> tuple[ConformerNetwork, dict]:
+    """Load exact unrounded 4-state EMN 1 M network from data/ archives."""
+    lu_o = json.loads((DATA / "curated_networks" / "pph3_lu_orca.json").read_text())
+    w6 = json.loads((DATA / "asymmetric_emn" / "emn_summary.json").read_text())
+    c00 = float(lu_o["conformers"]["C_00"]["g_wb97mv_tol_eh"])
+    sidx = {"C_00": 0, "C_01": 1, "C_10": 2, "C_11": 3}
+    ex_map = {}
+    for k, v in lu_o["exchange_ts"].items():
+        g = (float(v["g_wb97mv_tol_eh"]) - c00) * H2K
+        parts = k.split("_")
+        ex_map[k] = (sidx["C_" + parts[1]], sidx["C_" + parts[2]], g)
+    edges = (
+        ExchangeEdge(0, 2, ex_map["EX_00_10_ZE"][2], "EX_00_10_ZE"),
+        ExchangeEdge(1, 3, ex_map["EX_01_11_ZE"][2], "EX_01_11_ZE"),
+        ExchangeEdge(2, 3, ex_map["EX_10_11_est"][2], "EX_10_11_est"),
+        ExchangeEdge(0, 1, ex_map["EX_00_01_est"][2], "EX_00_01_est"),
+    )
+    emn = w6["part_b_1b_asymmetric_emn"]["exits"]
+    exits = (
+        ChemicalExit(0, float(emn["CHEM_C_00_alpha"]["g_1M_kcal"]), True, "CHEM_C_00_alpha"),
+        ChemicalExit(0, float(emn["CHEM_C_00_gamma"]["g_1M_kcal"]), False, "CHEM_C_00_gamma"),
+        ChemicalExit(1, float(emn["CHEM_C_01_gamma"]["g_1M_kcal"]), False, "CHEM_C_01_gamma"),
+        ChemicalExit(2, float(emn["CHEM_C_10_gamma"]["g_1M_kcal"]), False, "CHEM_C_10_gamma"),
+        ChemicalExit(3, float(emn["CHEM_C_11_alpha"]["g_1M_kcal"]), True, "CHEM_C_11_alpha"),
+        ChemicalExit(3, float(emn["CHEM_C_11_gamma"]["g_1M_kcal"]), False, "CHEM_C_11_gamma"),
+    )
+    net = ConformerNetwork(4, np.array([0.0, 0.5, 0.0, 0.5]), edges, exits, name="PPh3_Lu_EMN_1M")
+    return net, {"edges_exact_kcal": {e.label: round(e.g_ts, 6) for e in edges}, "exits_exact_kcal": {x.label: round(x.g_ts, 6) for x in exits}}
+
 from solver import (
     ChemicalExit,
     ConformerNetwork,
@@ -46,6 +74,7 @@ T_STD = 298.15
 RT = R_KCAL * T_STD
 H2K = 627.5094740631
 SH_1M = -RT * math.log(24.4654)
+DATA = ROOT / "data"
 RES = ROOT / "results"
 
 
@@ -124,7 +153,7 @@ def load_all_five_uniform_dft_ligands() -> tuple[dict[str, ConformerNetwork], di
     g_confs: dict[str, np.ndarray] = {}
 
     # 1. PPh3 (exact EMN 1 M)
-    lu_o = json.loads((RES / "real_systems" / "pph3_lu_orca.json").read_text())
+    lu_o = json.loads((DATA / "curated_networks" / "pph3_lu_orca.json").read_text())
     c0_pph3 = float(lu_o["conformers"]["C_00"]["g_wb97mv_tol_eh"])
     g_confs["PPh3"] = np.array([
         (float(lu_o["conformers"][k]["g_wb97mv_tol_eh"]) - c0_pph3) * H2K
@@ -133,13 +162,11 @@ def load_all_five_uniform_dft_ligands() -> tuple[dict[str, ConformerNetwork], di
     net_pph3, _ = build_emn_full_precision()
     nets["PPh3"] = ConformerNetwork(4, np.full(4, 0.25), net_pph3.edges, net_pph3.exits, name="PPh3")
 
-    # 2. PMePh2, PMe2Ph, PMe3 (complete 42/42 stationary points from wave9_ligand_series)
-    w9_h = json.loads((RES / "wave9_hpc_analysis.json").read_text())
-    mon_emn_g = float(json.loads((RES / "real_systems" / "wave6_hpc" / "1b_emn" / "monomer.json").read_text())["g_wb97mv_tol_eh"])
-    pme3_w9 = w9_h["mc3_ligand_series"]["PMe3"]["exchanges_kcal"]
+    # 2. PMePh2, PMe2Ph, PMe3 (complete 42/42 stationary points from four_state_ligands)
+    mon_emn_g = float(json.loads((DATA / "phosphine_series" / "pme2_otol_16state_full_dft" / "dft_tasks" / "MON_emn.json").read_text())["g_wb97mv_tol_eh"])
     sidx = {"00": 0, "01": 1, "10": 2, "11": 3}
     for lig in ("PMePh2", "PMe2Ph", "PMe3"):
-        ldir = RES / "real_systems" / "wave9_ligand_series" / lig
+        ldir = DATA / "phosphine_series" / "four_state_ligands" / lig
         c00_g = float(json.loads((ldir / "C_00.json").read_text())["g_wb97mv_tol_eh"])
         g_confs[lig] = np.array([
             (float(json.loads((ldir / f"{k}.json").read_text())["g_wb97mv_tol_eh"]) - c00_g) * H2K
@@ -148,7 +175,7 @@ def load_all_five_uniform_dft_ligands() -> tuple[dict[str, ConformerNetwork], di
         edges = []
         for en in ("EX_00_10_ZE", "EX_01_11_ZE", "EX_00_01_est", "EX_10_11_est"):
             r = json.loads((ldir / f"{en}.json").read_text())
-            g = float(pme3_w9[en]) if (lig == "PMe3" and r.get("g_wb97mv_tol_eh") is None) else float((r["g_wb97mv_tol_eh"] - c00_g) * H2K)
+            g = float((r["g_wb97mv_tol_eh"] - c00_g) * H2K)
             parts = en.split("_")
             edges.append(ExchangeEdge(sidx[parts[1]], sidx[parts[2]], g, en))
         exits = []
@@ -160,8 +187,8 @@ def load_all_five_uniform_dft_ligands() -> tuple[dict[str, ConformerNetwork], di
         nets[lig] = ConformerNetwork(4, np.full(4, 0.25), tuple(edges), tuple(exits), name=lig)
 
     # 3. Complete 16-state uniform full-DFT PMe2(o-Tol) (INCLUDING all newly harvested Z-alpha + EX_0100_1100_ZE + EX_1010_1110_est!)
-    d16 = RES / "real_systems" / "wave8_hpc" / "dft_tasks"
-    p1 = json.loads((RES / "real_systems" / "wave8_hpc" / "phase1_16state.json").read_text())
+    d16 = DATA / "phosphine_series" / "pme2_otol_16state_full_dft" / "dft_tasks"
+    p1 = json.loads((DATA / "phosphine_series" / "pme2_otol_16state_full_dft" / "phase1_surrogate.json").read_text())
     c0_16 = json.loads((d16 / "C_0000.json").read_text())
     mon_16 = json.loads((d16 / "MON_emn.json").read_text())
     g0_mv, gm_mv = float(c0_16["g_wb97mv_tol_eh"]), float(mon_16["g_wb97mv_tol_eh"])
@@ -234,11 +261,11 @@ def load_all_five_uniform_dft_ligands() -> tuple[dict[str, ConformerNetwork], di
 
 def run_mc4_complete_7state_3int() -> dict:
     """MC4: Complete unified-reference 3-int breakdown + exact 6-state & 7-state reversible kinetics."""
-    d3 = RES / "real_systems" / "wave11_3int_audit"
-    lu_o = json.loads((RES / "real_systems" / "pph3_lu_orca.json").read_text())
-    w7 = json.loads((RES / "real_systems" / "wave7_1b_analysis.json").read_text())
-    ts_c00_orig = json.loads((RES / "real_systems" / "wave7_hpc" / "upstream_p0" / "TS_add_C_00.json").read_text())
-    ts_c01_orig = json.loads((RES / "real_systems" / "wave7_hpc" / "upstream_p0" / "TS_add_C_01.json").read_text())
+    d3 = DATA / "asymmetric_emn" / "twisted_3int"
+    lu_o = json.loads((DATA / "curated_networks" / "pph3_lu_orca.json").read_text())
+    w7 = json.loads((DATA / "asymmetric_emn" / "emn_multifunc_and_upstream.json").read_text())
+    ts_c00_orig = json.loads((DATA / "asymmetric_emn" / "upstream_p0" / "TS_add_C_00.json").read_text())
+    ts_c01_orig = json.loads((DATA / "asymmetric_emn" / "upstream_p0" / "TS_add_C_01.json").read_text())
     ts_3_scis = json.loads((d3 / "TS_add_3int_scis.json").read_text())
     ts_3_strans = json.loads((d3 / "TS_add_3int_strans.json").read_text())
     c00_old = lu_o["conformers"]["C_00"]
@@ -391,7 +418,7 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
     """MC5 (per-conformer q_i & E_i[N_ex] under all 4 initializations) +
     MC9 (bidirectional s_g intervention, falsifiable dG_est*, 2x2 decomposition, CTMC spectral gap)."""
     per_ligand = {}
-    w7 = json.loads((RES / "real_systems" / "wave7_1b_analysis.json").read_text())
+    w7 = json.loads((DATA / "asymmetric_emn" / "emn_multifunc_and_upstream.json").read_text())
     up = w7["part3_upstream_p0"]["upstream_addition_ts"]
     g_up = np.array([float(up[k]["g_rel_vs_C00_kcal"]) for k in ("C_00", "C_01", "C_10")])
     w_up = np.exp(-(g_up - g_up[0]) / RT); w_up /= w_up.sum()
@@ -539,11 +566,68 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
         "per_state": [round(float(x), 2) for x in e_5mM],
     }
 
-    # 2x2 controlled-variable decomposition on the 4-state phosphine series vs PPh3 baseline (MC9!)
+    # 2x2 controlled-variable decomposition + multi-alignment Shapley sensitivity & reference-invariant metrics (MC3/MC9!)
     base_e = nets["PPh3"].edges
     base_x = nets["PPh3"].exits
     m_base = per_ligand["PPh3"]["m_nominal_pp"]
+
+    def _ref_shift(g_arr: np.ndarray, mode: str) -> float:
+        if mode == "C_00":
+            return float(g_arr[0])
+        if mode == "C_01":
+            return float(g_arr[1])
+        if mode == "min_conformer":
+            return float(np.min(g_arr))
+        if mode == "boltzmann_ensemble":
+            g0 = float(np.min(g_arr))
+            return float(g0 - RT * math.log(float(np.sum(np.exp(-(g_arr - g0) / RT)))))
+        raise ValueError(mode)
+
+    def _shift_net(nl: ConformerNetwork, shift: float) -> tuple[tuple[ExchangeEdge, ...], tuple[ChemicalExit, ...]]:
+        return (
+            tuple(ExchangeEdge(e.u, e.v, e.g_ts - shift, label=e.label, degeneracy=e.degeneracy) for e in nl.edges),
+            tuple(ChemicalExit(x.state, x.g_ts - shift, x.is_target, label=x.label, degeneracy=x.degeneracy) for x in nl.exits),
+        )
+
     decomp_2x2 = {}
+    multi_align_shapley = {}
+    intrinsic_metrics = {}
+    for lig in ("PPh3", "PMePh2", "PMe2Ph", "PMe3"):
+        nl = nets[lig]
+        g_ref = float(min(min(e.g_ts for e in nl.edges), min(x.g_ts for x in nl.exits)))
+        c_a = np.zeros(4)
+        c_g = np.zeros(4)
+        for x in nl.exits:
+            w = x.degeneracy * math.exp(-(x.g_ts - g_ref) / RT)
+            if x.is_target:
+                c_a[x.state] += w
+            else:
+                c_g[x.state] += w
+        r_i = [round(float(c_a[i] / (c_a[i] + c_g[i])) * 100.0, 2) if (c_a[i] + c_g[i]) > 0 else None for i in range(4)]
+        # Reference-invariant dimensionless ratios: w_ZE / c_tot, w_est / c_tot
+        w_ze = [e.degeneracy * math.exp(-(e.g_ts - g_ref) / RT) for e in nl.edges if "ZE" in e.label]
+        w_est = [e.degeneracy * math.exp(-(e.g_ts - g_ref) / RT) for e in nl.edges if "est" in e.label]
+        c_tot_mean = float(np.mean(c_a + c_g))
+        # Relative exit selectivity gaps ΔΔG‡(α-γ) for states with both α and γ exits (reference-invariant!)
+        ex_map = {}
+        for x in nl.exits:
+            ex_map[(x.state, x.is_target)] = x.g_ts
+        ddg_c00 = round(ex_map[(0, True)] - ex_map[(0, False)], 2) if (0, True) in ex_map and (0, False) in ex_map else None
+        ddg_c11 = round(ex_map[(3, True)] - ex_map[(3, False)], 2) if (3, True) in ex_map and (3, False) in ex_map else None
+        # Relative ester barrier minus lowest exit barrier (reference-invariant competition gap!)
+        min_est = min(e.g_ts for e in nl.edges if "est" in e.label)
+        min_ze = min(e.g_ts for e in nl.edges if "ZE" in e.label)
+        min_exit = min(x.g_ts for x in nl.exits)
+        intrinsic_metrics[lig] = {
+            "intrinsic_exit_pref_r_i_pct": r_i,
+            "ddG_C00_alpha_minus_gamma_kcal": ddg_c00,
+            "ddG_C11_alpha_minus_gamma_kcal": ddg_c11,
+            "dG_ZE_minus_min_exit_kcal": round(min_ze - min_exit, 2),
+            "dG_est_minus_min_exit_kcal": round(min_est - min_exit, 2),
+            "ratio_max_wZE_over_mean_c": float(f"{max(w_ze)/c_tot_mean:.3e}"),
+            "ratio_max_west_over_mean_c": float(f"{max(w_est)/c_tot_mean:.3e}"),
+        }
+
     for lig in ("PMePh2", "PMe2Ph", "PMe3"):
         nl = nets[lig]
         q_ex = solve_network(ConformerNetwork(4, np.full(4, 0.25), nl.edges, base_x), compute_r_eff=False).q_states
@@ -568,6 +652,27 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
             "shapley_exchange_pp": round(phi_ex, 2),
             "shapley_exit_pp": round(phi_xt, 2),
         }
+        # Multi-alignment sensitivity (C_00, C_01, min_conformer, boltzmann_ensemble)
+        align_rec = {}
+        for mode in ("C_00", "C_01", "min_conformer", "boltzmann_ensemble"):
+            s0 = _ref_shift(g_confs["PPh3"], mode)
+            sL = _ref_shift(g_confs[lig], mode)
+            e0, x0 = _shift_net(nets["PPh3"], s0)
+            eL, xL = _shift_net(nl, sL)
+            m00 = float(np.ptp(solve_network(ConformerNetwork(4, np.full(4, 0.25), e0, x0), compute_r_eff=False).q_states)) * 100.0
+            mL0 = float(np.ptp(solve_network(ConformerNetwork(4, np.full(4, 0.25), eL, x0), compute_r_eff=False).q_states)) * 100.0
+            m0L = float(np.ptp(solve_network(ConformerNetwork(4, np.full(4, 0.25), e0, xL), compute_r_eff=False).q_states)) * 100.0
+            mLL = float(np.ptp(solve_network(ConformerNetwork(4, np.full(4, 0.25), eL, xL), compute_r_eff=False).q_states)) * 100.0
+            pex = 0.5 * ((mL0 - m00) + (mLL - m0L))
+            pxt = 0.5 * ((m0L - m00) + (mLL - mL0))
+            tot = mLL - m00
+            align_rec[mode] = {
+                "phi_ex_pp": round(pex, 2),
+                "phi_exit_pp": round(pxt, 2),
+                "total_dM_pp": round(tot, 2),
+                "exit_share_pct": round(100.0 * pxt / tot, 1) if abs(tot) > 1e-9 else None,
+            }
+        multi_align_shapley[lig] = align_rec
 
     # Cross-ligand missing-alpha-exit G_crit audit across all four 4-state phosphines (MC9!)
     missing_alpha_gcrit = {}
@@ -578,6 +683,7 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
         q0 = float(s0.q_alpha) * 100.0
         lig_gc = {}
         for st_idx, st_name in ((1, "C_01"), (2, "C_10")):
+            # Check if alpha exit already exists for this state
             has_a = any(x.state == st_idx and x.is_target for x in nl.exits)
             if has_a:
                 lig_gc[st_name] = {"already_present": True}
@@ -588,6 +694,7 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
                 ma = float(np.max(sa.q_states) - np.min(sa.q_states)) * 100.0
                 qa = float(sa.q_alpha) * 100.0
                 return abs(ma - m0), abs(qa - q0)
+            # Bisect highest barrier G_crit where |dM| >= 2.0 pp (and separately |dQ_unif| >= 2.0 pp)
             g_crit_M = None
             if _dm_at(0.0)[0] >= 2.0:
                 lo, hi = 0.0, 40.0
@@ -650,6 +757,8 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
         "per_ligand": per_ligand,
         "pph3_5mM_exchanges": pph3_5mM_ex,
         "controlled_2x2_decomposition": decomp_2x2,
+        "multi_alignment_shapley": multi_align_shapley,
+        "intrinsic_reference_invariant_metrics": intrinsic_metrics,
         "missing_alpha_exit_gcrit": missing_alpha_gcrit,
         "complete_16state_58ts": complete_16state_58ts,
     }
@@ -672,7 +781,7 @@ def run_mc2_mc10_mc11_minor41(nets: dict[str, ConformerNetwork]) -> dict:
         }
 
     # MC10: Equal-weighted by family (5 families), equal-weighted by system (6 networks), cost-weighted (375.65 h)
-    ev = json.loads((RES / "real_systems" / "clean_real_systems_evaluation.json").read_text())
+    ev = json.loads((DATA / "curated_networks" / "clean_real_systems_evaluation.json").read_text())
     six = [ev["cases"][i] for i in (0, 3, 4, 5, 6, 7)]
     per_sys_sav = [float(c["surrogates"]["mace_alpb"]["joint_ex_exit"]["end_to_end_hours_savings_pct"]) for c in six]
     per_sys_ts_sav = [100.0 * (1.0 - c["surrogates"]["mace_alpb"]["joint_ex_exit"]["n_refined_total"] / (c["n_edges"] + c["n_exits"])) for c in six]
@@ -696,7 +805,7 @@ def run_mc2_mc10_mc11_minor41(nets: dict[str, ConformerNetwork]) -> dict:
     # Minor 4.1 exact checks
     ddg_99_to_97 = RT * math.log((0.99 / 0.01) / (0.97 / 0.03))
     ddg_99_to_999 = RT * math.log((0.999 / 0.001) / (0.99 / 0.01))
-    bm = json.loads((RES / "benchmark_results.json").read_text())
+    bm = json.loads((DATA / "synthetic" / "benchmark_results.json").read_text())
     return {
         "mc2_emn_necessary_audit": mc2_emn,
         "mc10_stratified_real_savings": {
@@ -722,7 +831,7 @@ def main() -> None:
         "mc5_mc9_five_phosphines": run_mc5_and_mc9(nets, g_confs, meta16),
         "mc2_mc10_mc11_minor41": run_mc2_mc10_mc11_minor41(nets),
     }
-    out_f = RES / "wave12_master_analysis.json"
+    out_f = DATA / "phosphine_series" / "wave12_master_analysis.json"
     out_f.write_text(json.dumps(out, indent=2))
     print("=== 16-STATE COMPLETE 58-TS FULL-DFT ===")
     print(json.dumps(out["mc5_mc9_five_phosphines"]["complete_16state_58ts"], indent=2))
