@@ -1,0 +1,286 @@
+{
+  "manifest_sha256": "c3e32cb969394aec99ba72c313b5d536ef2a45b9d9ab6301b6b0058434a71b95",
+  "families": [
+    {
+      "family_id": "F1_staudinger_2plus2",
+      "temperature_K": 298.15,
+      "n_species_total": 12,
+      "n_species_converged": 12,
+      "failed_species": [],
+      "n_ts_total": 8,
+      "total_wall_min_20core": 525.3,
+      "total_cpu_hours": 175.1,
+      "q_dft_pct": 5.69,
+      "q_ch_pct": 1.3,
+      "non_ch_shift_pp": 4.39,
+      "memory_M_dft_pp": 4.44,
+      "state_committors_pct": [
+        5.69,
+        5.69,
+        1.25,
+        1.25
+      ],
+      "parity_kcal": {
+        "mace_same_mae": 1.343,
+        "mace_same_max": 4.699,
+        "mace_seed_mae": 28.525,
+        "mace_seed_max": 48.618,
+        "xtb_same_mae": 6.05,
+        "xtb_same_max": 8.488
+      },
+      "replays": {
+        "same_geom_fixed_loso": {
+          "queries": 6,
+          "n_total": 8,
+          "savings_pct": 25.0,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": false,
+          "q_lo_pct": 5.691,
+          "q_hi_pct": 5.693,
+          "width_pp": 0.002,
+          "err_pp": 0.0001,
+          "outcome": "certification_failure"
+        },
+        "same_geom_dual_adaptive": {
+          "queries": 6,
+          "n_total": 8,
+          "savings_pct": 25.0,
+          "I_cov": true,
+          "S_cov": true,
+          "Q_cov": true,
+          "q_lo_pct": 5.691,
+          "q_hi_pct": 5.696,
+          "width_pp": 0.004,
+          "err_pp": 0.0001,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_fixed_loso": {
+          "queries": 1,
+          "n_total": 8,
+          "savings_pct": 87.5,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": false,
+          "q_lo_pct": 0.0,
+          "q_hi_pct": 0.0,
+          "width_pp": 0.0,
+          "err_pp": 5.6912,
+          "outcome": "certification_failure"
+        },
+        "blind_seed_geom_dual_adaptive": {
+          "queries": 1,
+          "n_total": 8,
+          "savings_pct": 87.5,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": false,
+          "q_lo_pct": 0.0,
+          "q_hi_pct": 0.0,
+          "width_pp": 0.0,
+          "err_pp": 5.6912,
+          "outcome": "certification_failure"
+        }
+      },
+      "extra_competitive_p0": null
+    },
+    {
+      "family_id": "F2_nitrone_13dipole",
+      "temperature_K": 353.15,
+      "n_species_total": 17,
+      "n_species_converged": 16,
+      "failed_species": [
+        "CONF_E_strans"
+      ],
+      "n_ts_total": 12,
+      "total_wall_min_20core": 164.6,
+      "total_cpu_hours": 54.9,
+      "q_dft_pct": 5.16,
+      "q_ch_pct": 24.7,
+      "non_ch_shift_pp": -19.54,
+      "memory_M_dft_pp": 64.47,
+      "state_committors_pct": [
+        5.16,
+        5.16,
+        69.63,
+        69.63
+      ],
+      "parity_kcal": {
+        "mace_same_mae": 0.958,
+        "mace_same_max": 2.759,
+        "mace_seed_mae": 4.721,
+        "mace_seed_max": 11.388,
+        "xtb_same_mae": 11.12,
+        "xtb_same_max": 17.73
+      },
+      "replays": {
+        "same_geom_fixed_loso": {
+          "queries": 3,
+          "n_total": 12,
+          "savings_pct": 75.0,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 3.507,
+          "q_hi_pct": 5.326,
+          "width_pp": 1.819,
+          "err_pp": 0.0938,
+          "outcome": "certified_success"
+        },
+        "same_geom_dual_adaptive": {
+          "queries": 4,
+          "n_total": 12,
+          "savings_pct": 66.7,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 5.157,
+          "q_hi_pct": 5.157,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_fixed_loso": {
+          "queries": 4,
+          "n_total": 12,
+          "savings_pct": 66.7,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 5.157,
+          "q_hi_pct": 5.157,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_dual_adaptive": {
+          "queries": 4,
+          "n_total": 12,
+          "savings_pct": 66.7,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 5.157,
+          "q_hi_pct": 5.157,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        }
+      },
+      "extra_competitive_p0": {
+        "p0_mode": "E_manifold_50_50",
+        "q_dft_pct": 69.63,
+        "q_ch_pct": 24.7,
+        "same_geom_dual_adaptive": {
+          "queries": 4,
+          "n_total": 12,
+          "savings_pct": 66.7,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 69.63,
+          "q_hi_pct": 69.63,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_dual_adaptive": {
+          "queries": 4,
+          "n_total": 12,
+          "savings_pct": 66.7,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 69.63,
+          "q_hi_pct": 69.63,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        }
+      }
+    },
+    {
+      "family_id": "F3_anilide_radical",
+      "temperature_K": 353.15,
+      "n_species_total": 12,
+      "n_species_converged": 12,
+      "failed_species": [],
+      "n_ts_total": 8,
+      "total_wall_min_20core": 689.0,
+      "total_cpu_hours": 229.7,
+      "q_dft_pct": 80.0,
+      "q_ch_pct": 17.08,
+      "non_ch_shift_pp": 62.92,
+      "memory_M_dft_pp": 100.0,
+      "state_committors_pct": [
+        100.0,
+        0.0,
+        100.0,
+        2.89
+      ],
+      "parity_kcal": {
+        "mace_same_mae": 0.573,
+        "mace_same_max": 1.069,
+        "mace_seed_mae": 4.876,
+        "mace_seed_max": 15.419,
+        "xtb_same_mae": 7.339,
+        "xtb_same_max": 18.604
+      },
+      "replays": {
+        "same_geom_fixed_loso": {
+          "queries": 0,
+          "n_total": 8,
+          "savings_pct": 100.0,
+          "I_cov": true,
+          "S_cov": true,
+          "Q_cov": true,
+          "q_lo_pct": 80.0,
+          "q_hi_pct": 80.0,
+          "width_pp": 0.0,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "same_geom_dual_adaptive": {
+          "queries": 0,
+          "n_total": 8,
+          "savings_pct": 100.0,
+          "I_cov": true,
+          "S_cov": true,
+          "Q_cov": true,
+          "q_lo_pct": 79.999,
+          "q_hi_pct": 80.0,
+          "width_pp": 0.001,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_fixed_loso": {
+          "queries": 0,
+          "n_total": 8,
+          "savings_pct": 100.0,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 79.991,
+          "q_hi_pct": 80.0,
+          "width_pp": 0.009,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        },
+        "blind_seed_geom_dual_adaptive": {
+          "queries": 0,
+          "n_total": 8,
+          "savings_pct": 100.0,
+          "I_cov": false,
+          "S_cov": false,
+          "Q_cov": true,
+          "q_lo_pct": 79.991,
+          "q_hi_pct": 80.0,
+          "width_pp": 0.009,
+          "err_pp": 0.0,
+          "outcome": "certified_success"
+        }
+      },
+      "extra_competitive_p0": null
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+axis,protocol,ddG_ag_kcal,shift_ag_kcal,ddG_add01_kcal,shift_add01_kcal,ddG_add10_kcal,shift_add10_kcal,shift_retro_kcal,p0_strans_pct,Q4_1M_pct,Q7_1M_pct,major_1M,Q4_5mM_pct,Q7_5mM_pct,major_5mM,max_open_adduct_diff_pp,note
+baseline,wB97M-V/def2-TZVPPD CPCM(Tol) [Baseline],0.137,0.0,0.656,0.0,2.16,0.0,0.0,24.33,55.09,56.25,alpha/alpha,56.55,56.53,alpha/alpha,0.02846,
+basis,wB97M-V/ma-def2-TZVPP CPCM(Tol),0.097,-0.04,0.677,0.021,2.132,-0.028,-0.035,23.66,56.04,57.21,alpha/alpha,57.5,57.48,alpha/alpha,0.02761,
+basis,wB97M-V/def2-QZVPP CPCM(Tol),0.112,-0.025,0.674,0.018,2.147,-0.014,0.034,23.76,55.6,56.75,alpha/alpha,57.04,57.03,alpha/alpha,0.02775,
+grid_scf,wB97M-V/def2-TZVPPD DEFGRID3 VeryTightSCF,0.095,-0.042,0.694,0.039,2.185,0.025,0.033,23.17,55.92,57.03,alpha/alpha,57.32,57.31,alpha/alpha,0.02707,
+solvation,wB97M-V/def2-TZVPPD SMD(Tol),0.351,0.214,0.681,0.025,2.164,0.004,-0.007,23.56,48.19,49.25,gamma/gamma,49.53,49.52,gamma/gamma,0.02762,
+solvation,wB97M-V/def2-TZVPPD CPCM(Benz),0.191,0.054,0.697,0.041,2.183,0.023,-0.004,23.1,52.83,53.92,alpha/alpha,54.2,54.18,alpha/alpha,0.02702,
+solvation,wB97M-V/def2-TZVPPD SMD(Benz),0.422,0.285,0.715,0.059,2.174,0.013,-0.031,22.55,45.59,46.6,gamma/gamma,46.87,46.86,gamma/gamma,0.02646,
+dlpno_pno,DLPNO-CCSD(T)/NormalPNO/def2-TZVP CPCM(Tol),-0.182,-0.319,0.87,0.214,2.328,0.168,-1.21,18.39,63.25,64.23,alpha/alpha,64.45,64.4,alpha/alpha,0.02136,
+dlpno_pno,DLPNO-CCSD(T)/TightPNO/def2-TZVP CPCM(Tol),0.357,0.22,0.752,0.096,1.942,-0.218,-1.027,21.29,46.64,47.76,gamma/gamma,48.02,47.92,gamma/gamma,0.02474,
+dlpno_basis,DLPNO-CCSD(T)/TightPNO/def2-TZVPP (TS_add complete; C00_a/g running),0.357,0.22,0.823,0.168,1.722,-0.438,-1.027,19.1,45.26,46.49,gamma/gamma,46.72,46.64,gamma/gamma,0.02188,C00_alpha/gamma TZVPP jobs still running
+low_freq_rrho,Pure harmonic RRHO (cutoff = 0 cm^-1),0.547,0.41,0.699,0.044,1.668,-0.493,-0.472,22.46,41.81,43.06,gamma/gamma,43.33,43.29,gamma/gamma,0.026,
+low_freq_rrho,Grimme qRRHO (cutoff = 50 cm^-1),0.099,-0.038,0.721,0.066,2.243,0.083,-0.036,22.41,55.48,56.54,alpha/alpha,56.81,56.8,alpha/alpha,0.0262,
+low_freq_rrho,Grimme qRRHO (cutoff = 100 cm^-1) [Baseline],0.137,0.0,0.656,0.0,2.16,0.0,0.0,24.33,55.09,56.25,alpha/alpha,56.55,56.53,alpha/alpha,0.02846,
+low_freq_rrho,Grimme qRRHO (cutoff = 150 cm^-1),0.213,0.076,0.663,0.007,2.154,-0.006,-0.011,24.11,52.62,53.74,alpha/alpha,54.04,54.02,alpha/alpha,0.02822,
+low_freq_rrho,Grimme qRRHO (cutoff = 200 cm^-1),0.243,0.106,0.666,0.01,2.156,-0.004,0.01,24.02,51.68,52.79,alpha/alpha,53.08,53.07,alpha/alpha,0.02812,
+low_freq_rrho,Truhlar floor (cutoff = 50 cm^-1),0.274,0.137,0.853,0.197,2.552,0.392,-0.257,18.92,48.23,49.03,gamma/gamma,49.26,49.25,gamma/gamma,0.02226,
+low_freq_rrho,Truhlar floor (cutoff = 100 cm^-1),-0.106,-0.243,0.671,0.015,2.608,0.448,0.228,24.11,62.9,63.9,alpha/alpha,64.2,64.2,alpha/alpha,0.02838,
+low_freq_rrho,Truhlar floor (cutoff = 150 cm^-1),-0.1,-0.237,0.651,-0.005,2.624,0.464,0.316,24.72,62.91,63.93,alpha/alpha,64.23,64.23,alpha/alpha,0.02912,
+conformers,Boltzmann TS conformer ensemble (15-search audit),0.474,0.337,0.656,0.0,2.141,-0.019,-0.0,24.31,45.16,46.22,gamma/gamma,46.51,46.5,gamma/gamma,0.02855,"shifts(kcal): {'CHEM_C_00_alpha': -0.027, 'CHEM_C_00_gamma': -0.364, 'TS_add_C_00': -0.0, 'TS_add_C_01': -0.0, 'TS_add_C_10': -0.019}"

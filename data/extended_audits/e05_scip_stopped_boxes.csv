@@ -1,0 +1,9 @@
+name,N,queried,q_ref_pct,kb_width_pp,kb_covers,kb_time_s,scip_fe_width_pp,scip_fe_covers,scip_fe_time_s,scip_fe_timeout,scip_fe_status,scip_fe_certifies_2pp,scip_scaled_width_pp,scip_scaled_covers,scip_scaled_time_s,scip_scaled_timeout,scip_scaled_status,scip_scaled_certifies_2pp
+PPh3_Lu_1M_stopped,4,7/11,99.3723,0.5519,True,0.0068,0.6861,True,0.1287,False,gaplimit/optimal,True,0.5919,True,30.067,True,gaplimit/timelimit,True
+PPh3_Lu_5mM_stopped,4,10/11,46.8943,0.3475,True,0.005,6.448,True,0.0366,False,optimal/optimal,False,0.7601,True,30.0101,True,timelimit/optimal,True
+Claisen_stopped,8,2/11,98.0633,0.0002,True,0.2249,100.0,True,0.0066,False,optimal/optimal,False,100.0,True,0.0025,False,optimal/optimal,False
+L_Proline_stopped,8,5/26,94.7201,1.1189,True,2.3311,100.0,True,0.0023,False,optimal/optimal,False,100.0,True,60.0033,True,timelimit/timelimit,False
+Hayashi_stopped,8,1/17,0.0,1.7168,True,1.1022,100.0,True,0.0023,False,optimal/optimal,False,100.0,True,30.0313,True,gaplimit/timelimit,False
+MoC_IMDAF_stopped,12,2/16,0.0044,0.0311,True,0.0405,100.0,True,0.0026,False,optimal/optimal,False,100.0,True,0.0275,False,optimal/optimal,False
+Cope_stopped,7,3/10,97.4872,0.0285,True,0.0591,100.0,True,0.0021,False,optimal/optimal,False,100.0,True,0.0018,False,optimal/optimal,False
+PMe2oTol_58TS_hw4.2_stopped,16,17/58,97.4318,1.9164,True,0.2826,33.0551,True,60.0025,True,timelimit/timelimit,False,7.7616,True,60.0028,True,timelimit/timelimit,False

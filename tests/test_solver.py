@@ -1484,3 +1484,68 @@ def test_wave12_mc2_necessary_memory_and_fixed_g_flip_witness():
     assert r_fast.upstream_necessarily_significant is False
     assert r_fast.fixed_g_major_flip_witness is False
 
+
+def test_mc3_exact_rational_witness_certification_and_inbox_enforcement():
+    """MC3 regression:
+    (A) Symmetric 3-state network with exact q = (0.5, 0.5, 0.5) must NOT trigger a
+        false float64 fixed_g_major_flip_witness or nonzero m_lower.
+    (B) Out-of-box nominal barrier (g_nom = 20.0 outside box [5.0, 6.0]) must NEVER
+        be evaluated as a witness inside B: m_lower <= m_upper, upstream_negligible
+        and upstream_existentially_significant are mutually exclusive, and
+        major_product_status='alpha_certified' implies fixed_g_major_flip_witness=False.
+    (C) Inverted intervals [lo > hi] must raise ValueError.
+    """
+    import pytest
+    from solver import certify_conformational_memory_bound
+
+    # Counterexample A: symmetric 3-state, exact q = (0.5, 0.5, 0.5)
+    net_sym = ConformerNetwork(
+        3,
+        np.array([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]),
+        (ExchangeEdge(0, 1, 10.0, "e01"), ExchangeEdge(1, 2, 10.0, "e12")),
+        (
+            ChemicalExit(0, 10.0, True, "a0"),
+            ChemicalExit(0, 10.0, False, "b0"),
+            ChemicalExit(1, 10.0, True, "a1"),
+            ChemicalExit(1, 10.0, False, "b1"),
+            ChemicalExit(2, 10.0, True, "a2"),
+            ChemicalExit(2, 10.0, False, "b2"),
+        ),
+    )
+    ge_s, gx_s = net_sym.edge_barriers(), net_sym.exit_barriers()
+    res_a = certify_conformational_memory_bound(
+        net_sym, ge_s, ge_s, gx_s, gx_s, tol=0.02, exact_corners=True
+    )
+    assert res_a.certified is True
+    assert res_a.fixed_g_major_flip_witness is False
+    assert res_a.m_lower == 0.0
+    assert res_a.m_lower <= res_a.m_upper
+
+    # Counterexample B: nominal edge barrier 20.0 lies strictly outside box [5.0, 6.0]
+    net_oob = ConformerNetwork(
+        2,
+        np.array([0.5, 0.5]),
+        (ExchangeEdge(0, 1, 20.0, "e01"),),
+        (
+            ChemicalExit(0, 10.0, True, "a0"),
+            ChemicalExit(0, 20.0, False, "b0"),
+            ChemicalExit(1, 20.0, True, "a1"),
+            ChemicalExit(1, 11.0, False, "b1"),
+        ),
+    )
+    gx_b = net_oob.exit_barriers()
+    res_b = certify_conformational_memory_bound(
+        net_oob, [5.0], [6.0], gx_b, gx_b, tol=0.02, exact_corners=True
+    )
+    assert res_b.certified is True
+    assert res_b.m_lower <= res_b.m_upper
+    assert res_b.upstream_negligible is True
+    assert res_b.upstream_existentially_significant is False
+    assert res_b.major_product_status == "alpha_certified"
+    assert res_b.fixed_g_major_flip_witness is False
+
+    # Case C: inverted box rejected
+    with pytest.raises(ValueError):
+        certify_conformational_memory_bound(net_oob, [7.0], [6.0], gx_b, gx_b)
+
+

@@ -3783,11 +3783,36 @@ def certify_conformational_memory_bound(
     x_hi = x_nom.copy() if exit_upper is None else np.asarray(exit_upper, dtype=float)
     e_nom = network.edge_barriers()
 
+    if e_lo.shape != (len(network.edges),) or e_hi.shape != (len(network.edges),):
+        raise ValueError("edge_lower/edge_upper shape mismatch with network.edges")
+    if x_lo.shape != (len(network.exits),) or x_hi.shape != (len(network.exits),):
+        raise ValueError("exit_lower/exit_upper shape mismatch with network.exits")
+    if np.any(np.isnan(e_lo)) or np.any(np.isnan(e_hi)) or np.any(e_lo > e_hi):
+        raise ValueError("Invalid edge barrier interval: require edge_lower <= edge_upper without NaN")
+    if np.any(np.isnan(x_lo)) or np.any(np.isnan(x_hi)) or np.any(x_lo > x_hi):
+        raise ValueError("Invalid exit barrier interval: require exit_lower <= exit_upper without NaN")
+
+    e_mid = np.where(np.isinf(e_lo) & np.isinf(e_hi), e_lo, 0.5 * (e_lo + e_hi))
+    x_mid = 0.5 * (x_lo + x_hi)
+
+    def _in_box(ge: np.ndarray, gx: np.ndarray) -> bool:
+        return bool(
+            np.all((ge >= e_lo) & (ge <= e_hi))
+            and np.all((gx >= x_lo) & (gx <= x_hi))
+        )
+
+    nom_in_box = _in_box(e_nom, x_nom)
+
     if p0_vertices is None:
         verts = [np.eye(n)[i] for i in range(n)]
     else:
         verts = [np.asarray(v, dtype=float) for v in p0_vertices]
         verts = [v / float(v.sum()) for v in verts]
+
+    vert_nets = [
+        ConformerNetwork(n, v, network.edges, network.exits, network.temperature, network.name, network.state_labels)
+        for v in verts
+    ]
 
     # 1. Nominal M(s=1) and exact discrete harmonic extension M_frozen = lim_{s->0+} M(s)
     sol_nom = solve_network(network, e_nom, x_nom)
@@ -3804,10 +3829,11 @@ def certify_conformational_memory_bound(
         elo: np.ndarray, ehi: np.ndarray, xlo: np.ndarray, xhi: np.ndarray
     ) -> tuple[float, float, float, float, float, list[tuple[float, float]], list[tuple[float, float]], bool, list[tuple[np.ndarray, np.ndarray]]]:
         ivs: list[tuple[float, float]] = []
-        wpts: list[tuple[np.ndarray, np.ndarray]] = [(0.5 * (elo + ehi), 0.5 * (xlo + xhi))]
+        sub_emid = np.where(np.isinf(elo) & np.isinf(ehi), elo, 0.5 * (elo + ehi))
+        sub_xmid = 0.5 * (xlo + xhi)
+        wpts: list[tuple[np.ndarray, np.ndarray]] = [(sub_emid, sub_xmid)]
         cert_ok = True
-        for v in verts:
-            nv = ConformerNetwork(n, v, network.edges, network.exits, network.temperature, network.name, network.state_labels)
+        for nv in vert_nets:
             bv = box_uncertainty_bound(
                 nv, elo, ehi, exit_lower=xlo, exit_upper=xhi,
                 use_certified_bnb=True, max_bnb_nodes=max_bnb_nodes, pin_budget=pin_budget,
@@ -3816,15 +3842,19 @@ def certify_conformational_memory_bound(
             if not bv.certified:
                 cert_ok = False
             if bv.g_at_min is not None:
-                wpts.append((
-                    np.asarray(bv.g_at_min, dtype=float),
-                    np.asarray(bv.g_exits_at_min, dtype=float) if bv.g_exits_at_min is not None else 0.5 * (xlo + xhi),
-                ))
+                ge_w = np.clip(np.asarray(bv.g_at_min, dtype=float), elo, ehi)
+                gx_w = np.clip(
+                    np.asarray(bv.g_exits_at_min, dtype=float) if bv.g_exits_at_min is not None else sub_xmid,
+                    xlo, xhi,
+                )
+                wpts.append((ge_w, gx_w))
             if bv.g_at_max is not None:
-                wpts.append((
-                    np.asarray(bv.g_at_max, dtype=float),
-                    np.asarray(bv.g_exits_at_max, dtype=float) if bv.g_exits_at_max is not None else 0.5 * (xlo + xhi),
-                ))
+                ge_w = np.clip(np.asarray(bv.g_at_max, dtype=float), elo, ehi)
+                gx_w = np.clip(
+                    np.asarray(bv.g_exits_at_max, dtype=float) if bv.g_exits_at_max is not None else sub_xmid,
+                    xlo, xhi,
+                )
+                wpts.append((ge_w, gx_w))
         imin = min(iv[0] for iv in ivs)
         imax = max(iv[1] for iv in ivs)
         # Outward rounding of difference imax - imin
@@ -3855,7 +3885,8 @@ def certify_conformational_memory_bound(
 
     # 2. Root single-box certified per-vertex enclosures [L_k, U_k], per-state [l_i, u_i], + Rayleigh resistance bound
     m_root, m_upper_single, m_upper_rayleigh, i_min, i_max, vert_intervals, root_state_intervals, all_cert, witness_pts = _eval_subbox(e_lo, e_hi, x_lo, x_hi)
-    witness_pts.insert(0, (e_nom, x_nom))
+    if nom_in_box:
+        witness_pts.insert(0, (e_nom.copy(), x_nom.copy()))
     m_upper = m_root
     n_subboxes = 1
 
@@ -3864,29 +3895,92 @@ def certify_conformational_memory_bound(
     if all_cert and len(vert_intervals) >= 2:
         for la, _ in vert_intervals:
             for _, ub in vert_intervals:
-                diff = float(np.nextafter(la - ub, -np.inf))
+                diff = _fraction_to_float_down(Fraction(la) - Fraction(ub))
                 if diff > m_nec_lo:
                     m_nec_lo = diff
 
-    # 3. Indefinite-sign witness lower bound M_lower + fixed-G major-product flip witness across all E+R coordinates
-    fixed_g_flip = False
+    # 3. Indefinite-sign witness lower bound M_lower + fixed-G major-product flip witness
+    #    Every witness point G MUST satisfy G in [e_lo, e_hi] x [x_lo, x_hi], and every
+    #    claimed lower bound or fixed-G flip witness MUST be certified by exact-rational
+    #    outward enclosures [L_k(G), U_k(G)] (eliminating float64 false positives at 0.5).
+    best_span_f64 = -1.0
+    best_span_pt: tuple[np.ndarray, np.ndarray] = (e_mid.copy(), x_mid.copy())
+    best_flip_margin = -1.0
+    best_flip_pt: tuple[np.ndarray, np.ndarray] | None = None
+    cert_candidate_pts: list[tuple[np.ndarray, np.ndarray]] = []
 
-    def _span_at(ge: np.ndarray, gx: np.ndarray) -> float:
-        nonlocal fixed_g_flip
+    def _probe_span_f64(ge: np.ndarray, gx: np.ndarray) -> float:
+        nonlocal best_span_f64, best_span_pt, best_flip_margin, best_flip_pt
+        if not _in_box(ge, gx):
+            raise AssertionError("Witness point escaped barrier uncertainty box B")
         qv = solve_network(network, ge, gx, compute_r_eff=False).q_states
         vals = [float(v @ qv) for v in verts]
         vmin, vmax = min(vals), max(vals)
+        span = vmax - vmin
+        if span > best_span_f64:
+            best_span_f64 = span
+            best_span_pt = (ge.copy(), gx.copy())
         if vmin < 0.5 < vmax:
-            fixed_g_flip = True
-        return vmax - vmin
+            margin = min(0.5 - vmin, vmax - 0.5)
+            if margin > best_flip_margin:
+                best_flip_margin = margin
+                best_flip_pt = (ge.copy(), gx.copy())
+        return span
 
-    m_lower = max(_span_at(ge, gx) for ge, gx in witness_pts)
+    def _certify_witness_exact(ge: np.ndarray, gx: np.ndarray) -> tuple[float, bool]:
+        if not _in_box(ge, gx):
+            raise AssertionError("Certified witness point escaped barrier uncertainty box B")
+        sol_g = solve_network(network, ge, gx, compute_r_eff=False)
+        qb_s = np.clip(1.0 - sol_g.q_states, 0.0, 1.0)
+        bounds_g: list[tuple[float, float]] = []
+        for nv in vert_nets:
+            q_lo_k, q_hi_k, ok_k = _certify_point_bounds_exact_rational(
+                nv, ge, gx, sol_g.q_states, qb_s
+            )
+            if not ok_k:
+                return 0.0, False
+            bounds_g.append((q_lo_k, q_hi_k))
+        cert_span = 0.0
+        for la, _ in bounds_g:
+            for _, ub in bounds_g:
+                diff = _fraction_to_float_down(Fraction(la) - Fraction(ub))
+                if diff > cert_span:
+                    cert_span = diff
+        cert_flip = any(ub < 0.5 for _, ub in bounds_g) and any(la > 0.5 for la, _ in bounds_g)
+        return cert_span, cert_flip
+
+    for ge_w, gx_w in witness_pts:
+        if _in_box(ge_w, gx_w):
+            _probe_span_f64(ge_w, gx_w)
+            cert_candidate_pts.append((ge_w.copy(), gx_w.copy()))
+
     rng = np.random.default_rng(seed)
     n_e, n_x = len(e_nom), len(x_nom)
     for r in range(n_ascent_restarts):
-        ge = e_nom.copy() if r == 0 else np.where(rng.random(n_e) < 0.5, e_lo, e_hi)
-        gx = x_nom.copy() if r == 0 else np.where(rng.random(n_x) < 0.5, x_lo, x_hi)
-        cur = _span_at(ge, gx)
+        if r == 0 and nom_in_box:
+            ge = e_nom.copy()
+            gx = x_nom.copy()
+        elif r == 0:
+            ge = e_mid.copy()
+            gx = x_mid.copy()
+        else:
+            e_fin = np.isfinite(e_lo) & np.isfinite(e_hi)
+            x_fin = np.isfinite(x_lo) & np.isfinite(x_hi)
+            e_diff = np.zeros_like(e_hi)
+            x_diff = np.zeros_like(x_hi)
+            np.subtract(e_hi, e_lo, out=e_diff, where=e_fin)
+            np.subtract(x_hi, x_lo, out=x_diff, where=x_fin)
+            ge = np.where(
+                e_diff > 1e-12,
+                np.where(rng.random(n_e) < 0.5, e_lo, e_hi),
+                e_mid,
+            )
+            gx = np.where(
+                x_diff > 1e-12,
+                np.where(rng.random(n_x) < 0.5, x_lo, x_hi),
+                x_mid,
+            )
+        cur = _probe_span_f64(ge, gx)
         for _ in range(4):
             improved = False
             for idx in range(n_e):
@@ -3896,7 +3990,7 @@ def certify_conformational_memory_bound(
                 best_val, best_g = cur, old
                 for cand in (e_lo[idx], e_hi[idx]):
                     ge[idx] = cand
-                    val = _span_at(ge, gx)
+                    val = _probe_span_f64(ge, gx)
                     if val > best_val + 1e-12:
                         best_val, best_g = val, cand
                 ge[idx] = best_g
@@ -3910,7 +4004,7 @@ def certify_conformational_memory_bound(
                 best_val, best_g = cur, old
                 for cand in (x_lo[idx], x_hi[idx]):
                     gx[idx] = cand
-                    val = _span_at(ge, gx)
+                    val = _probe_span_f64(ge, gx)
                     if val > best_val + 1e-12:
                         best_val, best_g = val, cand
                 gx[idx] = best_g
@@ -3919,8 +4013,30 @@ def certify_conformational_memory_bound(
                     improved = True
             if not improved:
                 break
-        if cur > m_lower:
-            m_lower = cur
+
+    m_lower = 0.0
+    fixed_g_flip = False
+
+    def _absorb_certified_candidates() -> None:
+        nonlocal m_lower, fixed_g_flip
+        pts = list(cert_candidate_pts)
+        pts.append(best_span_pt)
+        if best_flip_pt is not None:
+            pts.append(best_flip_pt)
+        seen: set[bytes] = set()
+        for ge_c, gx_c in pts:
+            key = ge_c.tobytes() + gx_c.tobytes()
+            if key in seen:
+                continue
+            seen.add(key)
+            sp_c, fl_c = _certify_witness_exact(ge_c, gx_c)
+            if sp_c > m_lower:
+                m_lower = sp_c
+            if fl_c:
+                fixed_g_flip = True
+        cert_candidate_pts.clear()
+
+    _absorb_certified_candidates()
 
     # 3b. Optional shared-subbox branch-and-bound tightening of M_upper
     if shared_box_bnb_nodes > 0 and all_cert and m_upper > max(tol, m_lower + 1e-4):
@@ -3936,7 +4052,7 @@ def certify_conformational_memory_bound(
             if cur_top <= max(tol, m_lower + 1e-4):
                 break
             # Choose coordinate (across exits and exchanges) maximizing midpoint selectivity swing * width
-            mid_e = 0.5 * (slo_e + shi_e)
+            mid_e = np.where(np.isinf(slo_e) & np.isinf(shi_e), slo_e, 0.5 * (slo_e + shi_e))
             mid_x = 0.5 * (slo_x + shi_x)
             # Average p0 across vertices to gauge which parameter most drives common-mode Q shift
             p_avg = np.mean(np.vstack(verts), axis=0)
@@ -3987,11 +4103,12 @@ def certify_conformational_memory_bound(
                 if not ok_c:
                     all_sub_cert = False
                 for ge_w, gx_w in wpts_c:
-                    sp = _span_at(ge_w, gx_w)
-                    if sp > m_lower:
-                        m_lower = sp
+                    if _in_box(ge_w, gx_w):
+                        _probe_span_f64(ge_w, gx_w)
                 ctr += 1
                 heapq.heappush(heap, (-mu_c, ctr, ce_lo, ce_hi, cx_lo, cx_hi))
+
+            _absorb_certified_candidates()
 
         if all_sub_cert:
             m_upper = min(m_root, max(-item[0] for item in heap))
@@ -4000,25 +4117,24 @@ def certify_conformational_memory_bound(
     # 4. Optional exact 2^(E+R) corner enumeration for small networks (<= 14 varying parameters)
     m_exact: float | None = None
     if exact_corners:
-        var_e = [i for i in range(n_e) if e_hi[i] - e_lo[i] > 1e-12]
-        var_x = [i for i in range(n_x) if x_hi[i] - x_lo[i] > 1e-12]
+        var_e = [i for i in range(n_e) if np.isfinite(e_lo[i]) and np.isfinite(e_hi[i]) and e_hi[i] - e_lo[i] > 1e-12]
+        var_x = [i for i in range(n_x) if np.isfinite(x_lo[i]) and np.isfinite(x_hi[i]) and x_hi[i] - x_lo[i] > 1e-12]
         n_var = len(var_e) + len(var_x)
         if n_var > 14:
             raise ValueError(f"exact_corners requires <= 14 varying parameters, got {n_var}")
         best_exact = 0.0
-        ge_c = e_nom.copy()
-        gx_c = x_nom.copy()
+        ge_c = e_mid.copy()
+        gx_c = x_mid.copy()
         for mask in range(1 << n_var):
             for bit, ei in enumerate(var_e):
                 ge_c[ei] = e_hi[ei] if ((mask >> bit) & 1) else e_lo[ei]
             for bit, xi in enumerate(var_x):
                 gx_c[xi] = x_hi[xi] if ((mask >> (len(var_e) + bit)) & 1) else x_lo[xi]
-            val = _span_at(ge_c, gx_c)
+            val = _probe_span_f64(ge_c, gx_c)
             if val > best_exact:
                 best_exact = val
         m_exact = best_exact
-        if m_exact > m_lower:
-            m_lower = m_exact
+        _absorb_certified_candidates()
 
     if all_cert and i_min > 0.5:
         maj = "alpha_certified"
@@ -4026,6 +4142,16 @@ def certify_conformational_memory_bound(
         maj = "gamma_certified"
     else:
         maj = "undecided"
+
+    upstream_negligible = bool(all_cert and m_upper <= tol)
+    upstream_existential = bool(m_lower > tol)
+    if all_cert:
+        if m_lower > m_upper + 1e-12:
+            raise AssertionError(f"Certified memory invariant violated: m_lower={m_lower} > m_upper={m_upper}")
+        if upstream_negligible and upstream_existential:
+            raise AssertionError("Certified memory invariant violated: upstream_negligible and upstream_existentially_significant both True")
+        if maj != "undecided" and fixed_g_flip:
+            raise AssertionError(f"Certified memory invariant violated: major_product_status={maj} yet fixed_g_major_flip_witness=True")
 
     return MemoryBoundResult(
         m_frozen=float(m_froz),
@@ -4037,7 +4163,7 @@ def certify_conformational_memory_bound(
         i_max=float(i_max),
         vertex_intervals=tuple(vert_intervals),
         certified=all_cert,
-        upstream_negligible=bool(all_cert and m_upper <= tol),
+        upstream_negligible=upstream_negligible,
         major_product_status=maj,
         mean_exchanges_before_capture=float(mean_ex),
         n_p0_vertices=len(verts),
@@ -4046,7 +4172,7 @@ def certify_conformational_memory_bound(
         n_shared_subboxes=int(n_subboxes),
         m_necessary_lower=float(m_nec_lo),
         upstream_necessarily_significant=bool(all_cert and m_nec_lo > tol),
-        upstream_existentially_significant=bool(m_lower > tol),
+        upstream_existentially_significant=upstream_existential,
         fixed_g_major_flip_witness=bool(fixed_g_flip),
         state_intervals=tuple(root_state_intervals),
     )

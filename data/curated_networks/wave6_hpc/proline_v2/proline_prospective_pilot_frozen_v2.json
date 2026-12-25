@@ -1,0 +1,166 @@
+{
+  "run_id": "proline_z_init_frozen_w6",
+  "system": "proline_z_init",
+  "preregistered_sha256": "11181f3e3e10f86904222764615361f35f5a65b05fe8d2f0c5eda2b25c940bc5",
+  "frozen_config": {
+    "loso_delta_ex_kcal": 2.0,
+    "loso_delta_exit_kcal": 4.21,
+    "inflation_rule": "if abs(g_dft - g_surr) > delta_kind: delta_kind = round(1.15 * abs(g_dft - g_surr), 3)",
+    "tol": 0.02,
+    "seed": 0
+  },
+  "timing_sec_20core": {
+    "phase1_surrogate_sec": 188.4,
+    "phase2_ref_dft_sec": 2.99,
+    "phase2_queried_ts_dft_sec": 38204.51,
+    "phase2_failed_ts_dft_sec": 0.0,
+    "continuous_end_to_end_wall_sec": 38399.65,
+    "continuous_end_to_end_wall_hours": 10.6666
+  },
+  "n_dft_ts_queried": 5,
+  "n_dft_ts_failed": 0,
+  "queried_records": [
+    {
+      "step": 1,
+      "kind": "exit",
+      "label": "MICHAEL_100_cooh_face_anti",
+      "g_surr_kcal": 25.6903,
+      "g_dft_kcal": 24.8371,
+      "residual_kcal": -0.8532,
+      "wall_sec_20core": 9571.95
+    },
+    {
+      "step": 2,
+      "kind": "exit",
+      "label": "MICHAEL_100_open_face_syn",
+      "g_surr_kcal": 24.062,
+      "g_dft_kcal": 22.0732,
+      "residual_kcal": -1.9888,
+      "wall_sec_20core": 7010.92
+    },
+    {
+      "step": 3,
+      "kind": "exit",
+      "label": "MICHAEL_100_open_face_anti",
+      "g_surr_kcal": 26.8648,
+      "g_dft_kcal": 25.7312,
+      "residual_kcal": -1.1336,
+      "wall_sec_20core": 7562.64
+    },
+    {
+      "step": 4,
+      "kind": "exit",
+      "label": "MICHAEL_110_open_face_anti",
+      "g_surr_kcal": 28.4021,
+      "g_dft_kcal": 23.7792,
+      "residual_kcal": -4.6229,
+      "wall_sec_20core": 6311.91
+    },
+    {
+      "step": 5,
+      "kind": "exit",
+      "label": "MICHAEL_110_open_face_syn",
+      "g_surr_kcal": 28.0212,
+      "g_dft_kcal": 23.0891,
+      "residual_kcal": -4.9321,
+      "wall_sec_20core": 7747.09
+    }
+  ],
+  "failed_records": [],
+  "adaptive_inflation_events": [
+    {
+      "after_step": 4,
+      "kind": "exit",
+      "label": "MICHAEL_110_open_face_anti",
+      "abs_residual_kcal": 4.6229,
+      "old_delta": 4.21,
+      "new_delta": 5.316
+    }
+  ],
+  "trace": [
+    {
+      "step": 0,
+      "q_target_pct": 93.163208,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 100.0,
+      "certified": false,
+      "tolerance_met": false,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 4.21,
+      "elapsed_total_sec": 191.45
+    },
+    {
+      "step": 1,
+      "q_target_pct": 78.171782,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 100.0,
+      "certified": false,
+      "tolerance_met": false,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 4.21,
+      "elapsed_total_sec": 9763.47
+    },
+    {
+      "step": 2,
+      "q_target_pct": 99.034409,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 100.0,
+      "certified": false,
+      "tolerance_met": false,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 4.21,
+      "elapsed_total_sec": 16774.47
+    },
+    {
+      "step": 3,
+      "q_target_pct": 98.860591,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 100.0,
+      "certified": false,
+      "tolerance_met": false,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 4.21,
+      "elapsed_total_sec": 24340.45
+    },
+    {
+      "step": 4,
+      "q_target_pct": 93.662154,
+      "q_min_outer_pct": 0.0,
+      "q_max_outer_pct": 100.0,
+      "outer_width_pp": 100.0,
+      "certified": false,
+      "tolerance_met": false,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 5.316,
+      "elapsed_total_sec": 30652.43
+    },
+    {
+      "step": 5,
+      "q_target_pct": 94.576388,
+      "q_min_outer_pct": 94.326262,
+      "q_max_outer_pct": 95.33639,
+      "outer_width_pp": 1.010128,
+      "certified": true,
+      "tolerance_met": true,
+      "delta_ex_kcal": 2.0,
+      "delta_exit_kcal": 5.316,
+      "elapsed_total_sec": 38399.65
+    }
+  ],
+  "final": {
+    "step": 5,
+    "q_target_pct": 94.576388,
+    "q_min_outer_pct": 94.326262,
+    "q_max_outer_pct": 95.33639,
+    "outer_width_pp": 1.010128,
+    "certified": true,
+    "tolerance_met": true,
+    "delta_ex_kcal": 2.0,
+    "delta_exit_kcal": 5.316,
+    "elapsed_total_sec": 38399.65
+  }
+}

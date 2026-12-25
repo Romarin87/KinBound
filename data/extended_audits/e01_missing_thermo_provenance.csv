@@ -1,0 +1,9 @@
+tag,group,in_phase1_thermo,dft_g_corr_eh,dft_lowest_freq_cm1,dft_opt_converged,reason
+EX_0010_1010_ZE,exchange,False,0.2595378633010057,-171.21,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EX_0110_1110_ZE,exchange,False,0.25924757337799065,-48.69,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EX_1000_1010_PC,exchange,False,0.2594643898180209,-110.81,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EX_1010_1011_Ar,exchange,False,0.2606583292059952,-14.77,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EX_1010_1110_est,exchange,False,0.2620942969919895,-189.8,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EX_1100_1110_PC,exchange,False,0.2597339437199935,-105.67,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EXIT_1010_alpha,exit,False,0.3357215218269971,-100.22,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.
+EXIT_1110_alpha,exit,False,0.335891133665001,-95.57,True,Phase-1 xTB frequency/Hessian unavailable or failed at surrogate geometry; class-mean g_corr fallback used in phase1_thermo.

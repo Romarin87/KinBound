@@ -310,10 +310,14 @@ def run_mc4_complete_7state_3int() -> dict:
     # Plus all 4 planar exchanges & all 6 EMN exits at each concentration!
     net_4, _ = build_emn_full_precision()
     up = w7["part3_upstream_p0"]["upstream_addition_ts"]
-    g_add_10 = float(up["C_10"]["g_rel_vs_C00_kcal"]) - 3.9776  # vs C_00 (20.2512)
-    # Exact C_00 vs sep = 22.0468 - 18.0692 = 3.9776
-    g_add_c00_rel = float(up["C_00"]["g_rel_vs_C00_kcal"]) - 3.9776
-    g_add_c01_rel = float(up["C_01"]["g_rel_vs_C00_kcal"]) - 3.9776
+    # NOTE (MC1 fix): up[...]["g_rel_vs_C00_kcal"] is ALREADY referenced to C_00 (18.0708, 18.7282, 20.2528 kcal/mol);
+    # do NOT subtract G(C_00)-G(sep)=3.9776 a second time!
+    g_add_10 = float(up["C_10"]["g_rel_vs_C00_kcal"])
+    g_add_c00_rel = float(up["C_00"]["g_rel_vs_C00_kcal"])
+    g_add_c01_rel = float(up["C_01"]["g_rel_vs_C00_kcal"])
+    assert abs(g_add_c00_rel - 18.0708) < 0.01, f"Unexpected C_00 ref energy: {g_add_c00_rel}"
+    assert abs(g_add_c01_rel - 18.7282) < 0.01, f"Unexpected C_01 ref energy: {g_add_c01_rel}"
+    assert abs(g_add_10 - 20.2528) < 0.01, f"Unexpected C_10 ref energy: {g_add_10}"
 
     # Compare BOTH: (a) using our original TS_add_C_00/C_01 energies for hub->3int (controlling for phenyl rotamer!)
     # and (b) using raw TS_add_3int_scis/strans energies directly!
@@ -346,6 +350,14 @@ def run_mc4_complete_7state_3int() -> dict:
             p_hub = np.zeros(7); p_hub[6] = 1.0
             n7 = ConformerNetwork(7, p_hub, edges_7, exits_c)
             s7 = solve_network(n7, compute_r_eff=False)
+            # Reference-shift invariance check: shifting all barriers by +10.0 kcal/mol must leave q_alpha invariant
+            n7_shift = ConformerNetwork(
+                7, p_hub,
+                tuple(ExchangeEdge(e.u, e.v, e.g_ts + 10.0, e.label) for e in edges_7),
+                tuple(ChemicalExit(x.state, x.g_ts + 10.0, x.is_target, x.label) for x in exits_c),
+            )
+            s7_shift = solve_network(n7_shift, compute_r_eff=False)
+            assert abs(float(s7.q_alpha) - float(s7_shift.q_alpha)) < 1e-12, "Reference-shift invariance violated!"
             # Compare against direct 4-state irreversible p0_up
             w_orig = np.array([math.exp(-g_add_c00_rel / RT), math.exp(-g_add_c01_rel / RT), math.exp(-g_add_10 / RT)])
             w_orig /= w_orig.sum()
@@ -542,6 +554,8 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
         d_ex = m_ex - m_base
         d_xt = m_xt - m_base
         d_both = m_both - m_base
+        phi_ex = 0.5 * ((m_ex - m_base) + (m_both - m_xt))
+        phi_xt = 0.5 * ((m_xt - m_base) + (m_both - m_ex))
         decomp_2x2[lig] = {
             "M_base_PPh3_pp": round(m_base, 2),
             "M_swap_exchanges_only_pp": round(m_ex, 2),
@@ -551,7 +565,56 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
             "delta_xt_only_pp": round(d_xt, 2),
             "delta_both_pp": round(d_both, 2),
             "interaction_pp": round(d_both - d_ex - d_xt, 2),
+            "shapley_exchange_pp": round(phi_ex, 2),
+            "shapley_exit_pp": round(phi_xt, 2),
         }
+
+    # Cross-ligand missing-alpha-exit G_crit audit across all four 4-state phosphines (MC9!)
+    missing_alpha_gcrit = {}
+    for lig in ("PPh3", "PMePh2", "PMe2Ph", "PMe3"):
+        nl = nets[lig]
+        s0 = solve_network(nl, compute_r_eff=False)
+        m0 = float(np.max(s0.q_states) - np.min(s0.q_states)) * 100.0
+        q0 = float(s0.q_alpha) * 100.0
+        lig_gc = {}
+        for st_idx, st_name in ((1, "C_01"), (2, "C_10")):
+            has_a = any(x.state == st_idx and x.is_target for x in nl.exits)
+            if has_a:
+                lig_gc[st_name] = {"already_present": True}
+                continue
+            def _dm_at(g_hyp):
+                ex_aug = nl.exits + (ChemicalExit(st_idx, g_hyp, True, f"hyp_{st_name}_a"),)
+                sa = solve_network(ConformerNetwork(4, nl.p0, nl.edges, ex_aug), compute_r_eff=False)
+                ma = float(np.max(sa.q_states) - np.min(sa.q_states)) * 100.0
+                qa = float(sa.q_alpha) * 100.0
+                return abs(ma - m0), abs(qa - q0)
+            g_crit_M = None
+            if _dm_at(0.0)[0] >= 2.0:
+                lo, hi = 0.0, 40.0
+                for _ in range(50):
+                    mid = 0.5 * (lo + hi)
+                    if _dm_at(mid)[0] >= 2.0:
+                        lo = mid
+                    else:
+                        hi = mid
+                g_crit_M = round(0.5 * (lo + hi), 2)
+            g_crit_Q = None
+            if _dm_at(0.0)[1] >= 2.0:
+                lo, hi = 0.0, 40.0
+                for _ in range(50):
+                    mid = 0.5 * (lo + hi)
+                    if _dm_at(mid)[1] >= 2.0:
+                        lo = mid
+                    else:
+                        hi = mid
+                g_crit_Q = round(0.5 * (lo + hi), 2)
+            lig_gc[st_name] = {
+                "already_present": False,
+                "G_crit_2pp_M_kcal": g_crit_M,
+                "G_crit_2pp_Q_unif_kcal": g_crit_Q,
+                "existing_gamma_G_kcal": round(min(x.g_ts for x in nl.exits if x.state == st_idx), 2),
+            }
+        missing_alpha_gcrit[lig] = lig_gc
 
     # Also 16-state wB97X-3c and Theorem 3 on the NEW complete 58-TS 16-state full-DFT network!
     net16 = nets["PMe2_oTol_16st"]
@@ -587,6 +650,7 @@ def run_mc5_and_mc9(nets: dict[str, ConformerNetwork], g_confs: dict[str, np.nda
         "per_ligand": per_ligand,
         "pph3_5mM_exchanges": pph3_5mM_ex,
         "controlled_2x2_decomposition": decomp_2x2,
+        "missing_alpha_exit_gcrit": missing_alpha_gcrit,
         "complete_16state_58ts": complete_16state_58ts,
     }
 

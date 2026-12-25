@@ -14,16 +14,17 @@
 KinBound/
 ├── solver.py                     # Core absorbing-network solver, Rayleigh pinning, B&B, Theorem 3a–c
 ├── tests/
-│   ├── test_solver.py            # 40 automated mathematical and regression tests
+│   ├── test_solver.py            # 41 automated mathematical and regression tests
 │   └── independent_exact_rational.py  # Independent pure-Fraction Taylor-interval verifier
 ├── benchmarks/                   # Synthetic, curated, prospective, and five-phosphine evaluations
 ├── workflows/                    # ORCA 6.1.1 / GFN2-xTB / MACE-OMol calculation workflows
 └── data/
     ├── synthetic/                # 750-trial synthetic suite, stress motifs, ablations, scaling
-    ├── curated_networks/         # 6 curated 1 M networks + 130-TS electronic audit + ORCA timings
+    ├── curated_networks/         # 6 curated 1 M networks (incl. 16-exit L-Proline) + 130-TS audit
     ├── prospective_pilots/       # Blind prospective pilots (Claisen, Germacrene A, L-Proline, Lu, Cope)
     ├── asymmetric_emn/           # 58-atom asymmetric EMN, upstream p0, alpha-cyclization, 3-int, DLPNO-CCSD(T)
-    └── phosphine_series/         # 5 uniform-DFT phosphines + 14-state composite + 16-state 58-TS full DFT
+    ├── phosphine_series/         # 5 uniform-DFT phosphines + 14-state composite + 16-state 58-TS full DFT
+    └── extended_audits/          # 58-TS coverage/IRC, pre-registered E02, 19-protocol EMN, SCIP 10.0
 ```
 
 ## Quick Start & Verification

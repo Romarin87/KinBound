@@ -1,0 +1,22 @@
+{
+  "C_000_curated": -517.8691531562382,
+  "nitro_curated": -322.4315623561561,
+  "C_000_v2": -517.8687385256516,
+  "nitro_v2": -322.4311483865705,
+  "MICHAEL_000_cooh_face_anti": -840.2807474073444,
+  "MICHAEL_000_cooh_face_syn": -840.2754511402487,
+  "MICHAEL_000_open_face_anti": -840.2794753701734,
+  "MICHAEL_000_open_face_syn": -840.2809406806136,
+  "MICHAEL_010_cooh_face_anti": -840.2792160057714,
+  "MICHAEL_010_cooh_face_syn": -840.2788795609085,
+  "MICHAEL_010_open_face_anti": -840.2798974542379,
+  "MICHAEL_010_open_face_syn": -840.2809088558349,
+  "MICHAEL_100_cooh_face_anti": -840.2719105536182,
+  "MICHAEL_100_cooh_face_syn": -840.2745105208733,
+  "MICHAEL_100_open_face_anti": -840.2735787948088,
+  "MICHAEL_100_open_face_syn": -840.2829920479298,
+  "MICHAEL_110_cooh_face_anti": -840.277152420908,
+  "MICHAEL_110_cooh_face_syn": -840.271710981418,
+  "MICHAEL_110_open_face_anti": -840.2778877458688,
+  "MICHAEL_110_open_face_syn": -840.2822285500987
+}
