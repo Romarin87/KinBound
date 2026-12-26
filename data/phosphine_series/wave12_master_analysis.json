@@ -88,7 +88,7 @@
           {
             "conc_M": 1.0,
             "q_7state_rev_pct": 56.248,
-            "q_4state_irrev_pct": 55.095,
+            "q_4state_irrev_paired_pct": 55.095,
             "diff_pp": 1.153,
             "q_from_3int_scis_pct": 44.26,
             "q_from_3int_strans_pct": 93.53
@@ -96,7 +96,7 @@
           {
             "conc_M": 0.005,
             "q_7state_rev_pct": 56.532,
-            "q_4state_irrev_pct": 56.545,
+            "q_4state_irrev_paired_pct": 56.545,
             "diff_pp": -0.013,
             "q_from_3int_scis_pct": 44.26,
             "q_from_3int_strans_pct": 94.68
@@ -104,7 +104,7 @@
           {
             "conc_M": 0.001,
             "q_7state_rev_pct": 56.395,
-            "q_4state_irrev_pct": 56.49,
+            "q_4state_irrev_paired_pct": 56.49,
             "diff_pp": -0.095,
             "q_from_3int_scis_pct": 44.27,
             "q_from_3int_strans_pct": 94.08
@@ -112,7 +112,7 @@
           {
             "conc_M": 0.0001,
             "q_7state_rev_pct": 55.038,
-            "q_4state_irrev_pct": 55.835,
+            "q_4state_irrev_paired_pct": 55.835,
             "diff_pp": -0.797,
             "q_from_3int_scis_pct": 44.38,
             "q_from_3int_strans_pct": 88.16
@@ -120,7 +120,7 @@
           {
             "conc_M": 1e-05,
             "q_7state_rev_pct": 49.64,
-            "q_4state_irrev_pct": 51.92,
+            "q_4state_irrev_paired_pct": 51.92,
             "diff_pp": -2.28,
             "q_from_3int_scis_pct": 44.82,
             "q_from_3int_strans_pct": 64.63
@@ -139,40 +139,40 @@
           {
             "conc_M": 1.0,
             "q_7state_rev_pct": 58.909,
-            "q_4state_irrev_pct": 55.095,
-            "diff_pp": 3.814,
+            "q_4state_irrev_paired_pct": 57.485,
+            "diff_pp": 1.424,
             "q_from_3int_scis_pct": 44.26,
             "q_from_3int_strans_pct": 93.53
           },
           {
             "conc_M": 0.005,
             "q_7state_rev_pct": 59.258,
-            "q_4state_irrev_pct": 56.545,
-            "diff_pp": 2.713,
+            "q_4state_irrev_paired_pct": 59.271,
+            "diff_pp": -0.013,
             "q_from_3int_scis_pct": 44.26,
             "q_from_3int_strans_pct": 94.69
           },
           {
             "conc_M": 0.001,
             "q_7state_rev_pct": 59.097,
-            "q_4state_irrev_pct": 56.49,
-            "diff_pp": 2.607,
+            "q_4state_irrev_paired_pct": 59.203,
+            "diff_pp": -0.106,
             "q_from_3int_scis_pct": 44.27,
             "q_from_3int_strans_pct": 94.12
           },
           {
             "conc_M": 0.0001,
             "q_7state_rev_pct": 57.495,
-            "q_4state_irrev_pct": 55.835,
-            "diff_pp": 1.66,
+            "q_4state_irrev_paired_pct": 58.39,
+            "diff_pp": -0.895,
             "q_from_3int_scis_pct": 44.38,
             "q_from_3int_strans_pct": 88.49
           },
           {
             "conc_M": 1e-05,
             "q_7state_rev_pct": 50.905,
-            "q_4state_irrev_pct": 51.92,
-            "diff_pp": -1.016,
+            "q_4state_irrev_paired_pct": 53.537,
+            "diff_pp": -2.632,
             "q_from_3int_scis_pct": 44.81,
             "q_from_3int_strans_pct": 65.31
           }
@@ -1156,23 +1156,23 @@
     "mc11_uniformization_stiffness": {
       "PPh3": {
         "barrier_span_kcal": 11.9,
-        "dynamic_range_nu_over_min": 528000000.0
+        "ts_conductance_dynamic_range": 528000000.0
       },
       "PMePh2": {
         "barrier_span_kcal": 16.3,
-        "dynamic_range_nu_over_min": 892000000000.0
+        "ts_conductance_dynamic_range": 892000000000.0
       },
       "PMe2Ph": {
         "barrier_span_kcal": 12.93,
-        "dynamic_range_nu_over_min": 3000000000.0
+        "ts_conductance_dynamic_range": 3000000000.0
       },
       "PMe3": {
         "barrier_span_kcal": 15.69,
-        "dynamic_range_nu_over_min": 315000000000.0
+        "ts_conductance_dynamic_range": 315000000000.0
       },
       "PMe2_oTol_16st": {
         "barrier_span_kcal": 21.63,
-        "dynamic_range_nu_over_min": 7110000000000000.0
+        "ts_conductance_dynamic_range": 7110000000000000.0
       }
     },
     "minor41_exact_checks": {

@@ -1595,7 +1595,7 @@ def test_mc10c_polytope_p0_consistency_and_certified_invariant():
     )
     assert tr_mid.certified is True
     last_m = tr_mid.steps[-1]
-    assert last_m.q_min_outer - 1e-11 <= last_m.q_est <= last_m.q_max_outer + 1e-11
+    assert last_m.q_min_outer <= last_m.q_est <= last_m.q_max_outer
 
     net_ok = ConformerNetwork(2, np.array([0.005, 0.995]), net.edges, net.exits)
     tr_ok = simulate_refinement(
@@ -1611,7 +1611,87 @@ def test_mc10c_polytope_p0_consistency_and_certified_invariant():
     )
     assert tr_ok.certified is True
     last_ok = tr_ok.steps[-1]
-    assert last_ok.q_min_outer - 1e-11 <= last_ok.q_est <= last_ok.q_max_outer + 1e-11
+    assert last_ok.q_min_outer <= last_ok.q_est <= last_ok.q_max_outer
+
+
+def test_wave13_mc2_infinite_upper_missing_edge_memory_exact_corners():
+    """MC2 regression (3-state lower-bound-disconnected counterexample):
+    States A, B have unit beta exits; state C has unit alpha exit; A-B fixed weight 1;
+    A-C weight t in [0, 1] (barrier in [0, +inf]); P = conv{e_A, e_B}.
+    Analytic solution: q_A - q_B = t / (3 + 5t), so exact M(B, P) = 1/8 = 12.5 pp at t=1
+    (even though the lower-bound graph at t=0 isolates {A, B} with zero local alpha exits!).
+    Verifies m_exact == 0.125 and strict m_lower <= m_exact <= m_upper."""
+    from solver import certify_conformational_memory_bound
+
+    net = ConformerNetwork(
+        3,
+        np.array([0.5, 0.5, 0.0]),
+        (ExchangeEdge(0, 1, 0.0, "AB"), ExchangeEdge(0, 2, 0.0, "AC")),
+        (
+            ChemicalExit(0, 0.0, False, "bA"),
+            ChemicalExit(1, 0.0, False, "bB"),
+            ChemicalExit(2, 0.0, True, "aC"),
+        ),
+    )
+    res = certify_conformational_memory_bound(
+        net,
+        edge_lower=[0.0, 0.0],
+        edge_upper=[0.0, float("inf")],
+        exit_lower=[0.0, 0.0, 0.0],
+        exit_upper=[0.0, 0.0, 0.0],
+        p0_vertices=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+        exact_corners=True,
+    )
+    assert res.certified is True
+    assert res.m_exact is not None
+    assert abs(res.m_exact - 0.125) < 1e-12
+    assert abs(res.m_lower - 0.125) < 1e-10
+    assert res.m_lower <= res.m_exact + 1e-12
+    assert res.m_exact <= res.m_upper + 1e-12
+
+
+def test_wave13_mc9_strict_polytope_boundary_zero_slack_invariant():
+    """MC9.2 regression (2-state near-boundary counterexample):
+    q = (1, 0), p0 = (5e-12, 1 - 5e-12), P = {(0, 1)}.
+    Nominal p0 lies 5e-12 outside P and must be rejected when use_midpoint_estimator=False,
+    whereas use_midpoint_estimator=True strictly satisfies L_out <= Q_hat <= U_out with zero slack."""
+    net = ConformerNetwork(
+        2,
+        np.array([5e-12, 1.0 - 5e-12]),
+        (),
+        (
+            ChemicalExit(0, 10.0, True, "a0"),
+            ChemicalExit(1, 10.0, False, "b1"),
+        ),
+    )
+    with pytest.raises(ValueError, match="outside conv"):
+        simulate_refinement(
+            net,
+            low_edge_barriers=[],
+            delta_uncertainty=0.0,
+            strategy="interval_gate",
+            tol=0.02,
+            low_exit_barriers=[10.0, 10.0],
+            exit_delta_uncertainty=0.0,
+            p0_vertices=[[0.0, 1.0]],
+            use_midpoint_estimator=False,
+        )
+    tr_mid = simulate_refinement(
+        net,
+        low_edge_barriers=[],
+        delta_uncertainty=0.0,
+        strategy="interval_gate",
+        tol=0.02,
+        low_exit_barriers=[10.0, 10.0],
+        exit_delta_uncertainty=0.0,
+        p0_vertices=[[0.0, 1.0]],
+        use_midpoint_estimator=True,
+    )
+    assert tr_mid.certified is True
+    last = tr_mid.steps[-1]
+    assert last.q_min_outer <= last.q_est <= last.q_max_outer
+    assert last.q_min_outer == 0.0 and last.q_max_outer == 0.0 and last.q_est == 0.0
+
 
 
 

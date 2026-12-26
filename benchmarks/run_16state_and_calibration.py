@@ -23,8 +23,9 @@ from solver import (
     solve_network,
 )
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
+RES.mkdir(parents=True, exist_ok=True)
 H2K = 627.5094740631
 RT = R_KCAL * 298.15
 CONC_1M = -RT * math.log(24.4654)
@@ -34,8 +35,8 @@ def run_mc8_16state_full_dft_benchmark() -> dict:
     """Prospective xTB-geometry MACE-OMol+ALPB -> full-DFT (wB97M-V/def2-TZVPD(Tol)//wB97X-3c(Tol))
     benchmark on the COMPLETE 16-state 58-TS (74 stationary points) PMe2(o-Tol) network!"""
     w8 = ROOT / "data" / "phosphine_series" / "pme2_otol_16state_full_dft"
-    p1 = json.loads((w8 / "phase1_16state.json").read_text())
-    th = json.loads((w8 / "phase1_16state_thermo.json").read_text())
+    p1 = json.loads((w8 / "phase1_surrogate.json").read_text())
+    th = json.loads((w8 / "phase1_thermo.json").read_text())
     dft_dir = w8 / "dft_tasks"
 
     # Load full-DFT converged stationary points (exact same curation rule as analyze_wave12_all.py)

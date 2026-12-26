@@ -35,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from solver import (
@@ -48,7 +48,7 @@ from solver import (
     solve_network,
 )
 
-RES_DIR = ROOT / "results" / "real_systems"
+RES_DIR = ROOT / "data" / "curated_networks"
 HARTREE_TO_KCAL = 627.5094740631
 EV_TO_KCAL = 23.06054783061903
 R_KCAL = 0.00198720425864083  # kcal / (mol K)

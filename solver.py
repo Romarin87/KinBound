@@ -3086,26 +3086,28 @@ def simulate_refinement(
         if not np.allclose(v_sums, 1.0, atol=1e-6):
             raise ValueError("Each row of p0_vertices must sum to 1")
         if not use_midpoint_estimator:
-            # Verify true_network.p0 lies inside conv(p0_vertices) via LP feasibility
+            # Verify true_network.p0 lies strictly inside conv(p0_vertices) via minimum-L1-distance LP
+            # (MC9.2: rejects boundary-violating p0 even at 5e-12 outside P so L_out <= Q_hat <= U_out holds strictly)
             from scipy.optimize import linprog
             k_v = v_arr.shape[0]
-            A_eq = np.vstack([v_arr.T, np.ones((1, k_v), dtype=float)])
-            b_eq = np.concatenate([np.asarray(true_network.p0, dtype=float), [1.0]])
-            lp_chk = linprog(
-                c=np.zeros(k_v, dtype=float),
-                A_eq=A_eq,
-                b_eq=b_eq,
-                bounds=[(0.0, 1.0)] * k_v,
-                method="highs",
-            )
-            in_hull = bool(
-                lp_chk.success
-                and lp_chk.x is not None
-                and np.max(np.abs(v_arr.T @ lp_chk.x - true_network.p0)) <= 1e-6
-            )
-            if not in_hull:
+            n_s = true_network.n_states
+            p0_vec = np.asarray(true_network.p0, dtype=float)
+            # Variables: [alpha_0..alpha_{k_v-1}, s_0..s_{n_s-1}] minimizing sum(s)
+            # s.t. sum(alpha) = 1, V^T alpha - s <= p0, -V^T alpha - s <= -p0, alpha >= 0, s >= 0
+            c_obj = np.concatenate([np.zeros(k_v, dtype=float), np.ones(n_s, dtype=float)])
+            A_ub = np.vstack([
+                np.hstack([v_arr.T, -np.eye(n_s, dtype=float)]),
+                np.hstack([-v_arr.T, -np.eye(n_s, dtype=float)]),
+            ])
+            b_ub = np.concatenate([p0_vec, -p0_vec])
+            A_eq = np.hstack([np.ones((1, k_v), dtype=float), np.zeros((1, n_s), dtype=float)])
+            b_eq = np.array([1.0], dtype=float)
+            bounds = [(0.0, 1.0)] * k_v + [(0.0, None)] * n_s
+            lp_chk = linprog(c=c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+            l1_dist = float(np.sum(np.abs(v_arr.T @ lp_chk.x[:k_v] - p0_vec))) if (lp_chk.success and lp_chk.x is not None) else float("inf")
+            if (not lp_chk.success) or (l1_dist > 1e-14):
                 raise ValueError(
-                    "Nominal true_network.p0 lies outside conv(p0_vertices); "
+                    f"Nominal true_network.p0 lies outside conv(p0_vertices) (L1 distance={l1_dist:.3e}); "
                     "pass a consistent p0 inside the certified polytope P or set use_midpoint_estimator=True"
                 )
 
@@ -3224,11 +3226,23 @@ def simulate_refinement(
             if (use_midpoint_estimator and box is not None and box.certified)
             else sol_cur.q_alpha
         )
-        if is_cert and not (box.q_min_outer - 1e-11 <= q_est_val <= box.q_max_outer + 1e-11):
-            raise AssertionError(
-                f"Certified estimator invariant violated: q_est={q_est_val} outside "
-                f"[{box.q_min_outer}, {box.q_max_outer}]"
-            )
+        if is_cert and not (box.q_min_outer <= q_est_val <= box.q_max_outer):
+            # If float64 linear solve drifted by <= 1e-12 outside the exact-rational outer box on a valid
+            # interior point, re-evaluate q_est strictly in exact rational arithmetic; otherwise fail hard.
+            if (not use_midpoint_estimator) and (box.q_min_outer - 1e-12 <= q_est_val <= box.q_max_outer + 1e-12):
+                qb_cur = np.clip(1.0 - sol_cur.q_states, 0.0, 1.0)
+                ql_ex, qh_ex, ok_ex = _certify_point_bounds_exact_rational(
+                    true_network, g_cur, gx_cur, sol_cur.q_states, qb_cur
+                )
+                if ok_ex:
+                    q_mid_ex = 0.5 * (ql_ex + qh_ex)
+                    if box.q_min_outer <= q_mid_ex <= box.q_max_outer:
+                        q_est_val = q_mid_ex
+            if not (box.q_min_outer <= q_est_val <= box.q_max_outer):
+                raise AssertionError(
+                    f"Certified estimator invariant violated: q_est={q_est_val:.17g} outside "
+                    f"[{box.q_min_outer:.17g}, {box.q_max_outer:.17g}]"
+                )
         err = abs(q_est_val - q_true)
 
         step_rec = RefinementStep(
@@ -3993,8 +4007,14 @@ def certify_conformational_memory_bound(
             _probe_span_f64(ge_w, gx_w)
             cert_candidate_pts.append((ge_w.copy(), gx_w.copy()))
 
+    def _param_varies(lo_v: float, hi_v: float) -> bool:
+        """True iff conductance interval is non-degenerate, including missing-edge [finite, +inf]."""
+        return bool(np.isfinite(lo_v) and (np.isposinf(hi_v) or (np.isfinite(hi_v) and hi_v - lo_v > 1e-12)))
+
     rng = np.random.default_rng(seed)
     n_e, n_x = len(e_nom), len(x_nom)
+    e_var_mask = np.array([_param_varies(float(e_lo[i]), float(e_hi[i])) for i in range(n_e)], dtype=bool)
+    x_var_mask = np.array([_param_varies(float(x_lo[i]), float(x_hi[i])) for i in range(n_x)], dtype=bool)
     for r in range(n_ascent_restarts):
         if r == 0 and nom_in_box:
             ge = e_nom.copy()
@@ -4003,19 +4023,13 @@ def certify_conformational_memory_bound(
             ge = e_mid.copy()
             gx = x_mid.copy()
         else:
-            e_fin = np.isfinite(e_lo) & np.isfinite(e_hi)
-            x_fin = np.isfinite(x_lo) & np.isfinite(x_hi)
-            e_diff = np.zeros_like(e_hi)
-            x_diff = np.zeros_like(x_hi)
-            np.subtract(e_hi, e_lo, out=e_diff, where=e_fin)
-            np.subtract(x_hi, x_lo, out=x_diff, where=x_fin)
             ge = np.where(
-                e_diff > 1e-12,
+                e_var_mask,
                 np.where(rng.random(n_e) < 0.5, e_lo, e_hi),
                 e_mid,
             )
             gx = np.where(
-                x_diff > 1e-12,
+                x_var_mask,
                 np.where(rng.random(n_x) < 0.5, x_lo, x_hi),
                 x_mid,
             )
@@ -4023,7 +4037,7 @@ def certify_conformational_memory_bound(
         for _ in range(4):
             improved = False
             for idx in range(n_e):
-                if (not np.isfinite(e_lo[idx])) or (not np.isfinite(e_hi[idx])) or e_hi[idx] - e_lo[idx] <= 1e-12:
+                if not e_var_mask[idx]:
                     continue
                 old = ge[idx]
                 best_val, best_g = cur, old
@@ -4037,7 +4051,7 @@ def certify_conformational_memory_bound(
                     cur = best_val
                     improved = True
             for idx in range(n_x):
-                if (not np.isfinite(x_lo[idx])) or (not np.isfinite(x_hi[idx])) or x_hi[idx] - x_lo[idx] <= 1e-12:
+                if not x_var_mask[idx]:
                     continue
                 old = gx[idx]
                 best_val, best_g = cur, old
@@ -4153,11 +4167,12 @@ def certify_conformational_memory_bound(
             m_upper = min(m_root, max(-item[0] for item in heap))
         n_subboxes = len(heap)
 
-    # 4. Optional exact 2^(E+R) corner enumeration for small networks (<= 14 varying parameters)
+    # 4. Optional exact 2^(E+R) conductance-space corner enumeration for small networks (<= 14 varying parameters)
+    #    Explicitly includes missing-edge / removable-exit intervals [finite, +inf] (conductance [0, w_U]).
     m_exact: float | None = None
     if exact_corners:
-        var_e = [i for i in range(n_e) if np.isfinite(e_lo[i]) and np.isfinite(e_hi[i]) and e_hi[i] - e_lo[i] > 1e-12]
-        var_x = [i for i in range(n_x) if np.isfinite(x_lo[i]) and np.isfinite(x_hi[i]) and x_hi[i] - x_lo[i] > 1e-12]
+        var_e = [i for i in range(n_e) if e_var_mask[i]]
+        var_x = [i for i in range(n_x) if x_var_mask[i]]
         n_var = len(var_e) + len(var_x)
         if n_var > 14:
             raise ValueError(f"exact_corners requires <= 14 varying parameters, got {n_var}")
@@ -4187,6 +4202,10 @@ def certify_conformational_memory_bound(
     if all_cert:
         if m_lower > m_upper + 1e-12:
             raise AssertionError(f"Certified memory invariant violated: m_lower={m_lower} > m_upper={m_upper}")
+        if m_exact is not None and not (m_lower - 1e-12 <= m_exact <= m_upper + 1e-12):
+            raise AssertionError(
+                f"Certified exact-corner invariant violated: m_exact={m_exact} outside [{m_lower}, {m_upper}]"
+            )
         if upstream_negligible and upstream_existential:
             raise AssertionError("Certified memory invariant violated: upstream_negligible and upstream_existentially_significant both True")
         if maj != "undecided" and fixed_g_flip:

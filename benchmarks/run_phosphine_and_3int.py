@@ -385,15 +385,13 @@ def run_mc4_complete_7state_3int() -> dict:
             )
             s7_shift = solve_network(n7_shift, compute_r_eff=False)
             assert abs(float(s7.q_alpha) - float(s7_shift.q_alpha)) < 1e-12, "Reference-shift invariance violated!"
-            # Compare against direct 4-state irreversible p0_up
-            w_orig = np.array([math.exp(-g_add_c00_rel / RT), math.exp(-g_add_c01_rel / RT), math.exp(-g_add_10 / RT)])
-            w_orig /= w_orig.sum()
-            p0_4 = np.array([w_orig[0], w_orig[1], w_orig[2], 0.0])
-            s4 = solve_network(ConformerNetwork(4, p0_4, net_4.edges, exits_c), compute_r_eff=False)
+            # Compare against PAIRED direct 4-state irreversible p0_up built from the same (ga_s, ga_t, g_add_10)
+            p0_4_paired = np.array([ws[0], ws[1], ws[2], 0.0])
+            s4 = solve_network(ConformerNetwork(4, p0_4_paired, net_4.edges, exits_c), compute_r_eff=False)
             conc_rows.append({
                 "conc_M": conc_M,
                 "q_7state_rev_pct": round(float(s7.q_alpha) * 100.0, 3),
-                "q_4state_irrev_pct": round(float(s4.q_alpha) * 100.0, 3),
+                "q_4state_irrev_paired_pct": round(float(s4.q_alpha) * 100.0, 3),
                 "diff_pp": round((float(s7.q_alpha) - float(s4.q_alpha)) * 100.0, 3),
                 "q_from_3int_scis_pct": round(float(s7.q_states[4]) * 100.0, 2),
                 "q_from_3int_strans_pct": round(float(s7.q_states[5]) * 100.0, 2),
@@ -791,7 +789,7 @@ def run_mc2_mc10_mc11_minor41(nets: dict[str, ConformerNetwork]) -> dict:
     tot_h = sum(c["costs_20core_hours"]["total"] for c in six)
     sav_h = sum(c["costs_20core_hours"]["total"] * s / 100.0 for c, s in zip(six, per_sys_sav))
 
-    # MC11: Uniformization rate nu = max_i (sum_j w_ij^U + c_i^U) / min_active_rate -> dynamic range across real networks!
+    # MC11 / Minor 4.9: TS conductance dynamic range exp((max G^ddagger - min G^ddagger) / RT) across real networks
     unif_ratios = {}
     for lname, net in nets.items():
         all_g = list(net.edge_barriers()) + list(net.exit_barriers())
@@ -799,7 +797,7 @@ def run_mc2_mc10_mc11_minor41(nets: dict[str, ConformerNetwork]) -> dict:
         dyn_range = math.exp(span_kcal / RT)
         unif_ratios[lname] = {
             "barrier_span_kcal": round(span_kcal, 2),
-            "dynamic_range_nu_over_min": float(f"{dyn_range:.2e}"),
+            "ts_conductance_dynamic_range": float(f"{dyn_range:.2e}"),
         }
 
     # Minor 4.1 exact checks

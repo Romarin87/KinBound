@@ -1,13 +1,17 @@
-"""Independent Pure-Fraction Exact Rational & Taylor-Interval Verifier (MC3 & MC11).
+"""Independent Pure-Fraction Exact Rational & Taylor-Interval Cross-Verifier (MC3, MC9, MC11).
 
-ZERO imports from solver.py, ZERO Decimal.exp() calls, and ZERO NumPy float64 linear solves!
-Uses strictly Python stdlib `fractions.Fraction`:
+The reference mathematical kernel (`independent_exp_interval_fraction`, `exact_exp_fraction`,
+`solve_exact_fraction_network`) uses strictly Python stdlib `fractions.Fraction` with ZERO
+imports from `solver.py`, ZERO `Decimal.exp()` calls, and ZERO NumPy float64 linear solves:
   1. Pure-Fraction argument-halving Taylor-series interval arithmetic for exp(x) with a
      proven Lagrange remainder bound (completely independent of Decimal.exp() and IEEE 754).
-  2. Exact arbitrary-precision Fraction Gaussian elimination at EVERY vertex of 25 test networks
-     (576 vertices) verifying BOTH that solver.py's outward exp intervals strictly enclose the
-     independent Taylor intervals AND that solver.py's [q_min_outer, q_max_outer] strictly
-     encloses every vertex with ZERO inward gaps at literal 0-ULP tolerance.
+  2. High-precision (60-digit Taylor-midpoint rational) exact Fraction Gaussian elimination at
+     every vertex of 25 test networks (576 vertices).
+The comparison harness (`verify_solver_outward_exp_against_taylor`, `run_verification_suite`)
+imports `solver.py` solely to cross-check solver outputs against this independent reference:
+verifying BOTH that `solver._outward_exp_bounds` encloses the full Taylor interval [lo, hi]
+and that `solver.box_uncertainty_bound` encloses all 576 60-digit rational vertex solutions
+with zero inward gaps.
 """
 from __future__ import annotations
 
