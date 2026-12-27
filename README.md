@@ -24,7 +24,7 @@ KinBound/
     ├── prospective_pilots/       # Blind prospective pilots (Claisen, Germacrene A, L-Proline, Lu, Cope)
     ├── asymmetric_emn/           # 58-atom asymmetric EMN, upstream p0, alpha-cyclization, 3-int, DLPNO-CCSD(T)
     ├── phosphine_series/         # 5 uniform-DFT phosphines + 14-state composite + 16-state 58-TS full DFT
-    └── extended_audits/          # 58-TS coverage/IRC, pre-registered E02, 18-protocol EMN, SCIP 10.0
+    └── extended_audits/          # 58-TS coverage/IRC, pre-registered E02, 15-protocol EMN, SCIP 10.0
 ```
 
 ## Benchmark Protocol Summary
