@@ -1693,5 +1693,115 @@ def test_wave13_mc9_strict_polytope_boundary_zero_slack_invariant():
     assert last.q_min_outer == 0.0 and last.q_max_outer == 0.0 and last.q_est == 0.0
 
 
+def test_wave14_exact_rational_polytope_membership_witness():
+    """Wave-14 Minor 4.6 regression: verify_polytope_membership_exact certifies exact
+    rational convex-combination weights with literal zero Fraction residual inside conv(P)
+    and rejects near-boundary outside points (e.g. 5e-12 outside)."""
+    from fractions import Fraction as F
+    from solver import verify_polytope_membership_exact
+
+    verts = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.25, 0.25, 0.5]]
+    # Interior exact rational point: 0.25*v0 + 0.25*v1 + 0.5*v2 = (0.375, 0.375, 0.25)
+    ok_in, resid_in, w_exact = verify_polytope_membership_exact([0.375, 0.375, 0.25], verts)
+    assert ok_in is True
+    assert resid_in == F(0)
+    assert w_exact is not None
+    assert sum(w_exact) == F(1)
+    assert all(w >= 0 for w in w_exact)
+
+    # Near-boundary outside point (5e-12 outside) must be rejected
+    ok_out, resid_out, _ = verify_polytope_membership_exact([5e-12, 1.0 - 5e-12], [[0.0, 1.0]])
+    assert ok_out is False
+    assert resid_out > F(0)
+
+
+def test_wave14_mc2_minimum_population_shift_f_crit():
+    """Wave-14 MC2 regression: verify exact optimal TV shift f_crit_tv, directional mixing shift
+    f_crit_mixing, reachability, and certified box lower bound eps / M_upper on B3-like committors."""
+    from solver import minimum_population_shift_f_crit
+
+    # B3-like profile: q_0001 = 0.98302, q_0010 = 0.913054, p0 = 50/50 on (0, 1) -> Q_50 = 0.979542
+    q_states = [0.976064, 0.983020, 0.913054]
+    p0 = [0.5, 0.5, 0.0]
+    res = minimum_population_shift_f_crit(q_states, p0, tol=0.02, m_upper_box=0.08695)
+    # Optimal TV shift moves mass from state 1 (q=0.98302) to state 2 (q=0.913054): 0.02 / 0.069966 = 0.28585
+    assert res["reachable"] is True
+    assert abs(res["f_crit_tv"] - 0.02 / (0.983020 - 0.913054)) < 1e-12
+    # Proportional mixing from p0 (Q=0.979542) toward state 2 (q=0.913054): 0.02 / 0.066488 = 0.30081
+    assert abs(res["f_crit_mixing"] - 0.02 / (0.979542 - 0.913054)) < 1e-12
+    # Universal box lower bound: 0.02 / 0.08695 = 0.23002
+    assert abs(res["f_crit_box_lower"] - 0.02 / 0.08695) < 1e-12
+
+    # Unreachable case: total span 1.0 pp < 2.0 pp tol
+    res_unreach = minimum_population_shift_f_crit([0.90, 0.91], [0.5, 0.5], tol=0.02)
+    assert res_unreach["reachable"] is False
+    assert math.isinf(res_unreach["f_crit_tv"])
+
+
+def test_wave14_mc4_b3_fixed_g_major_product_flip_witness_exact_rational():
+    """Wave-14 MC4 regression: verify exact-rational fixed-G major-product flip witness on the
+    13-state IRC-resolved Model B3 under +/-1.0 kcal/mol (C_0010 alpha1/alpha2 +1, gamma1/gamma2 -1)
+    giving U_exact(C_0010, G*) < 0.5 < L_exact(p_50, G*)."""
+    import json
+    import re
+    from pathlib import Path
+    from solver import _certify_point_bounds_exact_rational
+
+    p_irc = Path(__file__).resolve().parents[1] / "data" / "extended_audits" / "mc2_58ts_irc_audit.json"
+    if not p_irc.exists():
+        pytest.skip("mc2_58ts_irc_audit.json not present")
+    d = json.loads(p_irc.read_text())
+    b3 = d["models"]["B3_28irc_13st_absorbing"]
+    states = b3["components"][0][0]
+    idx = {s: i for i, s in enumerate(states)}
+
+    edges = []
+    exits = []
+    for row in d["rows"]:
+        g = float(row["G_dft_kcal"])
+        v = str(row["verdict"])
+        if row["kind"] == "exchange":
+            if v == "IRC_self_loop":
+                continue
+            m = re.match(r"IRC_reassigned\((C_\d+)<->(C_\d+)\)", v)
+            if m:
+                u_s, v_s = m.group(1), m.group(2)
+            else:
+                u_s, v_s = row["nominal"].split("<->")
+            if u_s in idx and v_s in idx and u_s != v_s:
+                edges.append(ExchangeEdge(idx[u_s], idx[v_s], g, row["tag"]))
+        else:
+            is_t = row["kind"] == "alpha_exit"
+            m = re.match(r"IRC_reassigned\((C_\d+)\)", v)
+            st_s = m.group(1) if m else row["nominal"]
+            if st_s in idx:
+                exits.append(ChemicalExit(idx[st_s], g, is_t, row["tag"]))
+
+    p50 = np.zeros(len(states), dtype=float)
+    p50[idx["C_0000"]] = 0.5
+    p50[idx["C_0001"]] = 0.5
+    p_0010 = np.zeros(len(states), dtype=float)
+    p_0010[idx["C_0010"]] = 1.0
+
+    net_p50 = ConformerNetwork(len(states), p50, tuple(edges), tuple(exits), temperature=298.15, state_labels=tuple(states))
+    net_0010 = ConformerNetwork(len(states), p_0010, tuple(edges), tuple(exits), temperature=298.15, state_labels=tuple(states))
+    ge = net_p50.edge_barriers()
+    gx = net_p50.exit_barriers().copy()
+    # Reviewer's fixed-G witness inside +/-1.0 kcal/mol box: C_0010 alpha exits +1, gamma exits -1
+    for k, x in enumerate(exits):
+        if x.state == idx["C_0010"]:
+            gx[k] += 1.0 if x.is_target else -1.0
+
+    sol = solve_network(net_p50, ge, gx)
+    qb = np.clip(1.0 - sol.q_states, 0.0, 1.0)
+    l_p50, u_p50, ok_p50 = _certify_point_bounds_exact_rational(net_p50, ge, gx, sol.q_states, qb)
+    l_0010, u_0010, ok_0010 = _certify_point_bounds_exact_rational(net_0010, ge, gx, sol.q_states, qb)
+    assert ok_p50 and ok_0010
+    assert u_0010 < 0.5 < l_p50
+    assert u_0010 < 0.30 and l_p50 > 0.97
+
+
+
+
 
 

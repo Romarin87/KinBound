@@ -1,0 +1,106 @@
+{
+  "manifest_id": "E02_preregistration_v2_F4_F5",
+  "frozen_timestamp_utc": "2026-12-27T06:42:00Z",
+  "protocol_commitment": "All candidate networks, reaction conditions, surrogate uncertainty rules, pre-locked blind-seed disagreement abstention threshold (tau_dis = 15.0 kcal/mol), full-DFT fallback accounting, and certification stopping rules below are frozen strictly PRIOR to running any DFT reference calculations on F4 and F5. Every candidate stationary-point optimization (converged, wrong-mode, duplicate, or failed) will be retained and reported with wall-clock and CPU time.",
+  "frozen_surrogate_and_stopping_rules": {
+    "primary_surrogate": "MACE-OMol(float64) + GFN2-xTB(ALPB solvent shift) + GFN2-xTB(ALPB) harmonic thermo",
+    "secondary_surrogate": "GFN2-xTB(ALPB)",
+    "reference_dft": "wB97M-V/def2-TZVPPD/CPCM(solvent)//wB97X-3c/CPCM(solvent) (RKS closed-shell singlet)",
+    "fixed_loso_half_widths_kcal": {
+      "exchange_ts": 2.0,
+      "exit_ts": 2.5
+    },
+    "adaptive_rule": "dual_surrogate_plus_online_inflation (half_width = max(fixed_loso, |G_mace - G_xtb|, 1.5 * max_observed_queried_residual), capped at 12.0 kcal/mol)",
+    "prelocked_blind_abstention_threshold_kcal": 15.0,
+    "abstention_fallback_policy": "If max_p |G_p^MACE - G_p^xTB| > 15.0 kcal/mol on blind xTB seeds OR check_geometry_sanity() flags a distortion, abstain from trusting any early blind stop and route the network to full-pool DFT evaluation (reporting both abstention rate and full-DFT fallback CPU-h).",
+    "stopping_tolerance_pp": 2.0,
+    "solver_params": {
+      "exact_threshold": 10,
+      "max_bnb_nodes": 120,
+      "pin_budget": 0.005
+    },
+    "strategies_evaluated": [
+      "interval_gate",
+      "local_adjoint",
+      "morris_uq"
+    ]
+  },
+  "families": [
+    {
+      "family_id": "F4_diazoketone_wolff_3plus2",
+      "reaction_class": "Thermal Wolff rearrangement vs intramolecular 1,3-dipolar [3+2] cycloaddition of 2-diazo-1-(2-vinylphenyl)ethan-1-one (C(=O)-CN2 s-cis/s-trans + Ar-C(=O) rotation)",
+      "literature_context": "Kaplan & Meloy, J. Am. Chem. Soc. 1966, 88, 950; Seeman, Chem. Rev. 1983, 83, 83; Wang & Houk conformer-controlled diazoketone reactivity",
+      "substrates": {
+        "diazoketone": "2-diazo-1-(2-vinylphenyl)ethan-1-one (C=Cc1ccccc1C(=O)C=[N+]=[N-])"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 21,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 353.15,
+      "concentration_M": null,
+      "target_product": "2-vinylphenylketene (Wolff rearrangement)",
+      "competitor_product": "tricyclic pyrazoline (intramolecular [3+2])",
+      "canonical_states": ["scis_syn", "scis_anti", "strans_syn", "strans_anti"],
+      "initial_distribution_p0": {
+        "mode": "scis_manifold_50_50",
+        "vector": [0.5, 0.5, 0.0, 0.0]
+      },
+      "secondary_initial_distribution_p0": {
+        "mode": "strans_manifold_50_50",
+        "vector": [0.0, 0.0, 0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_scis_strans_syn", "u": "scis_syn", "v": "strans_syn", "motion": "C(=O)-CN2 s-cis/s-trans rotation (CH=N2 syn)"},
+        {"label": "EX_scis_strans_anti", "u": "scis_anti", "v": "strans_anti", "motion": "C(=O)-CN2 s-cis/s-trans rotation (CH=N2 anti)"},
+        {"label": "EX_syn_anti_scis", "u": "scis_syn", "v": "scis_anti", "motion": "Ar-C(=O) rotation (s-cis)"},
+        {"label": "EX_syn_anti_strans", "u": "strans_syn", "v": "strans_anti", "motion": "Ar-C(=O) rotation (s-trans)"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_scis_syn_wolff", "state": "scis_syn", "is_target": true, "product": "Wolff_ketene"},
+        {"label": "EXIT_scis_anti_wolff", "state": "scis_anti", "is_target": true, "product": "Wolff_ketene"},
+        {"label": "EXIT_scis_syn_3plus2", "state": "scis_syn", "is_target": false, "product": "pyrazoline_3plus2"},
+        {"label": "EXIT_strans_syn_3plus2", "state": "strans_syn", "is_target": false, "product": "pyrazoline_3plus2"}
+      ]
+    },
+    {
+      "family_id": "F5_furamide_dual_imda",
+      "reaction_class": "Amide-rotation-gated competitive intramolecular furan Diels-Alder (IMDA): allyl-IMDA vs propargyl-IMDA of N-allyl-N-(prop-2-yn-1-yl)-2-furamide",
+      "literature_context": "Padwa & Kappe intramolecular furan Diels-Alder (IMDAF) amide-rotamer competition",
+      "substrates": {
+        "furamide": "N-allyl-N-(prop-2-yn-1-yl)-2-furamide (C=CCN(CC#C)C(=O)c1ccco1)"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 25,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 373.15,
+      "concentration_M": null,
+      "target_product": "allyl-IMDA oxanorbornene",
+      "competitor_product": "propargyl-IMDA oxanorbornadiene",
+      "canonical_states": ["Z_scis", "Z_strans", "E_scis", "E_strans"],
+      "initial_distribution_p0": {
+        "mode": "Z_allyl_cis_50_50",
+        "vector": [0.5, 0.5, 0.0, 0.0]
+      },
+      "secondary_initial_distribution_p0": {
+        "mode": "E_propargyl_cis_50_50",
+        "vector": [0.0, 0.0, 0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Zscis_Zstrans_fur", "u": "Z_scis", "v": "Z_strans", "motion": "furan C2-C(=O) rotation (Z-amide)"},
+        {"label": "EX_Escis_Estrans_fur", "u": "E_scis", "v": "E_strans", "motion": "furan C2-C(=O) rotation (E-amide)"},
+        {"label": "EX_Zscis_Escis_amide", "u": "Z_scis", "v": "E_scis", "motion": "amide C(=O)-N E/Z rotation (s-cis)"},
+        {"label": "EX_Zstrans_Estrans_amide", "u": "Z_strans", "v": "E_strans", "motion": "amide C(=O)-N E/Z rotation (s-trans)"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Zscis_allyl_imda", "state": "Z_scis", "is_target": true, "product": "allyl_IMDA"},
+        {"label": "EXIT_Zstrans_allyl_imda", "state": "Z_strans", "is_target": true, "product": "allyl_IMDA"},
+        {"label": "EXIT_Escis_propargyl_imda", "state": "E_scis", "is_target": false, "product": "propargyl_IMDA"},
+        {"label": "EXIT_Estrans_propargyl_imda", "state": "E_strans", "is_target": false, "product": "propargyl_IMDA"}
+      ]
+    }
+  ]
+}

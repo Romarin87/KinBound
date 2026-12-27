@@ -3086,28 +3086,12 @@ def simulate_refinement(
         if not np.allclose(v_sums, 1.0, atol=1e-6):
             raise ValueError("Each row of p0_vertices must sum to 1")
         if not use_midpoint_estimator:
-            # Verify true_network.p0 lies strictly inside conv(p0_vertices) via minimum-L1-distance LP
-            # (MC9.2: rejects boundary-violating p0 even at 5e-12 outside P so L_out <= Q_hat <= U_out holds strictly)
-            from scipy.optimize import linprog
-            k_v = v_arr.shape[0]
-            n_s = true_network.n_states
-            p0_vec = np.asarray(true_network.p0, dtype=float)
-            # Variables: [alpha_0..alpha_{k_v-1}, s_0..s_{n_s-1}] minimizing sum(s)
-            # s.t. sum(alpha) = 1, V^T alpha - s <= p0, -V^T alpha - s <= -p0, alpha >= 0, s >= 0
-            c_obj = np.concatenate([np.zeros(k_v, dtype=float), np.ones(n_s, dtype=float)])
-            A_ub = np.vstack([
-                np.hstack([v_arr.T, -np.eye(n_s, dtype=float)]),
-                np.hstack([-v_arr.T, -np.eye(n_s, dtype=float)]),
-            ])
-            b_ub = np.concatenate([p0_vec, -p0_vec])
-            A_eq = np.hstack([np.ones((1, k_v), dtype=float), np.zeros((1, n_s), dtype=float)])
-            b_eq = np.array([1.0], dtype=float)
-            bounds = [(0.0, 1.0)] * k_v + [(0.0, None)] * n_s
-            lp_chk = linprog(c=c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
-            l1_dist = float(np.sum(np.abs(v_arr.T @ lp_chk.x[:k_v] - p0_vec))) if (lp_chk.success and lp_chk.x is not None) else float("inf")
-            if (not lp_chk.success) or (l1_dist > 1e-14):
+            # Verify true_network.p0 lies inside conv(p0_vertices) via float LP + exact-Fraction residual witness
+            # (MC9.2 & Minor 4.6: distinguishes float LP solve from exact-Fraction feasibility verification)
+            is_in, l1_exact_f, _ = verify_polytope_membership_exact(true_network.p0, v_arr, tol=1e-14)
+            if not is_in:
                 raise ValueError(
-                    f"Nominal true_network.p0 lies outside conv(p0_vertices) (L1 distance={l1_dist:.3e}); "
+                    f"Nominal true_network.p0 lies outside conv(p0_vertices) (exact-Fraction L1 residual={float(l1_exact_f):.3e}); "
                     "pass a consistent p0 inside the certified polytope P or set use_midpoint_estimator=True"
                 )
 
@@ -4355,4 +4339,211 @@ def compute_mixing_diagnostics(
         "m_nominal": float(np.max(sol.q_states) - np.min(sol.q_states)),
         "m_frozen": float(np.max(q_froz) - np.min(q_froz)),
         "q_states": [float(x) for x in sol.q_states],
+    }
+
+
+def verify_polytope_membership_exact(
+    p0: Sequence[float],
+    p0_vertices: Sequence[Sequence[float]],
+    tol: float = 1e-14,
+) -> tuple[bool, Fraction, tuple[Fraction, ...]]:
+    """Verify p0 in conv(p0_vertices) using float LP solve followed by exact-Fraction witness check.
+
+    Distinguishes the floating-point LP search from independent exact rational verification:
+    converts vertex matrix V, target p0, and nonnegative normalized convex-combination weights
+    alpha into exact `fractions.Fraction` values and computes the exact rational L1 residual
+    ||V^T alpha - p0||_1. When a basic feasible support yields an exact square linear system,
+    attempts exact rational Gaussian elimination to recover a literal zero-residual rational witness.
+
+    Returns (is_member, exact_l1_residual_fraction, rational_weights_tuple).
+    """
+    from scipy.optimize import linprog
+
+    v_arr = np.asarray(p0_vertices, dtype=float)
+    p0_vec = np.asarray(p0, dtype=float)
+    k_v, n_s = v_arr.shape
+
+    c_obj = np.concatenate([np.zeros(k_v, dtype=float), np.ones(n_s, dtype=float)])
+    A_ub = np.vstack([
+        np.hstack([v_arr.T, -np.eye(n_s, dtype=float)]),
+        np.hstack([-v_arr.T, -np.eye(n_s, dtype=float)]),
+    ])
+    b_ub = np.concatenate([p0_vec, -p0_vec])
+    A_eq = np.hstack([np.ones((1, k_v), dtype=float), np.zeros((1, n_s), dtype=float)])
+    b_eq = np.array([1.0], dtype=float)
+    bounds = [(0.0, 1.0)] * k_v + [(0.0, None)] * n_s
+    lp_chk = linprog(c=c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+
+    if (not lp_chk.success) or (lp_chk.x is None):
+        return False, Fraction(10**9), tuple(Fraction(0) for _ in range(k_v))
+
+    alpha_raw = np.maximum(0.0, lp_chk.x[:k_v])
+    s_raw = float(np.sum(alpha_raw))
+    if s_raw <= 0.0:
+        return False, Fraction(10**9), tuple(Fraction(0) for _ in range(k_v))
+    alpha_f = [Fraction(float(a)) for a in alpha_raw]
+    s_f = sum(alpha_f, Fraction(0))
+    alpha_f = [a / s_f for a in alpha_f]
+
+    v_f = [[Fraction(float(v_arr[k, i])) for i in range(n_s)] for k in range(k_v)]
+    p0_f = [Fraction(float(p0_vec[i])) for i in range(n_s)]
+
+    def _exact_l1(weights: list[Fraction]) -> Fraction:
+        err = Fraction(0)
+        for i in range(n_s):
+            pred = sum(weights[k] * v_f[k][i] for k in range(k_v))
+            err += abs(pred - p0_f[i])
+        return err
+
+    best_alpha = alpha_f
+    best_l1 = _exact_l1(alpha_f)
+
+    # Attempt exact rational basis solve on active support to recover literal zero-residual witness
+    supp = [k for k, a in enumerate(alpha_raw) if a > 1e-13]
+    if 1 <= len(supp) <= n_s + 1:
+        # Build augmented linear system [V_supp^T; 1^T] alpha_supp = [p0; 1] in exact Fraction
+        m_sup = len(supp)
+        rows = []
+        for i in range(n_s):
+            rows.append([v_f[k][i] for k in supp] + [p0_f[i]])
+        rows.append([Fraction(1)] * m_sup + [Fraction(1)])
+        # Gaussian elimination to RREF
+        r_idx = 0
+        piv_cols = []
+        for col in range(m_sup):
+            piv = None
+            for rr in range(r_idx, len(rows)):
+                if rows[rr][col] != 0:
+                    piv = rr
+                    break
+            if piv is None:
+                continue
+            rows[r_idx], rows[piv] = rows[piv], rows[r_idx]
+            pv = rows[r_idx][col]
+            rows[r_idx] = [x / pv for x in rows[r_idx]]
+            for rr in range(len(rows)):
+                if rr != r_idx and rows[rr][col] != 0:
+                    fac = rows[rr][col]
+                    rows[rr] = [rows[rr][c] - fac * rows[r_idx][c] for c in range(m_sup + 1)]
+            piv_cols.append(col)
+            r_idx += 1
+        if len(piv_cols) == m_sup and all(rows[rr][m_sup] == 0 for rr in range(m_sup, len(rows))):
+            cand_sub = [rows[rr][m_sup] for rr in range(m_sup)]
+            if all(x >= 0 for x in cand_sub) and sum(cand_sub, Fraction(0)) == 1:
+                cand_full = [Fraction(0)] * k_v
+                for pos, k_idx in enumerate(supp):
+                    cand_full[k_idx] = cand_sub[pos]
+                cand_l1 = _exact_l1(cand_full)
+                if cand_l1 <= best_l1:
+                    best_alpha = cand_full
+                    best_l1 = cand_l1
+
+    return best_l1 <= Fraction(float(tol)), best_l1, tuple(best_alpha)
+
+
+def minimum_population_shift_f_crit(
+    q_states: Sequence[float],
+    p0: Sequence[float],
+    tol: float = 0.02,
+    p0_vertices: Sequence[Sequence[float]] | None = None,
+    m_upper_box: float | None = None,
+) -> dict[str, object]:
+    """Compute the minimum initial-state population redistribution f_crit(tol) required to shift
+    product selectivity by at least `tol` from nominal `p0`:
+
+        f_crit^TV(tol; p0, P) = min_{p in P} { 0.5 * ||p - p0||_1 : |(p - p0)^T q| >= tol }
+
+    Also reports:
+      - `f_crit_mixing`: directional mixing fraction along (1 - f) p0 + f p* to reach |Delta Q| >= tol
+      - `max_shift_in_P`: maximum achievable |Delta Q| from p0 inside P
+      - `reachable`: True iff max_shift_in_P >= tol
+      - `f_crit_box_lower`: certified universal lower bound tol / m_upper_box when a box memory
+        upper bound `m_upper_box` (Theorem 3) is supplied, since |(p - p0)^T q| <= f * M(B, P)
+        implies f_crit^TV(tol; B) >= tol / M_upper(B, P).
+    """
+    q = np.asarray(q_states, dtype=float)
+    p0_v = np.asarray(p0, dtype=float)
+    n = len(q)
+    if len(p0_v) != n:
+        raise ValueError("q_states and p0 must have identical length")
+    if tol < 0.0:
+        raise ValueError("tol must be >= 0")
+
+    q_nom = float(p0_v @ q)
+    if p0_vertices is None:
+        v_arr = np.eye(n, dtype=float)
+    else:
+        v_arr = np.asarray(p0_vertices, dtype=float)
+        if v_arr.ndim != 2 or v_arr.shape[1] != n:
+            raise ValueError(f"p0_vertices must have shape (K, {n})")
+
+    q_verts = v_arr @ q
+    max_up = float(np.max(q_verts) - q_nom)
+    max_dn = float(q_nom - np.min(q_verts))
+    max_shift = max(0.0, max_up, max_dn)
+    f_mix = float(tol / max_shift) if (max_shift > 0.0 and max_shift >= tol - 1e-15) else float("inf")
+    if tol == 0.0:
+        f_mix = 0.0
+
+    # Exact optimal TV shift f_crit^TV via two-sense LP over P = conv(V)
+    # Variables: [alpha_0..alpha_{K-1}, t_0..t_{n-1}] minimizing 0.5 * sum(t)
+    # s.t. sum(alpha) = 1, V^T alpha - p0 <= t, -(V^T alpha - p0) <= t, alpha >= 0, t >= 0,
+    # and sign * (q_verts^T alpha - q_nom) >= tol
+    best_tv = float("inf")
+    best_dir = "unreachable"
+    best_p = None
+    if tol == 0.0:
+        best_tv = 0.0
+        best_dir = "zero"
+        best_p = p0_v.copy()
+    else:
+        from scipy.optimize import linprog
+        k_v = v_arr.shape[0]
+        c_obj = np.concatenate([np.zeros(k_v, dtype=float), np.full(n, 0.5, dtype=float)])
+        A_eq = np.hstack([np.ones((1, k_v), dtype=float), np.zeros((1, n), dtype=float)])
+        b_eq = np.array([1.0], dtype=float)
+        bounds = [(0.0, 1.0)] * k_v + [(0.0, None)] * n
+        A_tv = np.vstack([
+            np.hstack([v_arr.T, -np.eye(n, dtype=float)]),
+            np.hstack([-v_arr.T, -np.eye(n, dtype=float)]),
+        ])
+        b_tv = np.concatenate([p0_v, -p0_v])
+
+        for direction, sign in (("increase", 1.0), ("decrease", -1.0)):
+            if (sign > 0 and max_up < tol - 1e-12) or (sign < 0 and max_dn < tol - 1e-12):
+                continue
+            # -sign * q_verts^T alpha <= -(tol + sign * q_nom)
+            a_shift = np.hstack([(-sign * q_verts).reshape(1, k_v), np.zeros((1, n), dtype=float)])
+            b_shift = np.array([-(tol + sign * q_nom)], dtype=float)
+            lp = linprog(
+                c=c_obj,
+                A_ub=np.vstack([A_tv, a_shift]),
+                b_ub=np.concatenate([b_tv, b_shift]),
+                A_eq=A_eq,
+                b_eq=b_eq,
+                bounds=bounds,
+                method="highs",
+            )
+            if lp.success and lp.x is not None:
+                p_cand = v_arr.T @ lp.x[:k_v]
+                tv_val = 0.5 * float(np.sum(np.abs(p_cand - p0_v)))
+                if tv_val < best_tv:
+                    best_tv = tv_val
+                    best_dir = direction
+                    best_p = p_cand
+
+    f_box_lo = None
+    if m_upper_box is not None:
+        f_box_lo = float(tol / m_upper_box) if m_upper_box > 0.0 else float("inf")
+
+    return {
+        "tol": float(tol),
+        "q_nominal": q_nom,
+        "max_shift_in_P": max_shift,
+        "reachable": bool(np.isfinite(best_tv)),
+        "f_crit_tv": best_tv,
+        "f_crit_mixing": f_mix,
+        "optimal_direction": best_dir,
+        "optimal_p": [float(x) for x in best_p] if best_p is not None else None,
+        "f_crit_box_lower": f_box_lo,
     }

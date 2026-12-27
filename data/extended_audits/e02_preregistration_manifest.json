@@ -1,0 +1,142 @@
+{
+  "manifest_id": "E02_preregistration_v1",
+  "frozen_timestamp_utc": "2026-12-21T17:35:00Z",
+  "protocol_commitment": "All candidate networks, reaction conditions, surrogate uncertainty rules, query ranking strategies, and certification stopping rules below are frozen strictly PRIOR to running any DFT reference calculations on these three reaction families. Every candidate TS optimization (converged, wrong-mode, duplicate, or failed) will be retained and reported with wall-clock and CPU time.",
+  "frozen_surrogate_and_stopping_rules": {
+    "primary_surrogate": "MACE-OMol(float64) + GFN2-xTB(ALPB solvent shift) + GFN2-xTB(ALPB) harmonic thermo",
+    "secondary_surrogate": "GFN2-xTB(ALPB)",
+    "reference_dft": "wB97M-V/def2-TZVPPD/CPCM(solvent)//wB97X-3c/CPCM(solvent) (UKS for open-shell doublet F3)",
+    "fixed_loso_half_widths_kcal": {
+      "exchange_ts": 2.0,
+      "exit_ts": 2.5
+    },
+    "adaptive_rule": "dual_surrogate_plus_online_inflation (half_width = max(fixed_loso, |E_mace - E_xtb|, 1.5 * max_observed_queried_residual), capped at 12.0 kcal/mol)",
+    "stopping_tolerance_pp": 2.0,
+    "solver_params": {
+      "exact_threshold": 10,
+      "max_bnb_nodes": 120,
+      "pin_budget": 0.005
+    },
+    "strategies_evaluated": [
+      "interval_gate",
+      "local_adjoint",
+      "morris_uq"
+    ],
+    "outcome_classification": {
+      "certified_success": "outer_width <= 2.0 pp AND Q_dft in [q_lo, q_hi] AND |q_est - Q_dft| <= 2.0 pp",
+      "undecided": "outer_width > 2.0 pp or abstained due to failed/missing critical TS",
+      "certification_failure": "outer_width <= 2.0 pp AND Q_dft not in [q_lo, q_hi]"
+    }
+  },
+  "families": [
+    {
+      "family_id": "F1_staudinger_2plus2",
+      "reaction_class": "Staudinger [2+2] ketene-imine cycloaddition (zwitterionic conrotatory ring closure vs C=N isomerization)",
+      "literature_context": "Jiao, Liang, Xu, J. Am. Chem. Soc. 2006, 128, 6060; Wang et al., J. Org. Chem. 2006, 71, 6983",
+      "substrates": {
+        "ketene": "methoxyketene (COC=C=O)",
+        "imine": "N-benzylidenemethylamine (CN=Cc1ccccc1)"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms_zwitterion": 27,
+      "solvent": "CH2Cl2",
+      "xtb_solvent": "ch2cl2",
+      "temperature_K": 298.15,
+      "concentration_M": null,
+      "target_product": "cis-beta-lactam",
+      "competitor_product": "trans-beta-lactam",
+      "canonical_states": ["Z_syn", "Z_anti", "E_syn", "E_anti"],
+      "initial_distribution_p0": {
+        "mode": "Z_manifold_kinetic_50_50",
+        "vector": [0.5, 0.5, 0.0, 0.0]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Zsyn_Zanti_OMe", "u": "Z_syn", "v": "Z_anti", "motion": "C-OMe rotation"},
+        {"label": "EX_Esyn_Eanti_OMe", "u": "E_syn", "v": "E_anti", "motion": "C-OMe rotation"},
+        {"label": "EX_Zsyn_Esyn_CN", "u": "Z_syn", "v": "E_syn", "motion": "C=N iminium isomerization"},
+        {"label": "EX_Zanti_Eanti_CN", "u": "Z_anti", "v": "E_anti", "motion": "C=N iminium isomerization"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Zsyn_cis", "state": "Z_syn", "is_target": true, "product": "cis-beta-lactam"},
+        {"label": "EXIT_Zanti_cis", "state": "Z_anti", "is_target": true, "product": "cis-beta-lactam"},
+        {"label": "EXIT_Esyn_trans", "state": "E_syn", "is_target": false, "product": "trans-beta-lactam"},
+        {"label": "EXIT_Eanti_trans", "state": "E_anti", "is_target": false, "product": "trans-beta-lactam"}
+      ]
+    },
+    {
+      "family_id": "F2_nitrone_13dipole",
+      "reaction_class": "Acyclic E/Z-nitrone 1,3-dipolar cycloaddition (dipole E/Z isomerization + ester rotation vs concerted endo/exo [3+2])",
+      "literature_context": "Huisgen / DeShong / Houk acyclic C-alkoxycarbonyl nitrone [3+2] cycloaddition",
+      "substrates": {
+        "nitrone": "C-(methoxycarbonyl)-N-methylnitrone (COC(=O)C=[N+]([O-])C)",
+        "dipolarophile": "methyl acrylate (COC(=O)C=C)"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms_dipole": 15,
+      "n_atoms_ts": 27,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 353.15,
+      "concentration_M": 1.0,
+      "target_product": "3,5-cis-isoxazolidine",
+      "competitor_product": "3,5-trans-isoxazolidine",
+      "canonical_states": ["Z_scis", "Z_strans", "E_scis", "E_strans"],
+      "initial_distribution_p0": {
+        "mode": "Z_manifold_equilibrated_50_50",
+        "vector": [0.5, 0.5, 0.0, 0.0]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Zscis_Zstrans_est", "u": "Z_scis", "v": "Z_strans", "motion": "ester C-C rotation"},
+        {"label": "EX_Escis_Estrans_est", "u": "E_scis", "v": "E_strans", "motion": "ester C-C rotation"},
+        {"label": "EX_Zscis_Escis_CN", "u": "Z_scis", "v": "E_scis", "motion": "nitrone C=N E/Z isomerization"},
+        {"label": "EX_Zstrans_Estrans_CN", "u": "Z_strans", "v": "E_strans", "motion": "nitrone C=N E/Z isomerization"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Zscis_endo_cis", "state": "Z_scis", "is_target": true, "product": "3,5-cis"},
+        {"label": "EXIT_Zscis_exo_trans", "state": "Z_scis", "is_target": false, "product": "3,5-trans"},
+        {"label": "EXIT_Zstrans_endo_cis", "state": "Z_strans", "is_target": true, "product": "3,5-cis"},
+        {"label": "EXIT_Zstrans_exo_trans", "state": "Z_strans", "is_target": false, "product": "3,5-trans"},
+        {"label": "EXIT_Escis_endo_trans", "state": "E_scis", "is_target": false, "product": "3,5-trans"},
+        {"label": "EXIT_Escis_exo_cis", "state": "E_scis", "is_target": true, "product": "3,5-cis"},
+        {"label": "EXIT_Estrans_endo_trans", "state": "E_strans", "is_target": false, "product": "3,5-trans"},
+        {"label": "EXIT_Estrans_exo_cis", "state": "E_strans", "is_target": true, "product": "3,5-cis"}
+      ]
+    },
+    {
+      "family_id": "F3_anilide_radical",
+      "reaction_class": "Open-shell atropisomeric o-substituted anilide aryl radical 5-exo-trig cyclization (amide E/Z + N-Ar rotation vs radical cyclization)",
+      "literature_context": "Curran, Qi, Geib, DeMello, J. Am. Chem. Soc. 1994, 116, 3131; Liu, Chen, Curran, J. Am. Chem. Soc. 1999, 121, 11012",
+      "substrates": {
+        "aryl_radical": "2-methyl-6-yl-N-((R)-sec-butyl)-N-methacryloylanilide radical (CC[C@H](C)N(C(=O)C(=C)C)c1c(C)ccc[c]1)"
+      },
+      "charge": 0,
+      "multiplicity": 2,
+      "n_atoms": 37,
+      "solvent": "Benzene",
+      "xtb_solvent": "benzene",
+      "temperature_K": 353.15,
+      "concentration_M": null,
+      "target_product": "(R,R)-oxindole_diaA",
+      "competitor_product": "(R,S)-oxindole_diaB",
+      "canonical_states": ["E_M", "E_P", "Z_M", "Z_P"],
+      "initial_distribution_p0": {
+        "mode": "E_M_atropisomer_enriched_80_20",
+        "vector": [0.8, 0.2, 0.0, 0.0]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_EM_EP_NAr", "u": "E_M", "v": "E_P", "motion": "N-Ar atropisomer rotation"},
+        {"label": "EX_ZM_ZP_NAr", "u": "Z_M", "v": "Z_P", "motion": "N-Ar atropisomer rotation"},
+        {"label": "EX_EM_ZM_amide", "u": "E_M", "v": "Z_M", "motion": "amide C-N E/Z rotation"},
+        {"label": "EX_EP_ZP_amide", "u": "E_P", "v": "Z_P", "motion": "amide C-N E/Z rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_EM_5exo_diaA", "state": "E_M", "is_target": true, "product": "diaA"},
+        {"label": "EXIT_EP_5exo_diaB", "state": "E_P", "is_target": false, "product": "diaB"},
+        {"label": "EXIT_ZM_5exo_diaA", "state": "Z_M", "is_target": true, "product": "diaA"},
+        {"label": "EXIT_ZP_5exo_diaB", "state": "Z_P", "is_target": false, "product": "diaB"}
+      ]
+    }
+  ]
+}
