@@ -204,8 +204,8 @@ def run_part1_mc2_memory_and_fcrit(net_b3: ConformerNetwork) -> list[dict]:
             m_pup = float(np.max(qv) - np.min(qv))
         else:
             m_pup = None
-        fc_delta = minimum_population_shift_f_crit(q_st, net.p0, tol=0.02, p0_vertices=None)
-        fc_pup = minimum_population_shift_f_crit(q_st, net.p0, tol=0.02, p0_vertices=p_phys) if p_phys is not None else None
+        fc_delta = minimum_population_shift_f_crit(q_st, net.p0, tol=0.02, p0_vertices=None, m_upper_simplex=m_delta)
+        fc_pup = minimum_population_shift_f_crit(q_st, net.p0, tol=0.02, p0_vertices=p_phys, m_upper_simplex=m_delta, m_upper_polytope=m_pup) if p_phys is not None else None
         rows.append({
             "system": name,
             "n_states": int(net.n_states),
@@ -217,34 +217,61 @@ def run_part1_mc2_memory_and_fcrit(net_b3: ConformerNetwork) -> list[dict]:
             "f_crit_TV_Delta_pct": round(100.0 * fc_delta["f_crit_tv"], 2) if fc_delta["reachable"] else None,
             "f_crit_mix_Delta_pct": round(100.0 * fc_delta["f_crit_mixing"], 2) if fc_delta["reachable"] else None,
             "f_crit_TV_Pup_pct": round(100.0 * fc_pup["f_crit_tv"], 2) if (fc_pup and fc_pup["reachable"]) else None,
+            "f_crit_mix_Pup_pct": round(100.0 * fc_pup["f_crit_mixing"], 2) if (fc_pup and fc_pup["reachable"]) else None,
+            "f_crit_TV_simplex_lower_pct": round(100.0 * fc_delta["f_crit_tv_box_lower"], 2) if fc_delta["f_crit_tv_box_lower"] is not None and np.isfinite(fc_delta["f_crit_tv_box_lower"]) else None,
+            "dual_verified": bool(fc_pup["dual_verified"]) if (fc_pup and fc_pup["reachable"]) else bool(fc_delta["dual_verified"]),
             "max_shift_from_p0_pp": round(100.0 * fc_delta["max_shift_in_P"], 3),
         })
 
-    # Also append E02 F1-F3 from archived state_committors
+    # Also append E02 F1-F3 using STRICT pre-registered p0 from manifest v1 (plus F3 secondary sensitivity)
     e02 = json.loads((DATA / "extended_audits" / "e02_complete_preregistered_results.json").read_text())
     e02_p0 = {
-        "F1_staudinger_2plus2": [0.5, 0.5, 0.0, 0.0],
-        "F2_nitrone_13dipole": [0.5, 0.5, 0.0, 0.0],
-        "F3_anilide_radical": [0.4, 0.1, 0.4, 0.1],
+        "F1_staudinger_2plus2": ([0.5, 0.5, 0.0, 0.0], "Z_syn/Z_anti 50/50 (pre-reg)"),
+        "F2_nitrone_13dipole": ([0.5, 0.5, 0.0, 0.0], "Z_scis/Z_strans 50/50 (pre-reg)"),
+        "F3_anilide_radical": ([0.8, 0.2, 0.0, 0.0], "E_M/E_P 80/20 (pre-reg)"),
     }
     for fam in e02["families"]:
         fid = fam["family_id"]
         q_st = np.array(fam["state_committors_pct"], dtype=float) / 100.0
-        p0 = np.array(e02_p0[fid], dtype=float)
-        fc = minimum_population_shift_f_crit(q_st, p0, tol=0.02)
+        p0_vec, p0_lbl = e02_p0[fid]
+        p0 = np.array(p0_vec, dtype=float)
+        m_d = float(np.ptp(q_st))
+        fc = minimum_population_shift_f_crit(q_st, p0, tol=0.02, m_upper_simplex=m_d)
         rows.append({
             "system": f"E02 {fid}",
             "n_states": 4,
-            "p0_desc": str(e02_p0[fid]),
+            "p0_desc": p0_lbl,
             "q_nom_pct": round(float(p0 @ q_st) * 100.0, 3),
             "q_ch_pct": fam["q_ch_pct"],
-            "M_Delta_pp": round(float(np.max(q_st) - np.min(q_st)) * 100.0, 3),
+            "M_Delta_pp": round(m_d * 100.0, 3),
             "M_Pup_pp": None,
             "f_crit_TV_Delta_pct": round(100.0 * fc["f_crit_tv"], 2) if fc["reachable"] else None,
             "f_crit_mix_Delta_pct": round(100.0 * fc["f_crit_mixing"], 2) if fc["reachable"] else None,
             "f_crit_TV_Pup_pct": None,
+            "f_crit_mix_Pup_pct": None,
+            "f_crit_TV_simplex_lower_pct": round(100.0 * fc["f_crit_tv_box_lower"], 2) if np.isfinite(fc["f_crit_tv_box_lower"]) else None,
+            "dual_verified": bool(fc["dual_verified"]),
             "max_shift_from_p0_pp": round(100.0 * fc["max_shift_in_P"], 3),
         })
+        if fid == "F3_anilide_radical":
+            p0_sec = np.array([0.4, 0.1, 0.4, 0.1], dtype=float)
+            fc_s = minimum_population_shift_f_crit(q_st, p0_sec, tol=0.02, m_upper_simplex=m_d)
+            rows.append({
+                "system": "E02 F3_anilide_radical (sec. 50/50 E/Z)",
+                "n_states": 4,
+                "p0_desc": "E_M/E_P/Z_M/Z_P 40/10/40/10 (sec.)",
+                "q_nom_pct": round(float(p0_sec @ q_st) * 100.0, 3),
+                "q_ch_pct": fam["q_ch_pct"],
+                "M_Delta_pp": round(m_d * 100.0, 3),
+                "M_Pup_pp": None,
+                "f_crit_TV_Delta_pct": round(100.0 * fc_s["f_crit_tv"], 2),
+                "f_crit_mix_Delta_pct": round(100.0 * fc_s["f_crit_mixing"], 2),
+                "f_crit_TV_Pup_pct": None,
+                "f_crit_mix_Pup_pct": None,
+                "f_crit_TV_simplex_lower_pct": round(100.0 * fc_s["f_crit_tv_box_lower"], 2),
+                "dual_verified": bool(fc_s["dual_verified"]),
+                "max_shift_from_p0_pp": round(100.0 * fc_s["max_shift_in_P"], 3),
+            })
 
     # Also append 5-phosphine 4-state series (uniform DFT)
     for lig_row in w12.get("part1_five_phosphine_series", {}).get("ligands", []):
@@ -328,8 +355,32 @@ def run_part2_mc4_b3_audit(net_raw: ConformerNetwork, net_2dp: ConformerNetwork,
             "fixed_G_M_lower_pp": round(100.0 * (l_p50 - u_0010), 4),
         }
 
-    # Certified f_crit on B3 (both nominal and +/-1.0 kcal/mol worst-case)
-    fc_b3_nom = minimum_population_shift_f_crit(sol_raw.q_states, net_raw.p0, tol=0.02)
+    # Certified f_crit on B3 + restricted {C_0000, C_0001} certification + continuous C_0010 reachability curve
+    fc_b3_nom = minimum_population_shift_f_crit(sol_raw.q_states, net_raw.p0, tol=0.02, m_upper_simplex=float(np.ptp(sol_raw.q_states)))
+    p_verts_2st = [
+        [1.0 if i == i_0000 else 0.0 for i in range(len(states))],
+        [1.0 if i == i_0001 else 0.0 for i in range(len(states))],
+    ]
+    ge_b3, gx_b3 = net_raw.edge_barriers(), net_raw.exit_barriers()
+    b3_2st_1p0 = box_uncertainty_bound(
+        net_raw, ge_b3 - 1.0, ge_b3 + 1.0, exit_lower=gx_b3 - 1.0, exit_upper=gx_b3 + 1.0,
+        exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2st,
+    )
+    b3_2st_1p005 = box_uncertainty_bound(
+        net_raw, ge_b3 - 1.005, ge_b3 + 1.005, exit_lower=gx_b3 - 1.005, exit_upper=gx_b3 + 1.005,
+        exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2st,
+    )
+    q50_w = witness_res["full_precision_raw_hartree"]["exact_rational_L_p50_pct"] / 100.0
+    q10_w = witness_res["full_precision_raw_hartree"]["exact_rational_U_C0010_pct"] / 100.0
+    t_flip_c0010 = (q50_w - 0.5) / (q50_w - q10_w)
+    reachability_curve = [
+        {
+            "t_C0010_pct": round(100.0 * t, 1),
+            "Q_nominal_pct": round(100.0 * ((1.0 - t) * float(sol_raw.q_alpha) + t * float(sol_raw.q_states[i_0010])), 3),
+            "Q_fixed_G_witness_pct": round(100.0 * ((1.0 - t) * q50_w + t * q10_w), 3),
+        }
+        for t in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, t_flip_c0010, 0.8, 1.0)
+    ]
 
     # Topological stress tests on B3 (using full-precision net_raw)
     stress_scenarios = []
@@ -428,6 +479,16 @@ def run_part2_mc4_b3_audit(net_raw: ConformerNetwork, net_2dp: ConformerNetwork,
         "f_crit_nominal_B3": {
             "f_crit_tv_2pp_pct": round(100.0 * fc_b3_nom["f_crit_tv"], 3),
             "f_crit_mixing_2pp_pct": round(100.0 * fc_b3_nom["f_crit_mixing"], 3),
+            "f_crit_tv_simplex_lower_pct": round(100.0 * fc_b3_nom["f_crit_tv_box_lower"], 3),
+            "dual_verified": bool(fc_b3_nom["dual_verified"]),
+        },
+        "restricted_C0000_C0001_polytope_certification": {
+            "nominal_span_pp": round(100.0 * abs(float(sol_raw.q_states[i_0001]) - float(sol_raw.q_states[i_0000])), 4),
+            "certified_L_out_pm1_0_kcal_pct": round(100.0 * float(b3_2st_1p0.q_min_outer), 4),
+            "certified_L_out_pm1_005_kcal_pct": round(100.0 * float(b3_2st_1p005.q_min_outer), 4),
+            "alpha_certified_on_C0000_C0001_pm1": bool(b3_2st_1p0.certified and b3_2st_1p0.q_min_outer > 0.5),
+            "t_C0010_flip_threshold_pct": round(100.0 * t_flip_c0010, 3),
+            "reachability_curve": reachability_curve,
         },
         "topological_stress_scenarios": stress_scenarios,
         "missing_gamma_exit_gcrit": missing_exit_gcrit,
@@ -639,9 +700,12 @@ def run_part3_mc5_mc6_radii_and_exchange_curve() -> dict:
             "q_C00_pct": round(100.0 * float(s.q_states[0]), 3),
             "q_C01_pct": round(100.0 * float(s.q_states[1]), 3),
         })
-    # Exact numerical 50% crossing threshold (strictly on the decreasing branch for dg < -2.0)
-    lo_c, hi_c = -2.0, -5.0
-    for _ in range(45):
+    # Exact numerical 50% crossing threshold on the decreasing branch (mandatory sign-change check!)
+    lo_c, hi_c = -5.0, -9.0
+    q_lo_c = float(solve_network(net4_up, ge4 + lo_c, gx4, compute_r_eff=False).q_alpha)
+    q_hi_c = float(solve_network(net4_up, ge4 + hi_c, gx4, compute_r_eff=False).q_alpha)
+    assert q_lo_c > 0.5 > q_hi_c, f"Bracket sign-change failed: Q({lo_c})={q_lo_c}, Q({hi_c})={q_hi_c}"
+    for _ in range(48):
         mid = 0.5 * (lo_c + hi_c)
         if float(solve_network(net4_up, ge4 + mid, gx4, compute_r_eff=False).q_alpha) > 0.5:
             lo_c = mid

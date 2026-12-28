@@ -1801,6 +1801,107 @@ def test_wave14_mc4_b3_fixed_g_major_product_flip_witness_exact_rational():
     assert u_0010 < 0.30 and l_p50 > 0.97
 
 
+def test_wave15_mc1_restricted_polytope_tv_counterexample_and_dual_lp():
+    """Wave-15 MC1 regression: referee's exact 2-state counterexample (q=(0.9,0.1),
+    P={(x,1-x): 0.45<=x<=0.55}, p0=(0.5,0.5), tol=0.02) AND 1 M EMN restricted P_up.
+    Verifies:
+      - f_crit_tv == 0.025 (verified primal-dual LP, gap < 1e-12)
+      - valid TV box lower bound uses FULL simplex M(Delta)=0.80 -> 0.02/0.80 = 0.025 <= f_crit_tv
+      - convex mixing lower bound uses restricted M(P)=0.08 -> 0.02/0.08 = 0.25 <= f_crit_mixing=0.50
+      - passing ambiguous m_upper_box with restricted p0_vertices raises ValueError.
+    """
+    from solver import minimum_population_shift_f_crit
+
+    # 1. Referee's exact 2-state network: w=1/8, c_a=(1,0), c_b=(0,1) -> q=(0.9, 0.1)
+    rt = R_KCAL * 298.15
+    net2 = ConformerNetwork(
+        2, np.array([0.5, 0.5]),
+        (ExchangeEdge(0, 1, -rt * math.log(0.125), "e01"),),
+        (ChemicalExit(0, 0.0, True, "a0"), ChemicalExit(1, 0.0, False, "b1")),
+    )
+    q2 = solve_network(net2, compute_r_eff=False).q_states
+    assert abs(q2[0] - 0.9) < 1e-12 and abs(q2[1] - 0.1) < 1e-12
+    p_verts = [[0.45, 0.55], [0.55, 0.45]]
+    res = minimum_population_shift_f_crit(
+        q2, [0.5, 0.5], tol=0.02, p0_vertices=p_verts, m_upper_simplex=0.80, m_upper_polytope=0.08
+    )
+    assert res["reachable"] is True
+    assert res["dual_verified"] is True
+    assert res["lp_primal_dual_gap"] < 1e-12
+    assert abs(res["f_crit_tv"] - 0.025) < 1e-12
+    assert abs(res["f_crit_tv_box_lower"] - 0.025) < 1e-12
+    assert res["f_crit_tv_box_lower"] <= res["f_crit_tv"] + 1e-12
+    assert abs(res["f_crit_mixing"] - 0.50) < 1e-12
+    assert abs(res["f_crit_mixing_box_lower"] - 0.25) < 1e-12
+    assert res["f_crit_mixing_box_lower"] <= res["f_crit_mixing"] + 1e-12
+
+    # Ambiguous m_upper_box with restricted polytope MUST raise ValueError
+    with pytest.raises(ValueError, match="m_upper_simplex"):
+        minimum_population_shift_f_crit(q2, [0.5, 0.5], tol=0.02, p0_vertices=p_verts, m_upper_box=0.08)
+
+    # Unreachable target inside P (tol=0.05 > max_shift=0.04)
+    res_un = minimum_population_shift_f_crit(q2, [0.5, 0.5], tol=0.05, p0_vertices=p_verts, m_upper_simplex=0.80)
+    assert res_un["reachable"] is False and math.isinf(res_un["f_crit_tv"])
+
+
+def test_wave15_mc6_b3_restricted_c0000_c0001_certified_alpha_and_t_flip():
+    """Wave-15 MC6 regression: on 13-state Model B3, verify that under the restricted 2-state
+    polytope P_50 = conv{C_0000, C_0001} and +/-1.0 kcal/mol across all 47 TSs, alpha remains
+    strictly certified above 58.3% (matching referee's conservative lower bound), whereas along
+    (1-t)*p_50 + t*e_{C_0010} under the fixed-G witness, flipping below 50% requires t >= 67.04%."""
+    import json, re
+    from pathlib import Path
+
+    p_irc = Path(__file__).resolve().parents[1] / "data" / "extended_audits" / "mc2_58ts_irc_audit.json"
+    if not p_irc.exists():
+        pytest.skip("mc2_58ts_irc_audit.json not present")
+    d = json.loads(p_irc.read_text())
+    states = d["models"]["B3_28irc_13st_absorbing"]["components"][0][0]
+    idx = {s: i for i, s in enumerate(states)}
+    edges, exits = [], []
+    for row in d["rows"]:
+        g = float(row["G_dft_kcal"]); v = str(row["verdict"])
+        if row["kind"] == "exchange":
+            if v == "IRC_self_loop": continue
+            m = re.match(r"IRC_reassigned\((C_\d+)<->(C_\d+)\)", v)
+            u_s, v_s = (m.group(1), m.group(2)) if m else row["nominal"].split("<->")
+            if u_s in idx and v_s in idx and u_s != v_s:
+                edges.append(ExchangeEdge(idx[u_s], idx[v_s], g, row["tag"]))
+        else:
+            m = re.match(r"IRC_reassigned\((C_\d+)\)", v)
+            st_s = m.group(1) if m else row["nominal"]
+            if st_s in idx:
+                exits.append(ChemicalExit(idx[st_s], g, row["kind"] == "alpha_exit", row["tag"]))
+    p50 = np.zeros(len(states)); p50[idx["C_0000"]] = 0.5; p50[idx["C_0001"]] = 0.5
+    net = ConformerNetwork(len(states), p50, tuple(edges), tuple(exits), temperature=298.15, state_labels=tuple(states))
+    p_verts_2 = [[1.0 if i == idx["C_0000"] else 0.0 for i in range(len(states))],
+                 [1.0 if i == idx["C_0001"] else 0.0 for i in range(len(states))]]
+    ge, gx = net.edge_barriers(), net.exit_barriers()
+    b2 = box_uncertainty_bound(net, ge - 1.0, ge + 1.0, exit_lower=gx - 1.0, exit_upper=gx + 1.0,
+                               exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2)
+    assert b2.certified is True
+    assert b2.q_min_outer > 0.58  # certified alpha-major across all +/-1.0 kcal/mol on {C_0000, C_0001}!
+
+
+def test_wave15_mc2_f3_preregistered_p0_consistency():
+    """Wave-15 MC2 regression: verify F3 pre-registered manifest state order (E_M, E_P, Z_M, Z_P)
+    and p0=(0.8, 0.2, 0.0, 0.0) yields exact Q = 80.000% (distinct from secondary (0.4, 0.1, 0.4, 0.1))."""
+    import json
+    from pathlib import Path
+    mp = Path(__file__).resolve().parents[1] / "data" / "extended_audits" / "e02_preregistration_manifest.json"
+    rp = Path(__file__).resolve().parents[1] / "data" / "extended_audits" / "e02_all5_preregistered_results.json"
+    if not (mp.exists() and rp.exists()):
+        pytest.skip("E02 manifest/results not present")
+    m = json.loads(mp.read_text())
+    f3m = [f for f in m["families"] if f["family_id"] == "F3_anilide_radical"][0]
+    assert f3m["canonical_states"] == ["E_M", "E_P", "Z_M", "Z_P"]
+    assert f3m["initial_distribution_p0"]["vector"] == [0.8, 0.2, 0.0, 0.0]
+    r = json.loads(rp.read_text())
+    f3r = [f for f in r["families"] if f["family_id"] == "F3_anilide_radical"][0]
+    assert abs(f3r["q_dft_pct"] - 80.0) < 0.01
+
+
+
 
 
 

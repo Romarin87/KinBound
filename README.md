@@ -14,7 +14,7 @@
 KinBound/
 ├── solver.py                     # Core absorbing-network solver, Rayleigh pinning, B&B, Theorem 3a–c, f_crit
 ├── tests/
-│   ├── test_solver.py            # 47 automated mathematical and regression tests
+│   ├── test_solver.py            # 50 automated mathematical and regression tests (incl. primal-dual LP f_crit & B3 checks)
 │   └── independent_exact_rational.py  # Independent pure-Fraction verification (576 vertices + 7 exp checkpoints)
 ├── benchmarks/
 │   ├── run_synthetic_suite.py    # 750-trial synthetic benchmark suite
@@ -44,7 +44,7 @@ KinBound/
 | :--- | :--- | :--- | :--- | :--- |
 | Synthetic & 4-class ablations | Fixed $\delta = 2.0\text{--}2.5\ \mathrm{kcal\ mol^{-1}}$ | None (fixed synthetic noise) | Equal-cost query count & solver time | `benchmarks/run_ablations_and_scaling.py`, `benchmarks/run_wave14_closures.py` |
 | Curated 6-network suite (1 M, 91 TSs) | LOSO MACE-OMol+ALPB calibrated $\delta_{\mathrm{ex}}, \delta_{\mathrm{exit}}$ | `1.15x` online inflation (`min_delta = 1.0`) when residual exceeds prior $\delta$ | Equal-cost query count + ORCA 6.1.1 hours (with & without Hayashi) | `benchmarks/run_real_systems.py` |
-| Pre-registered E02 families (F1–F5) | Same-geometry & blind-seed dual-surrogate boxes | `1.5x` max-observed-error inflation (cap `12 kcal/mol`); pre-locked $\tau_{\mathrm{dis}}=15.0\ \mathrm{kcal\ mol^{-1}}$ abstention | Query count, fallback CPU-h, `C` / `S` / `C_Q` & step-by-step logs | `data/extended_audits/e02_preregistration_manifest.json`, `data/extended_audits/e02_wave14_f4_f5_manifest.json`, `data/extended_audits/e02_all5_preregistered_results.json`, `data/extended_audits/e02_step_by_step_logs.json` |
+| Pre-registered E02 families (F1–F5) | Same-geometry & blind-seed dual-surrogate boxes | `1.5x` max-observed-error inflation (cap `12 kcal/mol`); pre-locked $\tau_{\mathrm{dis}}=15.0\ \mathrm{kcal\ mol^{-1}}$ abstention | Single-source CPU-h, F1–F4 resolved vs F5 unresolved, `C` / `S` / `C_Q`, 40/40 F1–F3 Freq audit & step logs | `data/extended_audits/e02_preregistration_manifest.json`, `data/extended_audits/e02_wave14_f4_f5_manifest.json`, `data/extended_audits/e02_all5_preregistered_results.json`, `data/extended_audits/e02_step_by_step_logs.json` |
 | 16-state `PMe2(o-Tol)` & five-phosphine series | Uniform $\pm 0.5, \pm 1.0, \pm 2.0\ \mathrm{kcal\ mol^{-1}}$ & LOSO surrogate | None (fixed box certification) | All-state $I_{\mathrm{out}}$, $M(B)$, $f_{\mathrm{crit}}$, 28-IRC & fixed-$G$ witness | `benchmarks/run_16state_and_calibration.py`, `benchmarks/run_wave14_closures.py` |
 
 ## Quick Start & Verification

@@ -4446,6 +4446,8 @@ def minimum_population_shift_f_crit(
     p0: Sequence[float],
     tol: float = 0.02,
     p0_vertices: Sequence[Sequence[float]] | None = None,
+    m_upper_simplex: float | None = None,
+    m_upper_polytope: float | None = None,
     m_upper_box: float | None = None,
 ) -> dict[str, object]:
     """Compute the minimum initial-state population redistribution f_crit(tol) required to shift
@@ -4453,14 +4455,29 @@ def minimum_population_shift_f_crit(
 
         f_crit^TV(tol; p0, P) = min_{p in P} { 0.5 * ||p - p0||_1 : |(p - p0)^T q| >= tol }
 
-    Also reports:
-      - `f_crit_mixing`: directional mixing fraction along (1 - f) p0 + f p* to reach |Delta Q| >= tol
-      - `max_shift_in_P`: maximum achievable |Delta Q| from p0 inside P
-      - `reachable`: True iff max_shift_in_P >= tol
-      - `f_crit_box_lower`: certified universal lower bound tol / m_upper_box when a box memory
-        upper bound `m_upper_box` (Theorem 3) is supplied, since |(p - p0)^T q| <= f * M(B, P)
-        implies f_crit^TV(tol; B) >= tol / M_upper(B, P).
+    Correct mathematical lower bounds (strictly separating TV distance from convex mixing):
+      - For ANY p, p0 in P subset Delta_{N-1}, the Jordan decomposition p - p0 = f (r - s)
+        with f = TV(p, p0) yields probability vectors r, s in the FULL simplex Delta_{N-1}
+        (not necessarily in P!). Therefore:
+            |(p - p0)^T q(G)| <= TV(p, p0) * M(G, Delta_{N-1}) <= TV(p, p0) * M_upper(B, Delta_{N-1}),
+        so the valid universal TV box lower bound uses the FULL-SIMPLEX upper bound:
+            `f_crit_tv_box_lower = tol / m_upper_simplex`.
+      - By contrast, along convex mixing paths p = (1 - f) p0 + f r with r in P,
+        |(p - p0)^T q(G)| = f |(r - p0)^T q(G)| <= f * M(B, P), so:
+            `f_crit_mixing_box_lower = tol / m_upper_polytope`.
+      - At fixed q_states, `f_crit_tv` is solved by primal-dual LP over P = conv(V) with explicit
+        primal feasibility and strong-duality gap verification (`dual_verified`).
     """
+    if m_upper_box is not None:
+        if p0_vertices is not None and m_upper_simplex is None:
+            raise ValueError(
+                "Restricted polytope p0_vertices supplied with ambiguous m_upper_box: "
+                "pass m_upper_simplex (full-simplex M_upper(B, Delta)) for the valid TV lower bound "
+                "and/or m_upper_polytope (M_upper(B, P)) for the convex-mixing lower bound."
+            )
+        if m_upper_simplex is None:
+            m_upper_simplex = m_upper_box
+
     q = np.asarray(q_states, dtype=float)
     p0_v = np.asarray(p0, dtype=float)
     n = len(q)
@@ -4485,17 +4502,17 @@ def minimum_population_shift_f_crit(
     if tol == 0.0:
         f_mix = 0.0
 
-    # Exact optimal TV shift f_crit^TV via two-sense LP over P = conv(V)
-    # Variables: [alpha_0..alpha_{K-1}, t_0..t_{n-1}] minimizing 0.5 * sum(t)
-    # s.t. sum(alpha) = 1, V^T alpha - p0 <= t, -(V^T alpha - p0) <= t, alpha >= 0, t >= 0,
-    # and sign * (q_verts^T alpha - q_nom) >= tol
+    # Exact optimal TV shift f_crit^TV via two-sense primal-dual LP over P = conv(V)
     best_tv = float("inf")
     best_dir = "unreachable"
     best_p = None
+    best_dual_gap = 0.0
+    dual_verified = False
     if tol == 0.0:
         best_tv = 0.0
         best_dir = "zero"
         best_p = p0_v.copy()
+        dual_verified = True
     else:
         from scipy.optimize import linprog
         k_v = v_arr.shape[0]
@@ -4512,29 +4529,46 @@ def minimum_population_shift_f_crit(
         for direction, sign in (("increase", 1.0), ("decrease", -1.0)):
             if (sign > 0 and max_up < tol - 1e-12) or (sign < 0 and max_dn < tol - 1e-12):
                 continue
-            # -sign * q_verts^T alpha <= -(tol + sign * q_nom)
             a_shift = np.hstack([(-sign * q_verts).reshape(1, k_v), np.zeros((1, n), dtype=float)])
             b_shift = np.array([-(tol + sign * q_nom)], dtype=float)
+            A_ub_all = np.vstack([A_tv, a_shift])
+            b_ub_all = np.concatenate([b_tv, b_shift])
             lp = linprog(
                 c=c_obj,
-                A_ub=np.vstack([A_tv, a_shift]),
-                b_ub=np.concatenate([b_tv, b_shift]),
+                A_ub=A_ub_all,
+                b_ub=b_ub_all,
                 A_eq=A_eq,
                 b_eq=b_eq,
                 bounds=bounds,
                 method="highs",
             )
             if lp.success and lp.x is not None:
-                p_cand = v_arr.T @ lp.x[:k_v]
+                alpha_sol = np.clip(lp.x[:k_v], 0.0, 1.0)
+                alpha_sol /= float(alpha_sol.sum())
+                p_cand = v_arr.T @ alpha_sol
                 tv_val = 0.5 * float(np.sum(np.abs(p_cand - p0_v)))
-                if tv_val < best_tv:
+                # Independent primal feasibility & strong-duality check (dual obj = y_ub^T b_ub + y_eq^T b_eq)
+                primal_shift_ok = (sign * float((p_cand - p0_v) @ q)) >= tol - 1e-12
+                y_ub = np.asarray(lp.ineqlin.marginals, dtype=float)
+                y_eq = np.asarray(lp.eqlin.marginals, dtype=float)
+                dual_obj = float(y_ub @ b_ub_all + y_eq @ b_eq)
+                # Verify dual feasibility: A_ub^T y_ub + A_eq^T y_eq <= c_obj and y_ub <= 0
+                dual_resid = float(np.max(A_ub_all.T @ y_ub + A_eq.T @ y_eq - c_obj))
+                dual_sign_ok = bool(np.all(y_ub <= 1e-11) and dual_resid <= 1e-11)
+                gap = abs(tv_val - dual_obj)
+                if primal_shift_ok and tv_val < best_tv:
                     best_tv = tv_val
                     best_dir = direction
                     best_p = p_cand
+                    best_dual_gap = gap
+                    dual_verified = bool(dual_sign_ok and gap <= 1e-11)
 
-    f_box_lo = None
-    if m_upper_box is not None:
-        f_box_lo = float(tol / m_upper_box) if m_upper_box > 0.0 else float("inf")
+    f_tv_box_lo = None
+    if m_upper_simplex is not None:
+        f_tv_box_lo = float(tol / m_upper_simplex) if m_upper_simplex > 0.0 else float("inf")
+    f_mix_box_lo = None
+    if m_upper_polytope is not None:
+        f_mix_box_lo = float(tol / m_upper_polytope) if m_upper_polytope > 0.0 else float("inf")
 
     return {
         "tol": float(tol),
@@ -4545,5 +4579,9 @@ def minimum_population_shift_f_crit(
         "f_crit_mixing": f_mix,
         "optimal_direction": best_dir,
         "optimal_p": [float(x) for x in best_p] if best_p is not None else None,
-        "f_crit_box_lower": f_box_lo,
+        "lp_primal_dual_gap": float(best_dual_gap),
+        "dual_verified": bool(dual_verified),
+        "f_crit_tv_box_lower": f_tv_box_lo,
+        "f_crit_mixing_box_lower": f_mix_box_lo,
+        "f_crit_box_lower": f_tv_box_lo,  # alias strictly equal to valid full-simplex TV bound
     }
