@@ -224,7 +224,7 @@ def run_part1_mc2_memory_and_fcrit(net_b3: ConformerNetwork) -> list[dict]:
         })
 
     # Also append E02 F1-F3 using STRICT pre-registered p0 from manifest v1 (plus F3 secondary sensitivity)
-    e02 = json.loads((DATA / "extended_audits" / "e02_complete_preregistered_results.json").read_text())
+    e02 = json.loads((DATA / "extended_audits" / "e02_all5_preregistered_results.json").read_text())
     e02_p0 = {
         "F1_staudinger_2plus2": ([0.5, 0.5, 0.0, 0.0], "Z_syn/Z_anti 50/50 (pre-reg)"),
         "F2_nitrone_13dipole": ([0.5, 0.5, 0.0, 0.0], "Z_scis/Z_strans 50/50 (pre-reg)"),
@@ -232,6 +232,8 @@ def run_part1_mc2_memory_and_fcrit(net_b3: ConformerNetwork) -> list[dict]:
     }
     for fam in e02["families"]:
         fid = fam["family_id"]
+        if fid not in e02_p0:
+            continue
         q_st = np.array(fam["state_committors_pct"], dtype=float) / 100.0
         p0_vec, p0_lbl = e02_p0[fid]
         p0 = np.array(p0_vec, dtype=float)
@@ -997,23 +999,26 @@ def run_part5_cost_e02_and_s10b_audit() -> dict:
             for b, lst in buckets.items()
         }
 
-    # --- B. E02 F1-F3 abstention-to-full-DFT fallback cost & F3 preset-p0 audit ---
-    e02 = json.loads((DATA / "extended_audits" / "e02_complete_preregistered_results.json").read_text())
-    # Under tau_dis = 15.0 kcal/mol: F1 abstains (max_dis > 15 kcal/mol -> fallback 8/8 TSs),
-    # F2 runs blind (4/12 TSs), F3 runs blind (0/8 TSs)
-    f1, f2, f3 = e02["families"]
+    # --- B. Single-source E02 all-5 abstention-to-full-DFT fallback & F3 pre-registered p0 audit ---
+    e02 = json.loads((DATA / "extended_audits" / "e02_all5_preregistered_results.json").read_text())
+    fam_map = {f["family_id"]: f for f in e02["families"]}
+    f3 = fam_map["F3_anilide_radical"]
     fallback_e02 = {
-        "policy": "tau_dis = 15.0 kcal/mol -> abstain & fallback to full DFT (all TSs)",
-        "F1_fallback_queries": "8/8 (abstained; 0.000 pp error vs 5.691 pp unguarded)",
-        "F2_blind_queries": "4/12 (certified; 0.000 pp error)",
-        "F3_blind_queries": "0/8 (certified; 0.000 pp error; caveat: preset p0=(0.4,0.1,0.4,0.1) locked by >6 kcal/mol exit gaps)",
-        "pooled_F1_F3_queries_with_fallback": "12/28 (57.1% TS savings, 0/3 false certifications, 0/3 violations)",
-        "pooled_F1_F3_queries_without_F3": "12/20 (40.0% TS savings on non-trivial F1+F2)",
-        "F3_preset_p0_explanation": {
+        "policy": "tau_dis = 15.0 kcal/mol -> abstain & fallback to full DFT (all TSs); F5 classified chemically_unresolved",
+        "aggregates": e02["aggregates"],
+        "F3_preregistered_p0_explanation": {
+            "canonical_states": ["E_M", "E_P", "Z_M", "Z_P"],
             "state_committors_pct": f3["state_committors_pct"],
-            "preset_p0": [0.4, 0.1, 0.4, 0.1],
-            "Q_preset_pct": 80.0,
-            "why_k0_occurs": "Z_syn/Z_anti have ~100% alpha exit selectivity while E_syn/E_anti have ~0-2.9% alpha selectivity with high amide rotation barriers; thus Q = 0.4*100 + 0.1*0 + 0.4*100 + 0.1*2.9 = 80.3% is insensitive to exchange barriers and reflects the fixed preset Z:E ratio (80:20) rather than downstream competition.",
+            "primary_preregistered_p0": [0.8, 0.2, 0.0, 0.0],
+            "Q_primary_pct": f3["q_dft_pct"],
+            "secondary_sensitivity_p0": [0.4, 0.1, 0.4, 0.1],
+            "Q_secondary_pct": f3["secondary_p0"]["q_dft_pct"],
+            "why_k0_occurs": (
+                "Each atropisomeric manifold has >6 kcal/mol local exit gaps locking "
+                "q(E_M, E_P, Z_M, Z_P) = (100.0%, 0.0%, 100.0%, 2.89%) with frozen Ar-N rotation; "
+                "under pre-registered Manifest v1 p0 = (0.8, 0.2, 0, 0), Q = 80.000% reflects the "
+                "fixed 80:20 M:P atropisomer ratio on the E-amide manifold directly rather than downstream competition."
+            ),
         },
     }
 
