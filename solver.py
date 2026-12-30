@@ -4502,17 +4502,22 @@ def minimum_population_shift_f_crit(
     if tol == 0.0:
         f_mix = 0.0
 
-    # Exact optimal TV shift f_crit^TV via two-sense primal-dual LP over P = conv(V)
+    # Optimal TV shift f_crit^TV via two-sense float64 primal-dual LP over P = conv(V)
+    # Note: In general f_crit^TV(tol) <= f_crit^mix(tol), even on the full simplex Delta_{N-1}
+    # (only the universal box lower bound tol / M_upper(B, Delta) coincides on P = Delta).
     best_tv = float("inf")
     best_dir = "unreachable"
     best_p = None
     best_dual_gap = 0.0
     dual_verified = False
+    dir_certs: dict[str, dict[str, object]] = {}
     if tol == 0.0:
         best_tv = 0.0
         best_dir = "zero"
         best_p = p0_v.copy()
         dual_verified = True
+        for direction in ("increase", "decrease"):
+            dir_certs[direction] = {"status": "trivial_zero", "primal_obj": 0.0, "dual_obj": 0.0, "dual_gap": 0.0, "dual_verified": True}
     else:
         from scipy.optimize import linprog
         k_v = v_arr.shape[0]
@@ -4527,7 +4532,14 @@ def minimum_population_shift_f_crit(
         b_tv = np.concatenate([p0_v, -p0_v])
 
         for direction, sign in (("increase", 1.0), ("decrease", -1.0)):
-            if (sign > 0 and max_up < tol - 1e-12) or (sign < 0 and max_dn < tol - 1e-12):
+            avail_shift = max_up if sign > 0 else max_dn
+            if avail_shift < tol - 1e-12:
+                dir_certs[direction] = {
+                    "status": "infeasible_by_vertex_bound",
+                    "max_achievable_shift": float(avail_shift),
+                    "infeasibility_margin": float(tol - avail_shift),
+                    "dual_verified": True,
+                }
                 continue
             a_shift = np.hstack([(-sign * q_verts).reshape(1, k_v), np.zeros((1, n), dtype=float)])
             b_shift = np.array([-(tol + sign * q_nom)], dtype=float)
@@ -4547,21 +4559,35 @@ def minimum_population_shift_f_crit(
                 alpha_sol /= float(alpha_sol.sum())
                 p_cand = v_arr.T @ alpha_sol
                 tv_val = 0.5 * float(np.sum(np.abs(p_cand - p0_v)))
-                # Independent primal feasibility & strong-duality check (dual obj = y_ub^T b_ub + y_eq^T b_eq)
                 primal_shift_ok = (sign * float((p_cand - p0_v) @ q)) >= tol - 1e-12
                 y_ub = np.asarray(lp.ineqlin.marginals, dtype=float)
                 y_eq = np.asarray(lp.eqlin.marginals, dtype=float)
                 dual_obj = float(y_ub @ b_ub_all + y_eq @ b_eq)
-                # Verify dual feasibility: A_ub^T y_ub + A_eq^T y_eq <= c_obj and y_ub <= 0
                 dual_resid = float(np.max(A_ub_all.T @ y_ub + A_eq.T @ y_eq - c_obj))
                 dual_sign_ok = bool(np.all(y_ub <= 1e-11) and dual_resid <= 1e-11)
                 gap = abs(tv_val - dual_obj)
+                d_ok = bool(primal_shift_ok and dual_sign_ok and gap <= 1e-11)
+                dir_certs[direction] = {
+                    "status": "optimal",
+                    "primal_obj": float(tv_val),
+                    "dual_obj": float(dual_obj),
+                    "dual_gap": float(gap),
+                    "dual_resid": float(dual_resid),
+                    "dual_verified": d_ok,
+                }
                 if primal_shift_ok and tv_val < best_tv:
                     best_tv = tv_val
                     best_dir = direction
                     best_p = p_cand
                     best_dual_gap = gap
-                    dual_verified = bool(dual_sign_ok and gap <= 1e-11)
+                    dual_verified = d_ok
+            else:
+                dir_certs[direction] = {
+                    "status": "infeasible_lp",
+                    "lp_status": int(lp.status),
+                    "lp_message": str(lp.message),
+                    "dual_verified": bool(lp.status == 2),
+                }
 
     f_tv_box_lo = None
     if m_upper_simplex is not None:
@@ -4572,6 +4598,7 @@ def minimum_population_shift_f_crit(
 
     return {
         "tol": float(tol),
+        "verification_layer": "float64_primal_dual_lp",
         "q_nominal": q_nom,
         "max_shift_in_P": max_shift,
         "reachable": bool(np.isfinite(best_tv)),
@@ -4581,7 +4608,101 @@ def minimum_population_shift_f_crit(
         "optimal_p": [float(x) for x in best_p] if best_p is not None else None,
         "lp_primal_dual_gap": float(best_dual_gap),
         "dual_verified": bool(dual_verified),
+        "direction_certificates": dir_certs,
         "f_crit_tv_box_lower": f_tv_box_lo,
         "f_crit_mixing_box_lower": f_mix_box_lo,
         "f_crit_box_lower": f_tv_box_lo,  # alias strictly equal to valid full-simplex TV bound
+    }
+
+
+def upstream_birth_polytope_outward_interval(
+    g_upstream_kcal: Sequence[float],
+    delta_lower_kcal: Sequence[float],
+    delta_upper_kcal: Sequence[float],
+    temperature: float = 298.15,
+) -> dict[str, object]:
+    """Compute strict outward interval enclosures [p_lo_out, p_hi_out] for Eyring kinetic-birth
+    probabilities p_k(G) = exp(-G_k / RT) / sum_m exp(-G_m / RT) across a continuous upstream
+    barrier box G_k in [g_k + delta_lo_k, g_k + delta_hi_k], using 95-digit Decimal outward
+    exponential arithmetic (matching solver.py's exact outward margin 1 +/- 1e-75).
+
+    Because p_k is strictly decreasing in G_k and strictly increasing in G_m (m != k), exact
+    componentwise extrema over the continuous box are attained at the two opposing corners:
+      - p_k^max at G_k = G_k^L and G_m = G_m^U (m != k)
+      - p_k^min at G_k = G_k^U and G_m = G_m^L (m != k)
+    Also returns all 2^M outward-enclosed vertex intervals and the maximum float64 vs Decimal
+    normalization drift.
+    """
+    from decimal import Decimal, localcontext
+
+    g_arr = [float(x) for x in g_upstream_kcal]
+    dl_arr = [float(x) for x in delta_lower_kcal]
+    du_arr = [float(x) for x in delta_upper_kcal]
+    m = len(g_arr)
+    if not (len(dl_arr) == m and len(du_arr) == m and m >= 1):
+        raise ValueError("g_upstream_kcal, delta_lower_kcal, delta_upper_kcal must have equal positive length")
+
+    with localcontext() as ctx:
+        ctx.prec = 95
+        rt_dec = Decimal(str(R_KCAL)) * Decimal(str(float(temperature)))
+        g_ref = Decimal(str(min(g_arr[k] + dl_arr[k] for k in range(m))))
+        margin_lo = Decimal("1") - Decimal("1e-75")
+        margin_hi = Decimal("1") + Decimal("1e-75")
+
+        def _w_out(g_val: Decimal) -> tuple[Decimal, Decimal]:
+            z = -(g_val - g_ref) / rt_dec
+            ev = z.exp()
+            return ev * margin_lo, ev * margin_hi
+
+        g_lo_d = [Decimal(str(g_arr[k])) + Decimal(str(dl_arr[k])) for k in range(m)]
+        g_hi_d = [Decimal(str(g_arr[k])) + Decimal(str(du_arr[k])) for k in range(m)]
+
+        p_min_out: list[float] = []
+        p_max_out: list[float] = []
+        for k in range(m):
+            # Minimize p_k: G_k = G_k^U (smallest numerator), G_j = G_j^L (largest other terms)
+            num_lo, _ = _w_out(g_hi_d[k])
+            den_hi = _w_out(g_hi_d[k])[1] + sum(_w_out(g_lo_d[j])[1] for j in range(m) if j != k)
+            p_lo_val = float(num_lo / den_hi)
+            # Round down 1 ULP for strict outward binary64 enclosure
+            p_min_out.append(max(0.0, float(np.nextafter(p_lo_val, 0.0))))
+
+            # Maximize p_k: G_k = G_k^L (largest numerator), G_j = G_j^U (smallest other terms)
+            _, num_hi = _w_out(g_lo_d[k])
+            den_lo = _w_out(g_lo_d[k])[0] + sum(_w_out(g_hi_d[j])[0] for j in range(m) if j != k)
+            p_hi_val = float(num_hi / den_lo)
+            p_max_out.append(min(1.0, float(np.nextafter(p_hi_val, 1.0))))
+
+        # Audit all 2^m vertices: exact Decimal vs float64 normalization drift
+        max_f64_drift = 0.0
+        vertex_intervals = []
+        for mask in range(1 << m):
+            g_v_d = [g_hi_d[k] if ((mask >> k) & 1) else g_lo_d[k] for k in range(m)]
+            w_lo = [_w_out(gv)[0] for gv in g_v_d]
+            w_hi = [_w_out(gv)[1] for gv in g_v_d]
+            p_v_lo = [max(0.0, float(np.nextafter(float(w_lo[k] / (w_lo[k] + sum(w_hi[j] for j in range(m) if j != k))), 0.0))) for k in range(m)]
+            p_v_hi = [min(1.0, float(np.nextafter(float(w_hi[k] / (w_hi[k] + sum(w_lo[j] for j in range(m) if j != k))), 1.0))) for k in range(m)]
+            # Float64 comparison
+            g_v_f = np.array([float(gv) for gv in g_v_d], dtype=float)
+            w_f = np.exp(-(g_v_f - float(g_ref)) / (R_KCAL * float(temperature)))
+            p_f = w_f / float(np.sum(w_f))
+            p_dec_mid = [float((w_lo[k] + w_hi[k]) / sum(w_lo[j] + w_hi[j] for j in range(m))) for k in range(m)]
+            drift = float(np.max(np.abs(p_f - np.array(p_dec_mid))))
+            if drift > max_f64_drift:
+                max_f64_drift = drift
+            vertex_intervals.append({
+                "mask": mask,
+                "p_lo_out": p_v_lo,
+                "p_hi_out": p_v_hi,
+                "p_float64": [float(x) for x in p_f],
+            })
+
+    return {
+        "verification_layer": "95digit_decimal_outward_interval_to_binary64",
+        "temperature_K": float(temperature),
+        "p_min_out": p_min_out,
+        "p_max_out": p_max_out,
+        "max_float64_vs_decimal_drift": max_f64_drift,
+        "n_vertices": len(vertex_intervals),
+        "vertices": vertex_intervals,
     }

@@ -357,21 +357,101 @@ def run_part2_mc4_b3_audit(net_raw: ConformerNetwork, net_2dp: ConformerNetwork,
             "fixed_G_M_lower_pp": round(100.0 * (l_p50 - u_0010), 4),
         }
 
-    # Certified f_crit on B3 + restricted {C_0000, C_0001} certification + continuous C_0010 reachability curve
+    # Certified f_crit on B3 + 3-domain certification + EXACT global t_min(B) bisection
     fc_b3_nom = minimum_population_shift_f_crit(sol_raw.q_states, net_raw.p0, tol=0.02, m_upper_simplex=float(np.ptp(sol_raw.q_states)))
     p_verts_2st = [
         [1.0 if i == i_0000 else 0.0 for i in range(len(states))],
         [1.0 if i == i_0001 else 0.0 for i in range(len(states))],
     ]
-    ge_b3, gx_b3 = net_raw.edge_barriers(), net_raw.exit_barriers()
-    b3_2st_1p0 = box_uncertainty_bound(
-        net_raw, ge_b3 - 1.0, ge_b3 + 1.0, exit_lower=gx_b3 - 1.0, exit_upper=gx_b3 + 1.0,
-        exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2st,
-    )
-    b3_2st_1p005 = box_uncertainty_bound(
-        net_raw, ge_b3 - 1.005, ge_b3 + 1.005, exit_lower=gx_b3 - 1.005, exit_upper=gx_b3 + 1.005,
-        exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2st,
-    )
+    p_verts_all13 = np.eye(len(states), dtype=float).tolist()
+
+    def _three_domain_bounds(net_use: ConformerNetwork, d: float) -> dict:
+        ge_u, gx_u = net_use.edge_barriers(), net_use.exit_barriers()
+        b_p50 = box_uncertainty_bound(
+            net_use, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+            exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120,
+        )
+        b_2st = box_uncertainty_bound(
+            net_use, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+            exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2st,
+        )
+        b_all = box_uncertainty_bound(
+            net_use, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+            exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_all13,
+        )
+        return {
+            "delta_kcal": d,
+            "p50_I_out_pct": [round(100.0 * float(b_p50.q_min_outer), 4), round(100.0 * float(b_p50.q_max_outer), 4)],
+            "C0000_C0001_I_out_pct": [round(100.0 * float(b_2st.q_min_outer), 4), round(100.0 * float(b_2st.q_max_outer), 4)],
+            "all13_I_out_pct": [round(100.0 * float(b_all.q_min_outer), 4), round(100.0 * float(b_all.q_max_outer), 4)],
+            "p50_alpha_certified": bool(b_p50.certified and b_p50.q_min_outer > 0.5),
+            "C0000_C0001_alpha_certified": bool(b_2st.certified and b_2st.q_min_outer > 0.5),
+            "all13_alpha_certified": bool(b_all.certified and b_all.q_min_outer > 0.5),
+        }
+
+    def _global_t_min_bracket(net_use: ConformerNetwork, d: float) -> dict:
+        """Exact two-sided global bracket [t_safe_cert, t_flip_witness] for
+        t_min(B) = inf { t in [0,1] : min_{G in B} [(1-t) p50 + t e_C0010]^T q(G) <= 0.5 }
+        across ALL 47 transition states simultaneously."""
+        ge_u, gx_u = net_use.edge_barriers(), net_use.exit_barriers()
+        p_c0010 = np.zeros(len(states), dtype=float); p_c0010[i_0010] = 1.0
+        lo, hi = 0.0, 1.0
+        while hi - lo > 5e-5:
+            mid = 0.5 * (lo + hi)
+            pm = (1.0 - mid) * net_use.p0 + mid * p_c0010
+            nm = ConformerNetwork(len(states), pm, net_use.edges, net_use.exits, temperature=298.15, state_labels=tuple(states))
+            bm = box_uncertainty_bound(
+                nm, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+                exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120,
+            )
+            if bm.certified and bm.q_min_outer > 0.5:
+                lo = mid
+            elif bm.q_min_inner < 0.5:
+                hi = mid
+            else:
+                bm2 = box_uncertainty_bound(
+                    nm, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+                    exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=250,
+                )
+                if bm2.certified and bm2.q_min_outer > 0.5:
+                    lo = mid
+                elif bm2.q_min_inner < 0.5:
+                    hi = mid
+                else:
+                    break
+        # Verify exact-rational flip witness at hi (nudge by 1e-5 only if boundary tie)
+        for _nudge in range(5):
+            p_hi = (1.0 - hi) * net_use.p0 + hi * p_c0010
+            n_hi = ConformerNetwork(len(states), p_hi, net_use.edges, net_use.exits, temperature=298.15, state_labels=tuple(states))
+            b_hi = box_uncertainty_bound(
+                n_hi, ge_u - d, ge_u + d, exit_lower=gx_u - d, exit_upper=gx_u + d,
+                exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=150,
+            )
+            ge_w = np.clip(np.asarray(b_hi.g_at_min, dtype=float), ge_u - d, ge_u + d)
+            gx_w = np.clip(np.asarray(b_hi.g_exits_at_min, dtype=float), gx_u - d, gx_u + d)
+            sw = solve_network(n_hi, ge_w, gx_w, compute_r_eff=False)
+            qb_w = np.clip(1.0 - sw.q_states, 0.0, 1.0)
+            l_ex, u_ex, ok_ex = _certify_point_bounds_exact_rational(n_hi, ge_w, gx_w, sw.q_states, qb_w)
+            if ok_ex and u_ex < 0.5:
+                break
+            hi = min(1.0, hi + 1e-4)
+        assert ok_ex and u_ex < 0.5, f"Global t_flip witness failed: U_ex={u_ex}"
+        return {
+            "delta_kcal": d,
+            "t_safe_cert_pct": round(100.0 * lo, 3),
+            "t_flip_witness_pct": round(100.0 * hi, 3),
+            "U_exact_at_t_flip_pct": round(100.0 * u_ex, 5),
+            "two_sided_certified": True,
+        }
+
+    b3_3dom_raw_0p5 = _three_domain_bounds(net_raw, 0.5)
+    b3_3dom_raw_1p0 = _three_domain_bounds(net_raw, 1.0)
+    b3_3dom_raw_1p006 = _three_domain_bounds(net_raw, 1.006)
+    b3_3dom_2dp_1p006 = _three_domain_bounds(net_2dp, 1.006)
+    b3_global_tmin_raw_1p0 = _global_t_min_bracket(net_raw, 1.0)
+    b3_global_tmin_raw_1p006 = _global_t_min_bracket(net_raw, 1.006)
+    b3_global_tmin_2dp_1p006 = _global_t_min_bracket(net_2dp, 1.006)
+
     q50_w = witness_res["full_precision_raw_hartree"]["exact_rational_L_p50_pct"] / 100.0
     q10_w = witness_res["full_precision_raw_hartree"]["exact_rational_U_C0010_pct"] / 100.0
     t_flip_c0010 = (q50_w - 0.5) / (q50_w - q10_w)
@@ -379,9 +459,9 @@ def run_part2_mc4_b3_audit(net_raw: ConformerNetwork, net_2dp: ConformerNetwork,
         {
             "t_C0010_pct": round(100.0 * t, 1),
             "Q_nominal_pct": round(100.0 * ((1.0 - t) * float(sol_raw.q_alpha) + t * float(sol_raw.q_states[i_0010])), 3),
-            "Q_fixed_G_witness_pct": round(100.0 * ((1.0 - t) * q50_w + t * q10_w), 3),
+            "Q_4exit_witness_pct": round(100.0 * ((1.0 - t) * q50_w + t * q10_w), 3),
         }
-        for t in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, t_flip_c0010, 0.8, 1.0)
+        for t in (0.0, 0.1, 0.2, 0.3, 0.3394, 0.4, 0.5, 0.6, t_flip_c0010, 0.8, 1.0)
     ]
 
     # Topological stress tests on B3 (using full-precision net_raw)
@@ -486,10 +566,14 @@ def run_part2_mc4_b3_audit(net_raw: ConformerNetwork, net_2dp: ConformerNetwork,
         },
         "restricted_C0000_C0001_polytope_certification": {
             "nominal_span_pp": round(100.0 * abs(float(sol_raw.q_states[i_0001]) - float(sol_raw.q_states[i_0000])), 4),
-            "certified_L_out_pm1_0_kcal_pct": round(100.0 * float(b3_2st_1p0.q_min_outer), 4),
-            "certified_L_out_pm1_005_kcal_pct": round(100.0 * float(b3_2st_1p005.q_min_outer), 4),
-            "alpha_certified_on_C0000_C0001_pm1": bool(b3_2st_1p0.certified and b3_2st_1p0.q_min_outer > 0.5),
-            "t_C0010_flip_threshold_pct": round(100.0 * t_flip_c0010, 3),
+            "three_domain_raw_pm0_5": b3_3dom_raw_0p5,
+            "three_domain_raw_pm1_0": b3_3dom_raw_1p0,
+            "three_domain_raw_pm1_006": b3_3dom_raw_1p006,
+            "three_domain_2dp_pm1_006": b3_3dom_2dp_1p006,
+            "global_t_min_raw_pm1_0": b3_global_tmin_raw_1p0,
+            "global_t_min_raw_pm1_006": b3_global_tmin_raw_1p006,
+            "global_t_min_2dp_pm1_006": b3_global_tmin_2dp_1p006,
+            "t_C0010_4exit_witness_only_crossing_pct": round(100.0 * t_flip_c0010, 3),
             "reachability_curve": reachability_curve,
         },
         "topological_stress_scenarios": stress_scenarios,
@@ -761,8 +845,18 @@ def run_part3_mc5_mc6_radii_and_exchange_curve() -> dict:
             "planarization_4ts_indep": _certify_bracketed_radius(n7, None, None, np.zeros(0), m_rot_only, z6_7),
         }
 
+    # Outward 95-digit Decimal upstream birth polytope audit on EMN (+/-1.0 kcal/mol)
+    up_outward = kb.upstream_birth_polytope_outward_interval(g_up.tolist(), [-1.0, -1.0, -1.0], [1.0, 1.0, 1.0], 298.15)
+
     return {
         "four_state_EMN": radii_4state,
+        "emn_upstream_outward_interval_pm1": {
+            "verification_layer": up_outward["verification_layer"],
+            "p_min_out": up_outward["p_min_out"],
+            "p_max_out": up_outward["p_max_out"],
+            "max_float64_vs_decimal_drift": up_outward["max_float64_vs_decimal_drift"],
+            "n_vertices": up_outward["n_vertices"],
+        },
         "uniform_exchange_lowering_nonmonotonic": {
             "peak_Q4_pct": peak_q,
             "crossing_50pct_delta_G_ex_kcal": round(0.5 * (lo_c + hi_c), 5),

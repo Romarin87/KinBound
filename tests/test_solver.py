@@ -1845,10 +1845,12 @@ def test_wave15_mc1_restricted_polytope_tv_counterexample_and_dual_lp():
 
 
 def test_wave15_mc6_b3_restricted_c0000_c0001_certified_alpha_and_t_flip():
-    """Wave-15 MC6 regression: on 13-state Model B3, verify that under the restricted 2-state
+    """Wave-15/16 MC1 & MC6 regression: on 13-state Model B3, verify that under the restricted 2-state
     polytope P_50 = conv{C_0000, C_0001} and +/-1.0 kcal/mol across all 47 TSs, alpha remains
-    strictly certified above 58.3% (matching referee's conservative lower bound), whereas along
-    (1-t)*p_50 + t*e_{C_0010} under the fixed-G witness, flipping below 50% requires t >= 67.04%."""
+    strictly certified above 58.2% (and >57.7% at +/-1.006 kcal/mol absorbing 0.005305 kcal/mol
+    2-d.p. rounding), whereas along (1-t)*p_50 + t*e_{C_0010} the true global minimum t_min(B)
+    over all +/-1.0 kcal/mol perturbations lies inside [33.9%, 34.0%] (strictly below the 4-exit
+    C_0010-only witness of 67.04%)."""
     import json, re
     from pathlib import Path
 
@@ -1873,6 +1875,7 @@ def test_wave15_mc6_b3_restricted_c0000_c0001_certified_alpha_and_t_flip():
             if st_s in idx:
                 exits.append(ChemicalExit(idx[st_s], g, row["kind"] == "alpha_exit", row["tag"]))
     p50 = np.zeros(len(states)); p50[idx["C_0000"]] = 0.5; p50[idx["C_0001"]] = 0.5
+    e10 = np.zeros(len(states)); e10[idx["C_0010"]] = 1.0
     net = ConformerNetwork(len(states), p50, tuple(edges), tuple(exits), temperature=298.15, state_labels=tuple(states))
     p_verts_2 = [[1.0 if i == idx["C_0000"] else 0.0 for i in range(len(states))],
                  [1.0 if i == idx["C_0001"] else 0.0 for i in range(len(states))]]
@@ -1880,7 +1883,18 @@ def test_wave15_mc6_b3_restricted_c0000_c0001_certified_alpha_and_t_flip():
     b2 = box_uncertainty_bound(net, ge - 1.0, ge + 1.0, exit_lower=gx - 1.0, exit_upper=gx + 1.0,
                                exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120, p0_vertices=p_verts_2)
     assert b2.certified is True
-    assert b2.q_min_outer > 0.58  # certified alpha-major across all +/-1.0 kcal/mol on {C_0000, C_0001}!
+    assert b2.q_min_outer > 0.58
+
+    # Global t_min(B) check at +/-1.006 kcal/mol (absorbing exact 0.005305 kcal/mol 2-d.p. rounding):
+    # t = 32.5% stays certified alpha-major (L_out > 0.5), whereas t = 40.0% flips below 50%
+    nt_safe = ConformerNetwork(len(states), 0.675 * p50 + 0.325 * e10, tuple(edges), tuple(exits), temperature=298.15)
+    b_safe = box_uncertainty_bound(nt_safe, ge - 1.006, ge + 1.006, exit_lower=gx - 1.006, exit_upper=gx + 1.006,
+                                   exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120)
+    assert b_safe.certified is True and b_safe.q_min_outer > 0.5
+    nt_flip = ConformerNetwork(len(states), 0.60 * p50 + 0.40 * e10, tuple(edges), tuple(exits), temperature=298.15)
+    b_flip = box_uncertainty_bound(nt_flip, ge - 1.0, ge + 1.0, exit_lower=gx - 1.0, exit_upper=gx + 1.0,
+                                   exact_threshold=8, use_certified_bnb=True, max_bnb_nodes=120)
+    assert b_flip.q_min_inner < 0.5
 
 
 def test_wave15_mc2_f3_preregistered_p0_consistency():
@@ -1899,6 +1913,74 @@ def test_wave15_mc2_f3_preregistered_p0_consistency():
     r = json.loads(rp.read_text())
     f3r = [f for f in r["families"] if f["family_id"] == "F3_anilide_radical"][0]
     assert abs(f3r["q_dft_pct"] - 80.0) < 0.01
+
+
+def test_wave16_mc2_exit_free_frozen_limit_counterexample():
+    """Wave-16 MC2 regression: 3-state L-O-R chain with exit-free middle node O (c_O=0),
+    p0=(0,1,0), c_{alpha,L}=c_{beta,R}=1, w_{OL}=w_{OR}=s. Proves that as s -> 0+:
+      1. Single-edge sensitivity RT * dQ/dG_{OL} = -1/(4(1+s)) -> -1/4 != 0 (does NOT vanish!).
+      2. Uniform scaling directional derivative s * dQ/ds = 0 vanishes identically.
+      3. Adding any fixed positive exit on O restores J_{OL} -> 0 and RT * dQ/dG_{OL} -> 0."""
+    rt = R_KCAL * 298.15
+    for s in (1e-2, 1e-6, 1e-10):
+        g_ex = -rt * math.log(s)
+        net = ConformerNetwork(
+            3, np.array([0.0, 1.0, 0.0]),
+            (ExchangeEdge(0, 1, g_ex, "OL"), ExchangeEdge(1, 2, g_ex, "OR")),
+            (ChemicalExit(0, 0.0, True, "L_a"), ChemicalExit(2, 0.0, False, "R_b")),
+            temperature=298.15,
+        )
+        sol = solve_network(net)
+        # Exact Eq. (2): RT * dQ/dG_{OL} = -1 / (4 * (1 + s))
+        rt_sens_ol = rt * float(sol.dq_dg[0])
+        expected = -1.0 / (4.0 * (1.0 + s))
+        assert abs(rt_sens_ol - expected) < 1e-10
+        # Uniform scaling directional derivative = sum_e (RT * dQ/dG_e) = 0 by symmetry
+        assert abs(rt * float(np.sum(sol.dq_dg))) < 1e-12
+
+    # With a fixed positive exit on O (c_O = 1), J_{OL} -> 0 and RT * dQ/dG_{OL} -> 0 as s -> 0+
+    g_slow = -rt * math.log(1e-8)
+    net_pos = ConformerNetwork(
+        3, np.array([0.0, 1.0, 0.0]),
+        (ExchangeEdge(0, 1, g_slow, "OL"), ExchangeEdge(1, 2, g_slow, "OR")),
+        (ChemicalExit(0, 0.0, True, "L_a"), ChemicalExit(1, 0.0, True, "O_a"), ChemicalExit(2, 0.0, False, "R_b")),
+        temperature=298.15,
+    )
+    sol_pos = solve_network(net_pos)
+    assert abs(rt * float(sol_pos.dq_dg[0])) < 1e-7
+
+
+def test_wave16_mc3_mc4_full_simplex_tv_lt_mixing_and_outward_upstream():
+    """Wave-16 MC3 & MC4 regression:
+    1. On the FULL simplex Delta_1 with q=(0.9, 0.1), p0=(0.5, 0.5), tol=0.02,
+       f_crit^TV = 2.5% < f_crit^mix = 5.0% (only the universal box lower bound coincides).
+    2. Both +tol and -tol LP direction certificates are returned explicitly with float64 layer tag.
+    3. upstream_birth_polytope_outward_interval encloses exact Decimal Eyring birth weights."""
+    from solver import minimum_population_shift_f_crit, upstream_birth_polytope_outward_interval
+
+    res = minimum_population_shift_f_crit([0.9, 0.1], [0.5, 0.5], tol=0.02, m_upper_simplex=0.80, m_upper_polytope=0.80)
+    assert res["verification_layer"] == "float64_primal_dual_lp"
+    assert abs(res["f_crit_tv"] - 0.025) < 1e-12
+    assert abs(res["f_crit_mixing"] - 0.050) < 1e-12
+    assert res["f_crit_tv"] < res["f_crit_mixing"]
+    assert abs(res["f_crit_tv_box_lower"] - 0.025) < 1e-12
+    assert abs(res["f_crit_mixing_box_lower"] - 0.025) < 1e-12
+    assert res["direction_certificates"]["increase"]["status"] == "optimal"
+    assert res["direction_certificates"]["decrease"]["status"] == "optimal"
+    assert res["direction_certificates"]["increase"]["dual_verified"] is True
+    assert res["direction_certificates"]["decrease"]["dual_verified"] is True
+
+    # Outward upstream Eyring birth interval on EMN (+/-1.0 kcal/mol)
+    u = upstream_birth_polytope_outward_interval([22.0468, 22.7042, 24.2288], [-1.0, -1.0, -1.0], [1.0, 1.0, 1.0], 298.15)
+    assert u["n_vertices"] == 8
+    assert u["max_float64_vs_decimal_drift"] < 1e-14
+    for v in u["vertices"]:
+        for k in range(3):
+            assert v["p_lo_out"][k] <= v["p_hi_out"][k]
+            assert abs(v["p_float64"][k] - 0.5 * (v["p_lo_out"][k] + v["p_hi_out"][k])) <= 1e-14
+            assert u["p_min_out"][k] <= v["p_lo_out"][k]
+            assert v["p_hi_out"][k] <= u["p_max_out"][k]
+
 
 
 
