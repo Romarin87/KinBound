@@ -15,6 +15,7 @@ KinBound/
 ├── solver.py                     # Core absorbing-network solver, Rayleigh pinning, B&B, Theorem 3a–c, f_crit, outward upstream intervals
 ├── tests/
 │   ├── test_solver.py            # 52 automated mathematical and regression tests (incl. MC2 exit-free limit, MC3/MC4 LP & outward upstream, B3 global t_min)
+│   ├── test_audit_regressions.py # 13 deep-audit regression, edge-case, concurrency, and randomized soundness tests
 │   └── independent_exact_rational.py  # Independent pure-Fraction verification (576 vertices + 7 exp checkpoints)
 ├── benchmarks/
 │   ├── run_synthetic_suite.py    # 750-trial synthetic benchmark suite
@@ -51,6 +52,6 @@ KinBound/
 
 ```bash
 pip install -r requirements.txt
-pytest -q tests/test_solver.py
+pytest -q tests/
 python tests/independent_exact_rational.py
 ```

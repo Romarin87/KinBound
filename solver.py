@@ -52,7 +52,7 @@ from __future__ import annotations
 
 import heapq
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Sequence
@@ -73,9 +73,11 @@ class ExchangeEdge:
     degeneracy: float = 1.0  # path degeneracy / symmetry factor (> 0)
 
     def __post_init__(self) -> None:
-        if not isinstance(self.u, (int, np.integer)) or not isinstance(self.v, (int, np.integer)):
-            raise ValueError("ExchangeEdge endpoints u, v must be integers")
-        if int(self.u) == int(self.v):
+        if isinstance(self.u, bool) or isinstance(self.v, bool) or not isinstance(self.u, (int, np.integer)) or not isinstance(self.v, (int, np.integer)):
+            raise ValueError("ExchangeEdge endpoints u, v must be non-boolean integers")
+        object.__setattr__(self, "u", int(self.u))
+        object.__setattr__(self, "v", int(self.v))
+        if self.u == self.v:
             raise ValueError(f"ExchangeEdge self-loop not allowed: u=v={self.u}")
         if not np.isfinite(self.degeneracy) or self.degeneracy <= 0.0:
             raise ValueError(f"ExchangeEdge degeneracy must be finite and > 0, got {self.degeneracy}")
@@ -94,8 +96,9 @@ class ChemicalExit:
     degeneracy: float = 1.0  # path degeneracy or activity factor (> 0)
 
     def __post_init__(self) -> None:
-        if not isinstance(self.state, (int, np.integer)):
-            raise ValueError("ChemicalExit state must be an integer")
+        if isinstance(self.state, bool) or not isinstance(self.state, (int, np.integer)):
+            raise ValueError("ChemicalExit state must be a non-boolean integer")
+        object.__setattr__(self, "state", int(self.state))
         if not np.isfinite(self.degeneracy) or self.degeneracy <= 0.0:
             raise ValueError(f"ChemicalExit degeneracy must be finite and > 0, got {self.degeneracy}")
         if not np.isfinite(self.g_ts):
@@ -113,10 +116,17 @@ class ConformerNetwork:
     temperature: float = 298.15
     name: str = "unnamed"
     state_labels: tuple[str, ...] = ()
+    _edge_u: np.ndarray = field(init=False, repr=False, compare=False)
+    _edge_v: np.ndarray = field(init=False, repr=False, compare=False)
+    _edge_log_deg: np.ndarray = field(init=False, repr=False, compare=False)
+    _exit_state: np.ndarray = field(init=False, repr=False, compare=False)
+    _exit_log_deg: np.ndarray = field(init=False, repr=False, compare=False)
+    _exit_is_target: np.ndarray = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        if self.n_states < 1:
-            raise ValueError(f"n_states must be >= 1, got {self.n_states}")
+        if isinstance(self.n_states, bool) or not isinstance(self.n_states, (int, np.integer)) or int(self.n_states) < 1:
+            raise ValueError(f"n_states must be an integer >= 1, got {self.n_states}")
+        object.__setattr__(self, "n_states", int(self.n_states))
         if not np.isfinite(self.temperature) or self.temperature <= 0.0:
             raise ValueError(f"temperature must be finite and > 0 K, got {self.temperature}")
         p0 = np.asarray(self.p0, dtype=float)
@@ -127,7 +137,9 @@ class ConformerNetwork:
         if np.any(p0 < -1e-12) or not np.isclose(p0.sum(), 1.0, atol=1e-9):
             raise ValueError(f"p0 must be nonnegative and sum to 1, got sum={p0.sum()}")
         p0 = np.clip(p0, 0.0, None)
-        object.__setattr__(self, "p0", p0 / p0.sum())
+        p0_norm = p0 / p0.sum()
+        p0_norm.setflags(write=False)
+        object.__setattr__(self, "p0", p0_norm)
 
         edges = tuple(self.edges)
         exits = tuple(self.exits)
@@ -151,6 +163,22 @@ class ConformerNetwork:
             raise ValueError(
                 f"state_labels length {len(self.state_labels)} != n_states {self.n_states}"
             )
+
+        # Precompute read-only topology arrays once for fast vectorized Boltzmann weights & GTH
+        eu = np.array([e.u for e in edges], dtype=np.intp)
+        ev = np.array([e.v for e in edges], dtype=np.intp)
+        el = np.array([math.log(e.degeneracy) for e in edges], dtype=float)
+        xs = np.array([ex.state for ex in exits], dtype=np.intp)
+        xl = np.array([math.log(ex.degeneracy) for ex in exits], dtype=float)
+        xt = np.array([bool(ex.is_target) for ex in exits], dtype=bool)
+        for arr in (eu, ev, el, xs, xl, xt):
+            arr.setflags(write=False)
+        object.__setattr__(self, "_edge_u", eu)
+        object.__setattr__(self, "_edge_v", ev)
+        object.__setattr__(self, "_edge_log_deg", el)
+        object.__setattr__(self, "_exit_state", xs)
+        object.__setattr__(self, "_exit_log_deg", xl)
+        object.__setattr__(self, "_exit_is_target", xt)
 
     @property
     def rt(self) -> float:
@@ -281,33 +309,31 @@ def _component_g_ref_state(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute per-connected-component minimum effective barrier G_eff = G - RT*ln(deg)."""
     rt = network.rt
-    comp = _connected_component_ids(network.n_states, network.edges, g_edges)
-    comp_min: dict[int, float] = {}
+    n = network.n_states
+    comp = _connected_component_ids(n, network.edges, g_edges)
+    g_ref_comp = np.full(n, np.inf, dtype=float)
 
-    for ex, g in zip(network.exits, g_exits):
-        c = int(comp[ex.state])
-        g_eff = float(g) - rt * math.log(ex.degeneracy)
-        if c not in comp_min or g_eff < comp_min[c]:
-            comp_min[c] = g_eff
+    if network.n_exits > 0:
+        x_eff = g_exits - rt * network._exit_log_deg
+        np.minimum.at(g_ref_comp, comp[network._exit_state], x_eff)
+    if network.n_edges > 0:
+        fin = np.isfinite(g_edges)
+        if np.any(fin):
+            e_eff = g_edges[fin] - rt * network._edge_log_deg[fin]
+            np.minimum.at(g_ref_comp, comp[network._edge_u[fin]], e_eff)
 
-    for edge, g in zip(network.edges, g_edges):
-        if np.isfinite(g):
-            c = int(comp[edge.u])
-            g_eff = float(g) - rt * math.log(edge.degeneracy)
-            if c not in comp_min or g_eff < comp_min[c]:
-                comp_min[c] = g_eff
-
-    if not comp_min:
+    finite_vals = g_ref_comp[np.isfinite(g_ref_comp)]
+    if finite_vals.size == 0:
         raise ValueError("Network has no finite exits or edges")
-    fallback = min(comp_min.values())
-    g_ref_state = np.array([comp_min.get(int(comp[i]), fallback) for i in range(network.n_states)], dtype=float)
+    fallback = float(finite_vals.min())
+    g_ref_state = np.where(np.isfinite(g_ref_comp[comp]), g_ref_comp[comp], fallback)
     return g_ref_state, comp
 
 
 def _active_component_mask(p0: np.ndarray, comp: np.ndarray) -> np.ndarray:
     """True for states belonging to a connected component with positive initial probability."""
-    active_comps = {int(comp[i]) for i in range(len(p0)) if float(p0[i]) > 0.0}
-    return np.array([int(comp[i]) in active_comps for i in range(len(p0))], dtype=bool)
+    active_comps = np.unique(comp[p0 > 0.0])
+    return np.isin(comp, active_comps)
 
 
 def _boltzmann_weights_ex(
@@ -340,45 +366,47 @@ def _boltzmann_weights_ex(
     else:
         g_ref_state, comp = _component_g_ref_state(network, g_edges, ge)
 
-    g_ref = float(np.min(g_ref_state))
+    g_ref = float(g_ref_state.min())
     active_mask = _active_component_mask(network.p0, comp)
     underflow_active = False
 
     w_edges = np.zeros(network.n_edges, dtype=float)
-    for k, (edge, g) in enumerate(zip(network.edges, g_edges)):
-        if np.isfinite(g):
-            # Both endpoints share the same component shift whenever edge is finite
-            g_ref_e = float(g_ref_state[edge.u])
-            arg = -(float(g) - g_ref_e) / rt + math.log(edge.degeneracy)
-            if arg > _OVERFLOW_ARG_LIMIT:
-                raise OverflowError(f"Edge {k} Boltzmann weight overflow (arg={arg:.1f})")
-            if arg < _UNDERFLOW_ARG_LIMIT:
-                if active_mask[edge.u] or active_mask[edge.v]:
-                    underflow_active = True
-                w_edges[k] = 0.0 if arg < -745.0 else math.exp(arg)
-            else:
-                w_edges[k] = math.exp(arg)
-
-    c_exits = np.zeros(network.n_exits, dtype=float)
-    c_total = np.zeros(network.n_states, dtype=float)
-    c_alpha = np.zeros(network.n_states, dtype=float)
-    c_beta = np.zeros(network.n_states, dtype=float)
-    for r, (ex, g) in enumerate(zip(network.exits, ge)):
-        arg = -(float(g) - float(g_ref_state[ex.state])) / rt + math.log(ex.degeneracy)
-        if arg > _OVERFLOW_ARG_LIMIT:
-            raise OverflowError(f"Exit {r} Boltzmann weight overflow (arg={arg:.1f})")
-        if arg < _UNDERFLOW_ARG_LIMIT:
-            if active_mask[ex.state]:
+    if network.n_edges > 0:
+        fin = np.isfinite(g_edges)
+        if np.any(fin):
+            eu_f = network._edge_u[fin]
+            ev_f = network._edge_v[fin]
+            arg_e = -(g_edges[fin] - g_ref_state[eu_f]) / rt + network._edge_log_deg[fin]
+            if np.any(arg_e > _OVERFLOW_ARG_LIMIT):
+                bad = int(np.flatnonzero(fin)[int(np.argmax(arg_e))])
+                raise OverflowError(f"Edge {bad} Boltzmann weight overflow (arg={float(arg_e.max()):.1f})")
+            uf_e = arg_e < _UNDERFLOW_ARG_LIMIT
+            if np.any(uf_e) and np.any(active_mask[eu_f[uf_e]] | active_mask[ev_f[uf_e]]):
                 underflow_active = True
-            val = 0.0 if arg < -745.0 else math.exp(arg)
-        else:
-            val = math.exp(arg)
-        c_exits[r] = val
-        c_total[ex.state] += val
-        if ex.is_target:
-            c_alpha[ex.state] += val
-        else:
-            c_beta[ex.state] += val
+            w_fin = np.where(arg_e < -745.0, 0.0, np.exp(np.maximum(arg_e, -745.0)))
+            w_edges[fin] = w_fin
+
+    xs = network._exit_state
+    arg_x = -(ge - g_ref_state[xs]) / rt + network._exit_log_deg
+    if np.any(arg_x > _OVERFLOW_ARG_LIMIT):
+        bad_r = int(np.argmax(arg_x))
+        raise OverflowError(f"Exit {bad_r} Boltzmann weight overflow (arg={float(arg_x[bad_r]):.1f})")
+    uf_x = arg_x < _UNDERFLOW_ARG_LIMIT
+    if np.any(uf_x) and np.any(active_mask[xs[uf_x]]):
+        underflow_active = True
+    c_exits = np.where(arg_x < -745.0, 0.0, np.exp(np.maximum(arg_x, -745.0)))
+
+    n_s = network.n_states
+    c_total = np.zeros(n_s, dtype=float)
+    c_alpha = np.zeros(n_s, dtype=float)
+    c_beta = np.zeros(n_s, dtype=float)
+    np.add.at(c_total, xs, c_exits)
+    t_mask = network._exit_is_target
+    if np.any(t_mask):
+        np.add.at(c_alpha, xs[t_mask], c_exits[t_mask])
+    if not np.all(t_mask):
+        b_mask = ~t_mask
+        np.add.at(c_beta, xs[b_mask], c_exits[b_mask])
 
     return w_edges, c_exits, c_total, c_alpha, c_beta, g_ref, g_ref_state, underflow_active
 
@@ -442,11 +470,9 @@ def _gth_ldlt_factor(
     Every floating-point operation is addition, multiplication, or division of nonnegative
     numbers, guaranteeing entrywise high relative accuracy even at condition numbers > 1e30.
     """
-    _check_absorbing(n_states, edges, w_edges, c_total)
-
     A = np.zeros((n_states, n_states), dtype=float)
     for k, e in enumerate(edges):
-        w = w_edges[k]
+        w = float(w_edges[k])
         if w > 0.0:
             A[e.u, e.v] += w
             A[e.v, e.u] += w
@@ -456,18 +482,22 @@ def _gth_ldlt_factor(
     d = np.zeros(n_states, dtype=float)
 
     for k in range(n_states):
-        row_off = float(np.sum(A[k, k + 1 :]))
-        piv = s[k] + row_off
-        if piv <= 0.0 or not np.isfinite(piv):
+        row_k = A[k, k + 1 :]
+        piv = float(s[k]) + float(row_k.sum())
+        if piv <= 0.0 or not math.isfinite(piv):
+            _check_absorbing(n_states, edges, w_edges, c_total)
             raise ValueError(f"Zero or non-finite GTH pivot at state {k}: piv={piv}")
         d[k] = piv
         if k + 1 < n_states:
             col = A[k + 1 :, k]
             mult = col / piv
             L_pos[k + 1 :, k] = mult
-            s[k + 1 :] += mult * s[k]
-            A[k + 1 :, k + 1 :] += np.outer(mult, A[k, k + 1 :])
-            np.fill_diagonal(A[k + 1 :, k + 1 :], 0.0)
+            if s[k] != 0.0:
+                s[k + 1 :] += mult * s[k]
+            sub = A[k + 1 :, k + 1 :]
+            sub += mult[:, None] * row_k[None, :]
+            m = n_states - k - 1
+            sub.flat[:: m + 1] = 0.0
 
     return L_pos, d
 
@@ -564,7 +594,7 @@ def _outward_exp_bounds(
     if arg_approx > _OVERFLOW_ARG_LIMIT:
         raise OverflowError(f"Boltzmann weight overflow (arg={arg_approx:.1f})")
     uf = bool(arg_approx < _UNDERFLOW_ARG_LIMIT)
-    if arg_approx < -740.0:
+    if arg_approx < -746.0:
         z = Fraction(0)
         tiny = math.nextafter(0.0, 1.0)
         return 0.0, tiny, z, Fraction(tiny), True
@@ -639,6 +669,30 @@ def _outward_boltzmann_box(
     return w_lo, w_hi, c_alpha_lo, c_alpha_hi, c_beta_lo, c_beta_hi, uf_active
 
 
+def _dyadic_int_to_float(val_int: int, shift: int) -> float:
+    """Convert val_int / 2^shift to float64 without intermediate float(val_int) overflow."""
+    if val_int == 0:
+        return 0.0
+    bl = abs(val_int).bit_length()
+    if bl <= 64:
+        return math.ldexp(float(val_int), -shift)
+    drop = bl - 64
+    return math.ldexp(float(val_int >> drop), drop - shift)
+
+
+def _dyadic_scale_floats(vals: Sequence[float], max_shift: int = 4096) -> tuple[list[int], int] | None:
+    """Convert finite IEEE-754 float64 values exactly to integers scaled by 2^shift:
+    vals[k] == ints[k] / (1 << shift) with zero approximation and zero gcd calls.
+    Returns None if required shift exceeds max_shift (caller falls back to Fraction)."""
+    ratios = [float(x).as_integer_ratio() for x in vals]
+    shifts = [d.bit_length() - 1 for _, d in ratios]
+    s_max = max(shifts) if shifts else 0
+    if s_max > max_shift:
+        return None
+    ints = [n << (s_max - sh) for (n, _), sh in zip(ratios, shifts)]
+    return ints, s_max
+
+
 def _verify_mdp_upper_exact_rational_ex(
     n_states: int,
     p0: np.ndarray,
@@ -648,25 +702,148 @@ def _verify_mdp_upper_exact_rational_ex(
     c_alpha_hi: np.ndarray,
     c_beta_lo: np.ndarray,
     u_init: np.ndarray,
+    need_fracs: bool = True,
 ) -> tuple[float, bool, np.ndarray, list[Fraction] | None]:
-    """Exact rational (fractions.Fraction) outward verification of the Robust-MDP Bellman inequality
-    on strictly outward IEEE-754 float64 conductance boxes:
+    """Exact rational (dyadic exact integer / fractions.Fraction) outward verification of the
+    Robust-MDP Bellman inequality on strictly outward IEEE-754 float64 conductance boxes:
         cA_i (1 - u_i) - cB_i u_i + sum_{e=(i,j)} max{wL_e (u_j - u_i), wU_e (u_j - u_i)} <= 0  for all i.
     Returns (upper_f64, ok, u_f64, u_exact_fracs). Every accepted witness (including the 95-digit
-    Decimal fallback) is strictly verified in exact fractions.Fraction arithmetic.
+    Decimal fallback) is strictly verified in exact integer/rational arithmetic.
     """
     u = np.clip(np.asarray(u_init, dtype=float), 0.0, 1.0).copy()
     if not np.all(np.isfinite(u)):
         return 1.0, False, u, None
 
+    edge_uv = [(e.u, e.v) for e in edges]
+    n_edges = len(edges)
+    zero = Fraction(0)
+    one = Fraction(1)
+
+    # Exact dyadic integer representation of all IEEE-754 weights (bit-identical to Fraction, zero gcd!)
+    w_pack = _dyadic_scale_floats(
+        [float(c_alpha_hi[i]) for i in range(n_states)]
+        + [float(c_beta_lo[i]) for i in range(n_states)]
+        + [float(w_lo[k]) for k in range(n_edges)]
+        + [float(w_hi[k]) for k in range(n_edges)]
+    )
+    p0_pack = _dyadic_scale_floats([float(p0[i]) for i in range(n_states)])
+
+    if w_pack is not None and p0_pack is not None:
+        all_w_int, s_w = w_pack
+        cA_int = all_w_int[:n_states]
+        cB_int = all_w_int[n_states : 2 * n_states]
+        wL_int = all_w_int[2 * n_states : 2 * n_states + n_edges]
+        wU_int = all_w_int[2 * n_states + n_edges :]
+        p0_int, s_p = p0_pack
+
+        def _check_dyadic(u_arr: np.ndarray) -> tuple[bool, list[int], list[int], int] | None:
+            u_pack = _dyadic_scale_floats([float(u_arr[i]) for i in range(n_states)])
+            if u_pack is None:
+                return None
+            u_int, s_u = u_pack
+            one_u = 1 << s_u
+            res_i = [cA_int[i] * (one_u - u_int[i]) - cB_int[i] * u_int[i] for i in range(n_states)]
+            diag_i = [cA_int[i] + cB_int[i] for i in range(n_states)]
+            for k, (i, j) in enumerate(edge_uv):
+                wU = wU_int[k]
+                if wU <= 0:
+                    continue
+                wL = wL_int[k]
+                diff = u_int[j] - u_int[i]
+                if diff >= 0:
+                    res_i[i] += wU * diff
+                    res_i[j] -= wL * diff
+                    diag_i[i] += wU
+                    diag_i[j] += wL
+                else:
+                    res_i[i] += wL * diff
+                    res_i[j] -= wU * diff
+                    diag_i[i] += wL
+                    diag_i[j] += wU
+            ok_d = all(ri <= 0 for ri in res_i)
+            return ok_d, res_i, diag_i, s_u
+
+        def _finish_dyadic(u_arr: np.ndarray) -> tuple[float, bool, np.ndarray, list[Fraction] | None]:
+            u_pack = _dyadic_scale_floats([float(u_arr[i]) for i in range(n_states)])
+            assert u_pack is not None
+            u_int, s_u = u_pack
+            dot_int = sum(p0_int[i] * u_int[i] for i in range(n_states))
+            dot_exact = Fraction(dot_int, 1 << (s_p + s_u))
+            u_f_out = [Fraction(float(u_arr[i])) for i in range(n_states)] if need_fracs else None
+            return min(1.0, _fraction_to_float_up(dot_exact)), True, u_arr, u_f_out
+
+        chk0 = _check_dyadic(u)
+        if chk0 is not None:
+            ok0, res0, diag0, s_u0 = chk0
+            if ok0:
+                return _finish_dyadic(u)
+            # Fast 1-ULP single-state bump in exact dyadic integers
+            u_bump = u.copy()
+            for i in range(n_states):
+                if res0[i] > 0 and u_bump[i] < 1.0:
+                    nxt = math.nextafter(float(u_bump[i]), 1.0)
+                    if diag0[i] > 0:
+                        cand = min(1.0, float(u_bump[i]) + _fraction_to_float_up(Fraction(res0[i], diag0[i] << s_u0)))
+                        if cand > nxt:
+                            nxt = cand
+                    u_bump[i] = nxt
+            chk1 = _check_dyadic(u_bump)
+            if chk1 is not None and chk1[0]:
+                return _finish_dyadic(u_bump)
+
+            # Fast Step 2 in exact dyadic integers (zero Fraction/gcd overhead!)
+            scale_d = np.asarray(c_alpha_hi, dtype=float) + np.asarray(c_beta_lo, dtype=float)
+            for k, (i, j) in enumerate(edge_uv):
+                wk = float(w_hi[k])
+                if wk > 0.0:
+                    scale_d[i] += wk
+                    scale_d[j] += wk
+            base_val_d = float(np.dot(p0, u))
+            u_cur_d = u.copy()
+            res_cur_d, s_u_cur = res0, s_u0
+            tot_shift_cur = s_w + s_u_cur
+            for mult in (0.0, 0.5, 4.0):
+                W_dir = np.zeros((n_states, n_states), dtype=float)
+                for k, (i, j) in enumerate(edge_uv):
+                    d_ij = u_cur_d[j] - u_cur_d[i]
+                    w_ij = float(w_hi[k]) if d_ij >= 0.0 else float(w_lo[k])
+                    w_ji = float(w_hi[k]) if d_ij <= 0.0 else float(w_lo[k])
+                    if w_ij > 0.0:
+                        W_dir[i, j] += w_ij
+                    if w_ji > 0.0:
+                        W_dir[j, i] += w_ji
+                try:
+                    P_cur, L_cur, piv_cur = _directed_gth_factor(W_dir, c_alpha_hi, c_beta_lo)
+                except ValueError:
+                    break
+                r_pos_d = np.array(
+                    [_dyadic_int_to_float(ri, tot_shift_cur) if ri > 0 else 0.0 for ri in res_cur_d],
+                    dtype=float,
+                )
+                rhs_d = r_pos_d + mult * np.finfo(float).eps * scale_d
+                delta_d = _directed_gth_solve_rhs(P_cur, L_cur, piv_cur, rhs_d)
+                if not np.all(np.isfinite(delta_d)):
+                    break
+                u_try_d = np.minimum(1.0, u_cur_d + delta_d)
+                if float(np.dot(p0, u_try_d)) > base_val_d + 1e-11:
+                    break
+                for i in range(n_states):
+                    if res_cur_d[i] > 0 and u_try_d[i] <= u_cur_d[i] and u_cur_d[i] < 1.0:
+                        u_try_d[i] = math.nextafter(float(u_cur_d[i]), 1.0)
+                chk_try = _check_dyadic(u_try_d)
+                if chk_try is None:
+                    break
+                if chk_try[0]:
+                    return _finish_dyadic(u_try_d)
+                u_cur_d = u_try_d
+                res_cur_d, s_u_cur = chk_try[1], chk_try[3]
+                tot_shift_cur = s_w + s_u_cur
+
     cA_f = [Fraction(float(c_alpha_hi[i])) for i in range(n_states)]
     cB_f = [Fraction(float(c_beta_lo[i])) for i in range(n_states)]
     p0_f = [Fraction(float(p0[i])) for i in range(n_states)]
-    wL_f = [Fraction(float(w_lo[k])) for k in range(len(edges))]
-    wU_f = [Fraction(float(w_hi[k])) for k in range(len(edges))]
-    edge_uv = [(e.u, e.v) for e in edges]
-    zero = Fraction(0)
-    one = Fraction(1)
+    wL_f = [Fraction(float(w_lo[k])) for k in range(n_edges)]
+    wU_f = [Fraction(float(w_hi[k])) for k in range(n_edges)]
 
     scale = np.asarray(c_alpha_hi, dtype=float) + np.asarray(c_beta_lo, dtype=float)
     for k, (i, j) in enumerate(edge_uv):
@@ -861,7 +1038,7 @@ def _verify_mdp_upper_exact_rational(
     u_init: np.ndarray,
 ) -> tuple[float, bool, np.ndarray]:
     ub, ok, u_out, _ = _verify_mdp_upper_exact_rational_ex(
-        n_states, p0, edges, w_lo, w_hi, c_alpha_hi, c_beta_lo, u_init
+        n_states, p0, edges, w_lo, w_hi, c_alpha_hi, c_beta_lo, u_init, need_fracs=False
     )
     return ub, ok, u_out
 
@@ -910,15 +1087,15 @@ def _solve_high_precision_flux(
     n = network.n_states
     with localcontext() as ctx:
         ctx.prec = digits
-        rt_d = Decimal(str(float(network.rt)))
+        rt_d = Decimal(float(network.rt))
         g_ref_state, _ = _component_g_ref_state(network, g_edges, g_exits)
         M = [[Decimal(0) for _ in range(n)] for _ in range(n)]
         ws: list[Decimal] = []
         for edge, g in zip(network.edges, g_edges):
             if np.isfinite(g):
-                g_shift = Decimal(str(float(g_ref_state[edge.u])))
-                arg = -(Decimal(str(float(g))) - g_shift) / rt_d
-                w = Decimal(str(float(edge.degeneracy))) * arg.exp()
+                g_shift = Decimal(float(g_ref_state[edge.u]))
+                arg = -(Decimal(float(g)) - g_shift) / rt_d
+                w = Decimal(float(edge.degeneracy)) * arg.exp()
             else:
                 w = Decimal(0)
             ws.append(w)
@@ -928,13 +1105,13 @@ def _solve_high_precision_flux(
             M[edge.v][edge.u] -= w
         c_tot_d = [Decimal(0) for _ in range(n)]
         for ex, g in zip(network.exits, g_exits):
-            g_shift = Decimal(str(float(g_ref_state[ex.state])))
-            arg = -(Decimal(str(float(g))) - g_shift) / rt_d
-            c = Decimal(str(float(ex.degeneracy))) * arg.exp()
+            g_shift = Decimal(float(g_ref_state[ex.state]))
+            arg = -(Decimal(float(g)) - g_shift) / rt_d
+            c = Decimal(float(ex.degeneracy)) * arg.exp()
             c_tot_d[ex.state] += c
             M[ex.state][ex.state] += c
 
-        b = [Decimal(str(float(network.p0[i]))) for i in range(n)]
+        b = [Decimal(float(network.p0[i])) for i in range(n)]
         # Gaussian elimination with partial pivoting in 90-digit Decimal
         A = [row[:] + [b[i]] for i, row in enumerate(M)]
         for col in range(n):
@@ -1004,8 +1181,8 @@ def solve_network(
     q_alpha = float(np.dot(network.p0, q_states))
 
     n_e = network.n_edges
-    u_idx = np.fromiter((e.u for e in network.edges), dtype=int, count=n_e)
-    v_idx = np.fromiter((e.v for e in network.edges), dtype=int, count=n_e)
+    u_idx = network._edge_u
+    v_idx = network._edge_v
     dlam = lam[u_idx] - lam[v_idx]
     dq = q_states[u_idx] - q_states[v_idx]
     rt = network.rt
@@ -1022,7 +1199,7 @@ def solve_network(
         if not underflow_active:
             try:
                 lam_hp, flux_hp, hp_res = _solve_high_precision_flux(network, g_arr, gx_arr, digits=90)
-                if np.all(np.isfinite(flux_hp)) and hp_res < flux_cons_err:
+                if np.all(np.isfinite(flux_hp)) and ((not np.isfinite(flux_cons_err)) or hp_res < flux_cons_err):
                     lam = lam_hp
                     flux = flux_hp
                     flux_cons_err = hp_res
@@ -1153,13 +1330,18 @@ def sherman_morrison_single_edge_delta(
             return solve_network(network, g_vec, sol.g_exits, compute_r_eff=False, accurate_flux=False).q_alpha - sol.q_alpha
         w_new = math.exp(arg)
 
-    dw = w_new - sol.w_edges[edge_idx]
+    w_old = float(sol.w_edges[edge_idx])
+    dw = w_new - w_old
     denom = 1.0 + dw * sol.r_eff[edge_idx]
-    if denom <= 1e-12 or not np.isfinite(denom):
+    dq_ij = float(sol.q_states[i] - sol.q_states[j])
+    # Guard against catastrophic 0/eps cancellation on ultra-fast bridges where q_i == q_j in float64
+    if denom <= 1e-12 or not np.isfinite(denom) or (denom < 1e-3 and abs(dq_ij) <= 1e-12):
         g_vec = sol.g_edges.copy()
         g_vec[edge_idx] = float(g_new)
-        return solve_network(network, g_vec, sol.g_exits, compute_r_eff=False, accurate_flux=False).q_alpha - sol.q_alpha
-    return -(dw * (sol.lam[i] - sol.lam[j]) * (sol.q_states[i] - sol.q_states[j])) / denom
+        return solve_q_only(network, g_vec, sol.g_exits) - sol.q_alpha
+    # Use high-precision flux J_e = w_e * (lam_i - lam_j) when w_old > 0 to prevent lam_i - lam_j cancellation
+    dw_dlam = (dw / w_old) * float(sol.flux[edge_idx]) if w_old > 0.0 else dw * (sol.lam[i] - sol.lam[j])
+    return -(dw_dlam * dq_ij) / denom
 
 
 def sherman_morrison_single_exit_delta(
@@ -1696,7 +1878,11 @@ def _heuristic_vertex_extreme(
     """Fast multi-start steepest single-bit vertex search (provides feasible INNER bound)."""
     sign = 1.0 if maximize else -1.0
     rng = np.random.default_rng(seed)
-    mid = 0.5 * (lo + hi)
+    # Safe finite midpoint for [finite, +inf] missing-edge intervals (avoids inf - inf NaN)
+    fin_lo = np.isfinite(lo)
+    fin_hi = np.isfinite(hi)
+    mid = np.where(fin_lo & fin_hi, 0.5 * (lo + hi), np.where(fin_lo, lo + 5.0, lo))
+    q75 = np.where(fin_lo & fin_hi, 0.25 * lo + 0.75 * hi, np.where(fin_lo, lo + 10.0, lo))
     sol_mid = solve_network(network, mid, g_exits, compute_r_eff=False, accurate_flux=False)
 
     starts: list[np.ndarray] = [
@@ -1708,21 +1894,23 @@ def _heuristic_vertex_extreme(
         starts.append(np.asarray(s0, dtype=float).copy())
 
     # Box-projected ascent from 3 continuous seeds before vertex rounding
-    for g0 in (lo.copy(), mid.copy(), 0.25 * lo + 0.75 * hi):
+    for g0 in (lo.copy(), mid.copy(), q75.copy()):
         g_c = g0.copy()
         for step_sz in (2.0, 1.5, 1.0, 0.5):
             sol_c = solve_network(network, g_c, g_exits, compute_r_eff=False, accurate_flux=False)
             grad = sign * sol_c.dq_dg
             for idx in free:
-                if abs(grad[idx]) > 1e-12:
+                if abs(grad[idx]) > 1e-12 and math.isfinite(g_c[idx]):
                     g_c[idx] = float(np.clip(g_c[idx] + step_sz * np.sign(grad[idx]), lo[idx], hi[idx]))
         sol_c = solve_network(network, g_c, g_exits, compute_r_eff=False, accurate_flux=False)
         v_round = lo.copy()
         for idx in free:
             if abs(sol_c.dq_dg[idx]) > 1e-12:
                 v_round[idx] = hi[idx] if (sign * sol_c.dq_dg[idx] > 0.0) else lo[idx]
+            elif not math.isfinite(hi[idx]):
+                v_round[idx] = hi[idx] if not math.isfinite(g_c[idx]) else lo[idx]
             else:
-                v_round[idx] = hi[idx] if (not math.isfinite(hi[idx]) or (g_c[idx] - lo[idx] > hi[idx] - g_c[idx])) else lo[idx]
+                v_round[idx] = hi[idx] if (g_c[idx] - lo[idx] > hi[idx] - g_c[idx]) else lo[idx]
         starts.append(v_round)
 
     m = len(free)
@@ -1739,25 +1927,51 @@ def _heuristic_vertex_extreme(
             if k not in free_set:
                 s[k] = lo[k]
 
+    free_arr = np.asarray(free, dtype=np.intp)
+    eu_f = network._edge_u[free_arr] if m > 0 else np.empty(0, dtype=np.intp)
+    ev_f = network._edge_v[free_arr] if m > 0 else np.empty(0, dtype=np.intp)
+    elog_f = network._edge_log_deg[free_arr] if m > 0 else np.empty(0, dtype=float)
+    lo_f = lo[free_arr] if m > 0 else np.empty(0, dtype=float)
+    hi_f = hi[free_arr] if m > 0 else np.empty(0, dtype=float)
+    rt = network.rt
+
     best_val = -float("inf")
     best_g = lo.copy()
     for g_cur in starts:
         sol = solve_network(network, g_cur, g_exits, accurate_flux=False)
         for _ in range(40):
-            best_idx = -1
-            best_gain = 1e-12
-            for idx in free:
-                other = lo[idx] if g_cur[idx] == hi[idx] else hi[idx]
-                gain = sign * sherman_morrison_single_edge_delta(network, sol, idx, other)
-                if gain > best_gain:
-                    best_gain = gain
-                    best_idx = idx
-            if best_idx >= 0:
-                g_cur[best_idx] = lo[best_idx] if g_cur[best_idx] == hi[best_idx] else hi[best_idx]
+            if m == 0:
+                break
+            other_f = np.where(g_cur[free_arr] == hi_f, lo_f, hi_f)
+            gref_s = sol.g_ref_state if sol.g_ref_state is not None else np.full(network.n_states, sol.g_ref)
+            gref_u = gref_s[eu_f]
+            gref_v = gref_s[ev_f]
+            same_ref = gref_u == gref_v
+            fin_oth = np.isfinite(other_f)
+            # Vectorized fast Sherman-Morrison across all free edges
+            arg = np.where(fin_oth, -(other_f - gref_u) / rt + elog_f, -1e9)
+            ok_arg = (~fin_oth) | ((arg >= _UNDERFLOW_ARG_LIMIT) & (arg <= _OVERFLOW_ARG_LIMIT))
+            w_new = np.where(fin_oth & ok_arg, np.exp(np.clip(arg, -700.0, 700.0)), 0.0)
+            w_old = sol.w_edges[free_arr]
+            dw = w_new - w_old
+            r_eff_f = sol.r_eff[free_arr]
+            denom = 1.0 + dw * r_eff_f
+            fast_ok = same_ref & ok_arg & (denom > 1e-12) & np.isfinite(denom)
+            dlam = sol.lam[eu_f] - sol.lam[ev_f]
+            dq = sol.q_states[eu_f] - sol.q_states[ev_f]
+            gains = np.where(fast_ok, -sign * (dw * dlam * dq) / np.where(fast_ok, denom, 1.0), -float("inf"))
+            # Exact fallback only for edges failing fast_ok
+            if not np.all(fast_ok):
+                for pos in np.flatnonzero(~fast_ok):
+                    idx_e = int(free_arr[pos])
+                    gains[pos] = sign * sherman_morrison_single_edge_delta(network, sol, idx_e, float(other_f[pos]))
+            best_pos = int(np.argmax(gains))
+            if gains[best_pos] > 1e-12:
+                best_idx = int(free_arr[best_pos])
+                g_cur[best_idx] = float(other_f[best_pos])
                 sol = solve_network(network, g_cur, g_exits, accurate_flux=False)
             else:
                 break
-        # Always register final point (even if 40 flips were exhausted)
         val = sign * sol.q_alpha
         if val > best_val:
             best_val = val
@@ -1778,6 +1992,7 @@ def _bnb_certified_max(
     n_restarts: int = 8,
     seed: int = 0,
     stop_outer_below: float | None = None,
+    initial_incumbent: tuple[float, np.ndarray] | None = None,
 ) -> tuple[float, float, np.ndarray, bool, int]:
     """Certified binary Branch-and-Bound for max q_alpha (if maximize_target=True)
     or max q_beta = 1 - min q_alpha (if maximize_target=False).
@@ -1818,10 +2033,15 @@ def _bnb_certified_max(
     w_lo_all = np.minimum(w_slow_lo, w_fast_lo)
     w_hi_all = np.maximum(w_slow_hi, w_fast_hi)
 
-    # 1. Strong feasible inner incumbent via multi-start vertex search
-    inc_val, inc_g = _heuristic_vertex_extreme(
-        work_net, lo, hi, free, g_exits_opt, maximize=True, n_restarts=n_restarts, seed=seed
-    )
+    # 1. Strong feasible inner incumbent (reuse clipped caller incumbent if provided to avoid redundant search!)
+    if initial_incumbent is not None:
+        g_seed = np.clip(np.asarray(initial_incumbent[1], dtype=float), lo, hi)
+        inc_val = solve_q_only(work_net, g_seed, g_exits_opt)
+        inc_g = g_seed
+    else:
+        inc_val, inc_g = _heuristic_vertex_extreme(
+            work_net, lo, hi, free, g_exits_opt, maximize=True, n_restarts=n_restarts, seed=seed
+        )
 
     # 2. Root LP outer bound
     root_ub, root_ok, root_u = _lp_certified_upper(
@@ -2144,6 +2364,11 @@ def _certify_enum_all_vertices_one_side(
     c_tot_mid = 0.5 * (ca_lo + ca_hi + cb_lo + cb_hi)
     ca_mid = 0.5 * (ca_lo + ca_hi)
     cb_mid = 0.5 * (cb_lo + cb_hi)
+    # Use extreme exit box directly for the candidate witness so Bellman residual <= 0 on Check #1!
+    c_tot_ext = (ca_hi + cb_lo) if maximize else (cb_hi + ca_lo)
+    c_rhs_ext = ca_hi if maximize else cb_hi
+    c_opp_ext = cb_lo if maximize else ca_lo
+    eps_f64 = np.finfo(float).eps
 
     best_in = -float("inf") if maximize else float("inf")
     best_out_f: Fraction | None = None
@@ -2160,19 +2385,30 @@ def _certify_enum_all_vertices_one_side(
                 w_v_hi[idx] = w_fast_hi[idx]
         w_mid = 0.5 * (w_v_lo + w_v_hi)
         try:
-            L_pos, d = _gth_ldlt_factor(network.n_states, network.edges, w_mid, c_tot_mid)
-            if maximize:
-                q_st = _gth_solve_nonneg(L_pos, d, ca_mid)
-                q_in = float(np.dot(network.p0, q_st))
-                q_hi_v, ok_v, _ = _verify_mdp_upper_exact_rational(
-                    network.n_states, network.p0, network.edges, w_v_lo, w_v_hi, ca_hi, cb_lo, q_st
-                )
-            else:
-                qb_st = _gth_solve_nonneg(L_pos, d, cb_mid)
-                q_in = float(1.0 - np.dot(network.p0, qb_st))
-                qb_hi_v, ok_v, _ = _verify_mdp_upper_exact_rational(
-                    network.n_states, network.p0, network.edges, w_v_lo, w_v_hi, cb_hi, ca_lo, qb_st
-                )
+            L_pos, d = _gth_ldlt_factor(network.n_states, network.edges, w_mid, c_tot_ext)
+            q_st = _gth_solve_nonneg(L_pos, d, c_rhs_ext)
+            q_in = float(np.dot(network.p0, q_st)) if maximize else float(1.0 - np.dot(network.p0, q_st))
+            # Always apply a tiny symmetric outward nudge using the ALREADY-FACTORED (L_pos, d) so exact
+            # dyadic verification succeeds immediately on Check #1 without extra directed-GTH solves!
+            u_cand = np.clip(q_st, 0.0, 1.0)
+            r_est = c_rhs_ext * (1.0 - u_cand) - c_opp_ext * u_cand
+            scale_v = c_tot_ext.copy()
+            for k_e, e_obj in enumerate(network.edges):
+                wh_k = w_v_hi[k_e]
+                if wh_k <= 0.0:
+                    continue
+                scale_v[e_obj.u] += wh_k
+                scale_v[e_obj.v] += wh_k
+                diff_ij = u_cand[e_obj.v] - u_cand[e_obj.u]
+                wl_k = w_v_lo[k_e]
+                r_est[e_obj.u] += (wh_k if diff_ij >= 0.0 else wl_k) * diff_ij
+                r_est[e_obj.v] += (wh_k if diff_ij <= 0.0 else wl_k) * (-diff_ij)
+            delta_u = _gth_solve_nonneg(L_pos, d, np.maximum(0.0, r_est) + 16.0 * eps_f64 * scale_v)
+            if np.all(np.isfinite(delta_u)) and float(np.dot(network.p0, delta_u)) <= 1e-11:
+                u_cand = np.minimum(1.0, u_cand + delta_u)
+            q_hi_v, ok_v, _ = _verify_mdp_upper_exact_rational(
+                network.n_states, network.p0, network.edges, w_v_lo, w_v_hi, c_rhs_ext, c_opp_ext, u_cand
+            )
         except ValueError:
             return (0.0 if maximize else 1.0), (1.0 if maximize else 0.0), best_g, False
         if not ok_v:
@@ -2188,7 +2424,7 @@ def _certify_enum_all_vertices_one_side(
             if q_in < best_in:
                 best_in = q_in
                 best_g = g_try.copy()
-            cand_f = max(Fraction(0), p0_sum_f - Fraction(qb_hi_v))
+            cand_f = max(Fraction(0), p0_sum_f - Fraction(q_hi_v))
             if best_out_f is None or cand_f < best_out_f:
                 best_out_f = cand_f
     if best_out_f is None:
@@ -2616,6 +2852,7 @@ def box_uncertainty_bound(
             n_restarts=max(4, n_restarts // 2),
             seed=seed,
             stop_outer_below=stop_ub_max,
+            initial_incumbent=(q_max_in, g_max),
         )
         q_max_out = min(1.0, _fraction_to_float_up(Fraction(float(qm_out_b)) + pin_max_f)) if ok_max else 1.0
         q_gm_full = solve_network(network, gm_b, g_ex_max, compute_r_eff=False, accurate_flux=False).q_alpha
@@ -2680,6 +2917,7 @@ def box_uncertainty_bound(
             n_restarts=max(4, n_restarts // 2),
             seed=seed + 17,
             stop_outer_below=stop_ub_beta,
+            initial_incumbent=(1.0 - q_min_in, g_min),
         )
         q_min_out = (
             max(0.0, _fraction_to_float_down(p0_sum_f - Fraction(float(qb_out_b)) - pin_min_f))
@@ -2933,6 +3171,8 @@ def select_next_parameter(
     rng: np.random.Generator | None = None,
 ) -> tuple[str, int]:
     """Blind parameter selector using ONLY proxy network, intervals, costs, and topology."""
+    if not unrefined_edges and not unrefined_exits:
+        raise ValueError("No unrefined parameters remaining to select")
     if strategy in ("interval_gate", "heuristic_vertex"):
         assert box is not None
         sol_lo = solve_network(proxy_network, box.g_at_min, box.g_exits_at_min)
@@ -3114,7 +3354,8 @@ def simulate_refinement(
 
     lo = g_cur - deltas
     hi = g_cur + deltas
-    unrefined_edges = [k for k in range(n_edges) if deltas[k] > 0.0]
+    # Disabled edges (+inf) have zero finite interval width and must not enter unrefined_edges
+    unrefined_edges = [k for k in range(n_edges) if deltas[k] > 0.0 and math.isfinite(float(g_cur[k]))]
 
     # Optional chemical exit uncertainty (joint exchange + exit gating!)
     joint_exits = low_exit_barriers is not None
@@ -3216,7 +3457,7 @@ def simulate_refinement(
             if (not use_midpoint_estimator) and (box.q_min_outer - 1e-12 <= q_est_val <= box.q_max_outer + 1e-12):
                 qb_cur = np.clip(1.0 - sol_cur.q_states, 0.0, 1.0)
                 ql_ex, qh_ex, ok_ex = _certify_point_bounds_exact_rational(
-                    true_network, g_cur, gx_cur, sol_cur.q_states, qb_cur
+                    proxy_network, g_cur, gx_cur, sol_cur.q_states, qb_cur
                 )
                 if ok_ex:
                     q_mid_ex = 0.5 * (ql_ex + qh_ex)
@@ -3466,7 +3707,7 @@ def certify_missing_exit_sensitivity(
 
     def _impact_at(g_fl: float) -> float:
         gx_with = np.append(base_xt, float(g_fl))
-        q_with = solve_network(aug_net, base_ex, gx_with).q_alpha
+        q_with = solve_q_only(aug_net, base_ex, gx_with)
         return 100.0 * abs(q_with - base_q)
 
     max_imp_pp = _impact_at(g_min_floor)
@@ -3571,9 +3812,17 @@ def frozen_exchange_committors(
     for i in range(n):
         if exits_by_state[i]:
             has_exit[i] = True
-            g_min_i = min(g for g, _, _ in exits_by_state[i])
-            ca_i = sum(deg * math.exp(-(g - g_min_i) / rt) for g, is_t, deg in exits_by_state[i] if is_t)
-            cb_i = sum(deg * math.exp(-(g - g_min_i) / rt) for g, is_t, deg in exits_by_state[i] if not is_t)
+            g_min_i = min(g - rt * math.log(deg) for g, _, deg in exits_by_state[i])
+            ca_i = sum(
+                math.exp(max(-745.0, -(g - g_min_i) / rt + math.log(deg)))
+                for g, is_t, deg in exits_by_state[i]
+                if is_t
+            )
+            cb_i = sum(
+                math.exp(max(-745.0, -(g - g_min_i) / rt + math.log(deg)))
+                for g, is_t, deg in exits_by_state[i]
+                if not is_t
+            )
             q0[i] = ca_i / (ca_i + cb_i)
 
     z_states = [i for i in range(n) if not has_exit[i]]
@@ -3586,9 +3835,11 @@ def frozen_exchange_committors(
     z_map = {s: idx for idx, s in enumerate(z_states)}
     nz = len(z_states)
 
-    # Shift exchange barriers per connected component of Z to prevent underflow
+    # Shift exchange barriers per connected component of Z to prevent underflow (finite edges only)
     adj_z: list[list[tuple[int, int]]] = [[] for _ in range(nz)]
     for k, e in enumerate(network.edges):
+        if not math.isfinite(float(ge[k])):
+            continue
         in_u = e.u in z_map
         in_v = e.v in z_map
         if in_u and in_v:
@@ -3610,17 +3861,20 @@ def frozen_exchange_committors(
                     stack.append(v)
         cid += 1
 
-    # Per-Z-component reference barrier
+    # Per-Z-component reference effective barrier (folding degeneracy; skip +inf disabled edges)
     comp_gref = [float("inf")] * cid
     for k, e in enumerate(network.edges):
+        if not math.isfinite(float(ge[k])):
+            continue
+        g_eff = float(ge[k]) - rt * math.log(float(e.degeneracy))
         if e.u in z_map:
             c_u = comp_z[z_map[e.u]]
-            if ge[k] < comp_gref[c_u]:
-                comp_gref[c_u] = float(ge[k])
+            if g_eff < comp_gref[c_u]:
+                comp_gref[c_u] = g_eff
         if e.v in z_map:
             c_v = comp_z[z_map[e.v]]
-            if ge[k] < comp_gref[c_v]:
-                comp_gref[c_v] = float(ge[k])
+            if g_eff < comp_gref[c_v]:
+                comp_gref[c_v] = g_eff
 
     sub_edges: list[ExchangeEdge] = []
     sub_w: list[float] = []
@@ -3628,24 +3882,29 @@ def frozen_exchange_committors(
     cb_eff = np.zeros(nz, dtype=float)
 
     for k, e in enumerate(network.edges):
+        if not math.isfinite(float(ge[k])):
+            continue
         in_u = e.u in z_map
         in_v = e.v in z_map
         if in_u and in_v:
             iu, iv = z_map[e.u], z_map[e.v]
             gref = comp_gref[comp_z[iu]]
-            w = float(e.degeneracy) * math.exp(-(float(ge[k]) - gref) / rt)
+            arg = -(float(ge[k]) - gref) / rt + math.log(float(e.degeneracy))
+            w = 0.0 if arg < -745.0 else math.exp(arg)
             sub_edges.append(ExchangeEdge(iu, iv, float(ge[k]), e.label, e.degeneracy))
             sub_w.append(w)
         elif in_u and has_exit[e.v]:
             iu = z_map[e.u]
             gref = comp_gref[comp_z[iu]]
-            w = float(e.degeneracy) * math.exp(-(float(ge[k]) - gref) / rt)
+            arg = -(float(ge[k]) - gref) / rt + math.log(float(e.degeneracy))
+            w = 0.0 if arg < -745.0 else math.exp(arg)
             ca_eff[iu] += w * q0[e.v]
             cb_eff[iu] += w * (1.0 - q0[e.v])
         elif in_v and has_exit[e.u]:
             iv = z_map[e.v]
             gref = comp_gref[comp_z[iv]]
-            w = float(e.degeneracy) * math.exp(-(float(ge[k]) - gref) / rt)
+            arg = -(float(ge[k]) - gref) / rt + math.log(float(e.degeneracy))
+            w = 0.0 if arg < -745.0 else math.exp(arg)
             ca_eff[iv] += w * q0[e.u]
             cb_eff[iv] += w * (1.0 - q0[e.u])
 
@@ -3824,12 +4083,17 @@ def certify_conformational_memory_bound(
         raise ValueError("edge_lower/edge_upper shape mismatch with network.edges")
     if x_lo.shape != (len(network.exits),) or x_hi.shape != (len(network.exits),):
         raise ValueError("exit_lower/exit_upper shape mismatch with network.exits")
-    if np.any(np.isnan(e_lo)) or np.any(np.isnan(e_hi)) or np.any(e_lo > e_hi):
-        raise ValueError("Invalid edge barrier interval: require edge_lower <= edge_upper without NaN")
-    if np.any(np.isnan(x_lo)) or np.any(np.isnan(x_hi)) or np.any(x_lo > x_hi):
-        raise ValueError("Invalid exit barrier interval: require exit_lower <= exit_upper without NaN")
+    if np.any(np.isnan(e_lo)) or np.any(np.isnan(e_hi)) or np.any(np.isneginf(e_lo)) or np.any(np.isneginf(e_hi)) or np.any(e_lo > e_hi):
+        raise ValueError("Invalid edge barrier interval: require finite or +inf with edge_lower <= edge_upper")
+    if (not np.all(np.isfinite(x_lo))) or (not np.all(np.isfinite(x_hi))) or np.any(x_lo > x_hi):
+        raise ValueError("Invalid exit barrier interval: require finite exit_lower <= exit_upper")
 
-    e_mid = np.where(np.isinf(e_lo) & np.isinf(e_hi), e_lo, 0.5 * (e_lo + e_hi))
+    def _safe_edge_mid(elo_a: np.ndarray, ehi_a: np.ndarray) -> np.ndarray:
+        fin_l = np.isfinite(elo_a)
+        fin_h = np.isfinite(ehi_a)
+        return np.where(fin_l & fin_h, 0.5 * (elo_a + ehi_a), np.where(fin_l, elo_a + 5.0, elo_a))
+
+    e_mid = _safe_edge_mid(e_lo, e_hi)
     x_mid = 0.5 * (x_lo + x_hi)
 
     def _in_box(ge: np.ndarray, gx: np.ndarray) -> bool:
@@ -3843,8 +4107,18 @@ def certify_conformational_memory_bound(
     if p0_vertices is None:
         verts = [np.eye(n)[i] for i in range(n)]
     else:
-        verts = [np.asarray(v, dtype=float) for v in p0_vertices]
-        verts = [v / float(v.sum()) for v in verts]
+        verts_raw = [np.asarray(v, dtype=float) for v in p0_vertices]
+        if not verts_raw:
+            raise ValueError("p0_vertices must be non-empty when provided")
+        verts = []
+        for idx_v, v in enumerate(verts_raw):
+            if v.shape != (n,) or (not np.all(np.isfinite(v))) or np.any(v < -1e-12):
+                raise ValueError(f"p0_vertices[{idx_v}] must be finite, non-negative, length {n}")
+            v_c = np.clip(v, 0.0, None)
+            s_v = float(v_c.sum())
+            if s_v <= 0.0:
+                raise ValueError(f"p0_vertices[{idx_v}] has zero sum")
+            verts.append(v_c / s_v)
 
     vert_nets = [
         ConformerNetwork(n, v, network.edges, network.exits, network.temperature, network.name, network.state_labels)
@@ -3866,7 +4140,7 @@ def certify_conformational_memory_bound(
         elo: np.ndarray, ehi: np.ndarray, xlo: np.ndarray, xhi: np.ndarray
     ) -> tuple[float, float, float, float, float, list[tuple[float, float]], list[tuple[float, float]], bool, list[tuple[np.ndarray, np.ndarray]]]:
         ivs: list[tuple[float, float]] = []
-        sub_emid = np.where(np.isinf(elo) & np.isinf(ehi), elo, 0.5 * (elo + ehi))
+        sub_emid = _safe_edge_mid(elo, ehi)
         sub_xmid = 0.5 * (xlo + xhi)
         wpts: list[tuple[np.ndarray, np.ndarray]] = [(sub_emid, sub_xmid)]
         cert_ok = True
@@ -4089,7 +4363,7 @@ def certify_conformational_memory_bound(
             if cur_top <= max(tol, m_lower + 1e-4):
                 break
             # Choose coordinate (across exits and exchanges) maximizing midpoint selectivity swing * width
-            mid_e = np.where(np.isinf(slo_e) & np.isinf(shi_e), slo_e, 0.5 * (slo_e + shi_e))
+            mid_e = _safe_edge_mid(slo_e, shi_e)
             mid_x = 0.5 * (slo_x + shi_x)
             # Average p0 across vertices to gauge which parameter most drives common-mode Q shift
             p_avg = np.mean(np.vstack(verts), axis=0)
@@ -4111,9 +4385,15 @@ def certify_conformational_memory_bound(
                 if sc > best_score:
                     best_score, best_kind, best_idx = sc, "exit", xi
             for ei in range(n_e):
-                w_e = float(shi_e[ei] - slo_e[ei])
-                if w_e <= 1e-9:
+                if not math.isfinite(float(slo_e[ei])):
                     continue
+                if math.isfinite(float(shi_e[ei])):
+                    w_e = float(shi_e[ei] - slo_e[ei])
+                    if w_e <= 1e-9:
+                        continue
+                else:
+                    # Finite lower bound with +inf upper bound: cap effective width to prevent inf split loop
+                    w_e = 10.0
                 ed_obj = network.edges[ei]
                 sens = abs(float(sol_m.w_edges[ei]) * float(sol_m.lam[ed_obj.u] - sol_m.lam[ed_obj.v]) * float(sol_m.q_states[ed_obj.u] - sol_m.q_states[ed_obj.v]))
                 sc = w_e * (sens + 1e-6)
@@ -4130,7 +4410,11 @@ def certify_conformational_memory_bound(
                 xlo2 = slo_x.copy(); xlo2[best_idx] = xm
                 children = [(slo_e, shi_e, slo_x, xhi1), (slo_e, shi_e, xlo2, shi_x)]
             else:
-                em = 0.5 * (slo_e[best_idx] + shi_e[best_idx])
+                if math.isfinite(float(shi_e[best_idx])):
+                    em = 0.5 * (slo_e[best_idx] + shi_e[best_idx])
+                else:
+                    # Split [lo, +inf] cleanly into [lo, lo + 10] and [lo + 10, +inf]
+                    em = float(slo_e[best_idx]) + 10.0
                 ehi1 = shi_e.copy(); ehi1[best_idx] = em
                 elo2 = slo_e.copy(); elo2[best_idx] = em
                 children = [(slo_e, ehi1, slo_x, shi_x), (elo2, shi_e, slo_x, shi_x)]
@@ -4259,17 +4543,28 @@ def check_geometry_sanity(
 
     for pair in active_bond_pairs or ():
         i, j = int(pair[0]), int(pair[1])
+        if not (0 <= i < n and 0 <= j < n) or i == j:
+            reasons.append(f"Invalid active bond atom indices ({i}, {j}) for n_atoms={n}")
+            continue
         r = float(np.linalg.norm(pts[i] - pts[j]))
         if not (active_bond_range[0] <= r <= active_bond_range[1]):
             reasons.append(
                 f"Active bond r({symbols[i]}{i}-{symbols[j]}{j})={r:.3f} A outside [{active_bond_range[0]:.2f}, {active_bond_range[1]:.2f}] A"
             )
 
-    if lowest_freq_cm1 is not None and float(lowest_freq_cm1) > -15.0:
-        reasons.append(f"Missing/weak imaginary TS mode (lowest_freq={float(lowest_freq_cm1):.1f} cm^-1)")
+    if lowest_freq_cm1 is not None:
+        lf = float(lowest_freq_cm1)
+        if not math.isfinite(lf):
+            reasons.append(f"Non-finite lowest frequency ({lowest_freq_cm1})")
+        elif lf > -15.0:
+            reasons.append(f"Missing/weak imaginary TS mode (lowest_freq={lf:.1f} cm^-1)")
 
-    if grad_norm is not None and float(grad_norm) > max_grad_norm:
-        reasons.append(f"Large surrogate gradient norm ({float(grad_norm):.4f} > {max_grad_norm:.4f})")
+    if grad_norm is not None:
+        gn = float(grad_norm)
+        if not math.isfinite(gn):
+            reasons.append(f"Non-finite surrogate gradient norm ({grad_norm})")
+        elif gn > max_grad_norm:
+            reasons.append(f"Large surrogate gradient norm ({gn:.4f} > {max_grad_norm:.4f})")
 
     if reasons:
         reasons.append("Insufficient evidence for reliable barrier-box coverage")
@@ -4299,17 +4594,19 @@ def compute_mixing_diagnostics(
     if g_exits is not None:
         net_eff = net_eff.with_exit_barriers(g_exits)
 
+    if edge_classes is not None and len(edge_classes) != net_eff.n_edges:
+        raise ValueError(
+            f"edge_classes length ({len(edge_classes)}) must match n_edges ({net_eff.n_edges})"
+        )
+
     sol = solve_network(net_eff, compute_r_eff=False)
     n = net_eff.n_states
-    ge = net_eff.edge_barriers()
-    gx = net_eff.exit_barriers()
-    rt = net_eff.rt
-    g_ref = sol.g_ref
 
     L = np.zeros((n, n), dtype=float)
     c_tot = np.zeros(n, dtype=float)
+    # Reuse sol.c_exits (same per-component g_ref_state shift as sol.w_edges; prevents overflow/scale mismatch)
     for idx, ex in enumerate(net_eff.exits):
-        c_tot[ex.state] += ex.degeneracy * math.exp(-(float(gx[idx]) - g_ref) / rt)
+        c_tot[ex.state] += float(sol.c_exits[idx])
 
     ex_by_class: dict[str, float] = {}
     total_ex = 0.0
@@ -4361,6 +4658,14 @@ def verify_polytope_membership_exact(
 
     v_arr = np.asarray(p0_vertices, dtype=float)
     p0_vec = np.asarray(p0, dtype=float)
+    if v_arr.ndim != 2 or v_arr.shape[0] < 1:
+        raise ValueError(f"p0_vertices must be a non-empty 2D array (K, N), got shape {v_arr.shape}")
+    if p0_vec.ndim != 1 or p0_vec.shape[0] != v_arr.shape[1]:
+        raise ValueError(f"p0 must be 1D of length {v_arr.shape[1]}, got shape {p0_vec.shape}")
+    if not (np.all(np.isfinite(v_arr)) and np.all(np.isfinite(p0_vec))):
+        raise ValueError("p0 and p0_vertices must contain only finite values")
+    if not (math.isfinite(float(tol)) and float(tol) >= 0.0):
+        raise ValueError(f"tol must be finite and >= 0, got {tol}")
     k_v, n_s = v_arr.shape
 
     c_obj = np.concatenate([np.zeros(k_v, dtype=float), np.ones(n_s, dtype=float)])
@@ -4481,20 +4786,28 @@ def minimum_population_shift_f_crit(
     q = np.asarray(q_states, dtype=float)
     p0_v = np.asarray(p0, dtype=float)
     n = len(q)
-    if len(p0_v) != n:
-        raise ValueError("q_states and p0 must have identical length")
-    if tol < 0.0:
-        raise ValueError("tol must be >= 0")
+    if q.ndim != 1 or p0_v.ndim != 1 or len(p0_v) != n or n < 1:
+        raise ValueError("q_states and p0 must be non-empty 1D arrays of identical length")
+    if not (np.all(np.isfinite(q)) and np.all(np.isfinite(p0_v))):
+        raise ValueError("q_states and p0 must contain only finite values")
+    if not (math.isfinite(float(tol)) and float(tol) >= 0.0):
+        raise ValueError("tol must be finite and >= 0")
     if np.any(p0_v < -1e-12) or abs(float(np.sum(p0_v)) - 1.0) > 1e-9:
         raise ValueError("p0 must be a valid probability distribution on the simplex")
+    if m_upper_simplex is not None and (not math.isfinite(float(m_upper_simplex)) or float(m_upper_simplex) < 0.0):
+        raise ValueError(f"m_upper_simplex must be finite and >= 0, got {m_upper_simplex}")
+    if m_upper_polytope is not None and (not math.isfinite(float(m_upper_polytope)) or float(m_upper_polytope) < 0.0):
+        raise ValueError(f"m_upper_polytope must be finite and >= 0, got {m_upper_polytope}")
 
     q_nom = float(p0_v @ q)
     if p0_vertices is None:
         v_arr = np.eye(n, dtype=float)
     else:
         v_arr = np.asarray(p0_vertices, dtype=float)
-        if v_arr.ndim != 2 or v_arr.shape[1] != n:
-            raise ValueError(f"p0_vertices must have shape (K, {n})")
+        if v_arr.ndim != 2 or v_arr.shape[0] < 1 or v_arr.shape[1] != n:
+            raise ValueError(f"p0_vertices must have shape (K >= 1, {n})")
+        if not np.all(np.isfinite(v_arr)) or np.any(v_arr < -1e-12) or not np.allclose(np.sum(v_arr, axis=1), 1.0, atol=1e-6):
+            raise ValueError("Each row of p0_vertices must be a valid non-negative probability distribution summing to 1")
         is_member, exact_l1_res, _ = verify_polytope_membership_exact(p0_v, v_arr)
         if not is_member:
             raise ValueError(
@@ -4598,6 +4911,13 @@ def minimum_population_shift_f_crit(
                     "dual_verified": bool(lp.status == 2),
                 }
 
+        # When neither direction is reachable, top-level dual_verified holds iff BOTH infeasibility
+        # certificates are verified (preventing false negative dual_verified=False on unreachable shifts).
+        if not np.isfinite(best_tv):
+            dual_verified = bool(
+                all(dir_certs.get(d, {}).get("dual_verified", False) for d in ("increase", "decrease"))
+            )
+
     f_tv_box_lo = None
     if m_upper_simplex is not None:
         f_tv_box_lo = float(tol / m_upper_simplex) if m_upper_simplex > 0.0 else float("inf")
@@ -4629,6 +4949,7 @@ def upstream_birth_polytope_outward_interval(
     delta_lower_kcal: Sequence[float],
     delta_upper_kcal: Sequence[float],
     temperature: float = 298.15,
+    audit_vertices: bool = True,
 ) -> dict[str, object]:
     """Compute strict outward interval enclosures [p_lo_out, p_hi_out] for Eyring kinetic-birth
     probabilities p_k(G) = exp(-G_k / RT) / sum_m exp(-G_m / RT) across a continuous upstream
@@ -4657,6 +4978,11 @@ def upstream_birth_polytope_outward_interval(
             raise ValueError(f"Non-finite barrier or delta entry at index {k}")
         if dl_arr[k] > du_arr[k]:
             raise ValueError(f"delta_lower_kcal[{k}]={dl_arr[k]} exceeds delta_upper_kcal[{k}]={du_arr[k]}")
+    if audit_vertices and m > 16:
+        raise ValueError(
+            f"audit_vertices=True enumerates 2^M vertices and is capped at M <= 16 (got M={m}); "
+            "pass audit_vertices=False to compute O(M^2) exact outward [p_min_out, p_max_out] directly."
+        )
 
     with localcontext() as ctx:
         ctx.prec = 95
@@ -4689,29 +5015,30 @@ def upstream_birth_polytope_outward_interval(
             p_hi_val = float(num_hi / den_lo)
             p_max_out.append(min(1.0, float(np.nextafter(p_hi_val, 1.0))))
 
-        # Audit all 2^m vertices: exact Decimal vs float64 normalization drift
+        # Audit all 2^m vertices when audit_vertices=True: exact Decimal vs float64 normalization drift
         max_f64_drift = 0.0
         vertex_intervals = []
-        for mask in range(1 << m):
-            g_v_d = [g_hi_d[k] if ((mask >> k) & 1) else g_lo_d[k] for k in range(m)]
-            w_lo = [_w_out(gv)[0] for gv in g_v_d]
-            w_hi = [_w_out(gv)[1] for gv in g_v_d]
-            p_v_lo = [max(0.0, float(np.nextafter(float(w_lo[k] / (w_lo[k] + sum(w_hi[j] for j in range(m) if j != k))), 0.0))) for k in range(m)]
-            p_v_hi = [min(1.0, float(np.nextafter(float(w_hi[k] / (w_hi[k] + sum(w_lo[j] for j in range(m) if j != k))), 1.0))) for k in range(m)]
-            # Float64 comparison
-            g_v_f = np.array([float(gv) for gv in g_v_d], dtype=float)
-            w_f = np.exp(-(g_v_f - float(g_ref)) / (R_KCAL * float(temperature)))
-            p_f = w_f / float(np.sum(w_f))
-            p_dec_mid = [float((w_lo[k] + w_hi[k]) / sum(w_lo[j] + w_hi[j] for j in range(m))) for k in range(m)]
-            drift = float(np.max(np.abs(p_f - np.array(p_dec_mid))))
-            if drift > max_f64_drift:
-                max_f64_drift = drift
-            vertex_intervals.append({
-                "mask": mask,
-                "p_lo_out": p_v_lo,
-                "p_hi_out": p_v_hi,
-                "p_float64": [float(x) for x in p_f],
-            })
+        if audit_vertices:
+            for mask in range(1 << m):
+                g_v_d = [g_hi_d[k] if ((mask >> k) & 1) else g_lo_d[k] for k in range(m)]
+                w_lo = [_w_out(gv)[0] for gv in g_v_d]
+                w_hi = [_w_out(gv)[1] for gv in g_v_d]
+                p_v_lo = [max(0.0, float(np.nextafter(float(w_lo[k] / (w_lo[k] + sum(w_hi[j] for j in range(m) if j != k))), 0.0))) for k in range(m)]
+                p_v_hi = [min(1.0, float(np.nextafter(float(w_hi[k] / (w_hi[k] + sum(w_lo[j] for j in range(m) if j != k))), 1.0))) for k in range(m)]
+                # Float64 comparison
+                g_v_f = np.array([float(gv) for gv in g_v_d], dtype=float)
+                w_f = np.exp(-(g_v_f - float(g_ref)) / (R_KCAL * float(temperature)))
+                p_f = w_f / float(np.sum(w_f))
+                p_dec_mid = [float((w_lo[k] + w_hi[k]) / sum(w_lo[j] + w_hi[j] for j in range(m))) for k in range(m)]
+                drift = float(np.max(np.abs(p_f - np.array(p_dec_mid))))
+                if drift > max_f64_drift:
+                    max_f64_drift = drift
+                vertex_intervals.append({
+                    "mask": mask,
+                    "p_lo_out": p_v_lo,
+                    "p_hi_out": p_v_hi,
+                    "p_float64": [float(x) for x in p_f],
+                })
 
     return {
         "verification_layer": "95digit_decimal_outward_interval_to_binary64",
