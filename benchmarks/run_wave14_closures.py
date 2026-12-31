@@ -2,7 +2,7 @@
 """
 Wave-14 Comprehensive Mathematical, Mechanistic, and Benchmark Closures for KinBound.
 
-Produces reproducible, auditable JSON (`results/wave14_closures.json`) covering:
+Produces reproducible, auditable JSON (`data/extended_audits/wave14_closures.json`) covering:
   1. MC2: Three-tier conformational memory M(Delta), M(P_up), and minimum population
           redistribution shift f_crit^TV(2 pp) & f_crit^mix(2 pp) across all major real
           chemical systems.
@@ -58,7 +58,7 @@ from benchmarks.run_phosphine_and_3int import (
 from benchmarks import run_real_systems as erc
 
 DATA = ROOT / "data"
-OUT = ROOT / "results" / "wave14_closures.json"
+OUT = DATA / "extended_audits" / "wave14_closures.json"
 
 
 # ==============================================================================

@@ -1981,6 +1981,14 @@ def test_wave16_mc3_mc4_full_simplex_tv_lt_mixing_and_outward_upstream():
             assert u["p_min_out"][k] <= v["p_lo_out"][k]
             assert v["p_hi_out"][k] <= u["p_max_out"][k]
 
+    # Guardrail checks: outside p0 rejected in f_crit; inverted delta / non-positive T rejected in outward upstream
+    with pytest.raises(ValueError):
+        minimum_population_shift_f_crit([0.9, 0.1], [0.9, 0.1], tol=0.02, p0_vertices=[[0.45, 0.55], [0.55, 0.45]], m_upper_simplex=0.80, m_upper_polytope=0.08)
+    with pytest.raises(ValueError):
+        upstream_birth_polytope_outward_interval([20.0, 21.0], [2.0, -1.0], [1.0, 1.0], 298.15)
+    with pytest.raises(ValueError):
+        upstream_birth_polytope_outward_interval([20.0], [-1.0], [1.0], 0.0)
+
 
 
 

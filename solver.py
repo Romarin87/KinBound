@@ -4485,6 +4485,8 @@ def minimum_population_shift_f_crit(
         raise ValueError("q_states and p0 must have identical length")
     if tol < 0.0:
         raise ValueError("tol must be >= 0")
+    if np.any(p0_v < -1e-12) or abs(float(np.sum(p0_v)) - 1.0) > 1e-9:
+        raise ValueError("p0 must be a valid probability distribution on the simplex")
 
     q_nom = float(p0_v @ q)
     if p0_vertices is None:
@@ -4493,6 +4495,13 @@ def minimum_population_shift_f_crit(
         v_arr = np.asarray(p0_vertices, dtype=float)
         if v_arr.ndim != 2 or v_arr.shape[1] != n:
             raise ValueError(f"p0_vertices must have shape (K, {n})")
+        is_member, exact_l1_res, _ = verify_polytope_membership_exact(p0_v, v_arr)
+        if not is_member:
+            raise ValueError(
+                f"Nominal p0 lies outside conv(p0_vertices) "
+                f"(exact L1 residual {float(exact_l1_res):.3e} > tol); "
+                f"f_crit requires p0 in P."
+            )
 
     q_verts = v_arr @ q
     max_up = float(np.max(q_verts) - q_nom)
@@ -4641,6 +4650,13 @@ def upstream_birth_polytope_outward_interval(
     m = len(g_arr)
     if not (len(dl_arr) == m and len(du_arr) == m and m >= 1):
         raise ValueError("g_upstream_kcal, delta_lower_kcal, delta_upper_kcal must have equal positive length")
+    if not (math.isfinite(float(temperature)) and float(temperature) > 0.0):
+        raise ValueError(f"temperature must be finite and positive, got {temperature}")
+    for k in range(m):
+        if not (math.isfinite(g_arr[k]) and math.isfinite(dl_arr[k]) and math.isfinite(du_arr[k])):
+            raise ValueError(f"Non-finite barrier or delta entry at index {k}")
+        if dl_arr[k] > du_arr[k]:
+            raise ValueError(f"delta_lower_kcal[{k}]={dl_arr[k]} exceeds delta_upper_kcal[{k}]={du_arr[k]}")
 
     with localcontext() as ctx:
         ctx.prec = 95
