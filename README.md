@@ -26,8 +26,9 @@ KinBound/
 │   ├── run_14state_composite.py  # 14-state 53-TS composite benchmark
 │   ├── run_robust_radius_and_ablations.py # EMN robustness radii & curated pinning ablation
 │   ├── run_stress_motifs.py      # Adversarial coupled motifs vs local adjoint & Morris
-│   └── run_wave14_closures.py    # Three-tier memory/f_crit, B3 exact-rational witness & rewiring,
-│                                 # two-sided bracketed 4-st/7-st radii, and 4-class paired ablation
+│   ├── run_wave14_closures.py    # Three-tier memory/f_crit, B3 exact-rational witness & rewiring,
+│   │                             # two-sided bracketed 4-st/7-st radii, and 4-class paired ablation
+│   └── verify_p0_chemical_science.py # Reproduces B3_P0_updated upstream birth-distribution joint certification
 ├── workflows/                    # ORCA 6.1.1 / GFN2-xTB / MACE-OMol calculation workflows
 └── data/
     ├── synthetic/                # 750-trial synthetic suite, stress motifs, ablations, scaling
@@ -35,8 +36,8 @@ KinBound/
     ├── prospective_pilots/       # Blind prospective pilots (Claisen, Germacrene A, L-Proline, Lu, Cope)
     ├── asymmetric_emn/           # 58-atom asymmetric EMN, upstream p0, alpha-cyclization, 3-int, DLPNO-CCSD(T)
     ├── phosphine_series/         # 5 uniform-DFT phosphines + 14-state composite + 16-state 58-TS full DFT
-    └── extended_audits/          # 58-TS coverage/28-IRC audit, frozen E02 manifests & step logs,
-                                  # 15-protocol EMN audit, SCIP 10.0 comparisons, wave14_closures.json
+    └── extended_audits/          # 58-TS/36-IRC B3 audit, upstream additions, competitive gamma exits,
+                                  # frozen E02 manifests (v1-v3, F1-F7), 124-TS cost ledger, p0_chemical_science_audit.json
 ```
 
 ## Benchmark Protocol Summary
@@ -45,8 +46,8 @@ KinBound/
 | :--- | :--- | :--- | :--- | :--- |
 | Synthetic & 4-class ablations | Fixed $\delta = 2.0\text{--}2.5\ \mathrm{kcal\ mol^{-1}}$ | None (fixed synthetic noise) | Equal-cost query count & solver time | `benchmarks/run_ablations_and_scaling.py`, `benchmarks/run_wave14_closures.py` |
 | Curated 6-network suite (1 M, 91 TSs) | LOSO MACE-OMol+ALPB calibrated $\delta_{\mathrm{ex}}, \delta_{\mathrm{exit}}$ | `1.15x` online inflation (`min_delta = 1.0`) when residual exceeds prior $\delta$ | Equal-cost query count + ORCA 6.1.1 hours (with & without Hayashi) | `benchmarks/run_real_systems.py` |
-| Pre-registered E02 families (F1–F5) | Same-geometry & blind-seed dual-surrogate boxes | `1.5x` max-observed-error inflation (cap `12 kcal/mol`); pre-locked $\tau_{\mathrm{dis}}=15.0\ \mathrm{kcal\ mol^{-1}}$ abstention | Single-source CPU-h, F1–F4 resolved vs F5 unresolved, `C` / `S` / `C_Q`, 40/40 F1–F3 Freq audit & step logs | `data/extended_audits/e02_preregistration_manifest.json`, `data/extended_audits/e02_wave14_f4_f5_manifest.json`, `data/extended_audits/e02_all5_preregistered_results.json`, `data/extended_audits/e02_step_by_step_logs.json` |
-| 16-state `PMe2(o-Tol)` & five-phosphine series | Uniform $\pm 0.5, \pm 1.0, \pm 1.006, \pm 2.0\ \mathrm{kcal\ mol^{-1}}$ & LOSO surrogate | None (fixed box certification) | All-state & 3-domain $I_{\mathrm{out}}$, $M(B)$, $f_{\mathrm{crit}}$, 28-IRC, global $t_{\min}(\mathcal{B})$ & fixed-$G$ witness | `benchmarks/run_16state_and_calibration.py`, `benchmarks/run_wave14_closures.py` |
+| Pre-registered E02 families (F1–F7) | Same-geometry & strictly zero-leakage blind-seed dual-surrogate boxes | `1.5x` max-observed-error inflation (cap `12 kcal/mol`); pre-locked $\tau_{\mathrm{dis}}=15.0\ \mathrm{kcal\ mol^{-1}}$ abstention | Core-hour ledger (`H_full` vs `H_policy`), resolved (F1, F2, F4, F6, F7) vs unresolved (F3, F5), `C` / `S` / `C_Q`, IRC/displacement audits | `data/extended_audits/e02_preregistration_manifest.json`, `e02_wave14_f4_f5_manifest.json`, `e02_wave17_f6_f11_manifest.json`, `p0_chemical_science_audit.json` |
+| 16-state `PMe2(o-Tol)` & five-phosphine series | Uniform $\pm 0.5, \pm 1.0, \pm 1.006, \pm 2.0\ \mathrm{kcal\ mol^{-1}}$ & LOSO surrogate | None (fixed box certification) | All-state & 3-domain $I_{\mathrm{out}}$, $M(B)$, $f_{\mathrm{crit}}$, 36-IRC (`B3_P0_updated`), upstream P–C birth distribution $p_0^{\mathrm{up}}$ & joint certification | `benchmarks/run_16state_and_calibration.py`, `benchmarks/run_wave14_closures.py`, `benchmarks/verify_p0_chemical_science.py` |
 
 ## Quick Start & Verification
 
@@ -54,4 +55,5 @@ KinBound/
 pip install -r requirements.txt
 pytest -q tests/
 python tests/independent_exact_rational.py
+python benchmarks/verify_p0_chemical_science.py
 ```

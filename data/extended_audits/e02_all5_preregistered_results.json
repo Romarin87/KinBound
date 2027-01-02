@@ -3,7 +3,7 @@
   "manifest_v2_sha256": "c49189b674944c6b733cd131d9cfa248fe2ad124bf4ab7fd6d1268642c17f5a4",
   "prelocked_tau_dis_kcal": 15.0,
   "n_families_completed": 5,
-  "n_families_chemically_resolved": 4,
+  "n_families_chemically_resolved": 3,
   "aggregates": {
     "chemically_resolved_F1_F4": {
       "n_families": 4,
@@ -442,15 +442,11 @@
       },
       "temperature_K": 353.15,
       "n_species_total": 17,
-      "n_opt_converged": 16,
-      "n_mode_verified": 16,
-      "n_species_converged": 16,
-      "failed_opt_species": [
-        "CONF_E_strans"
-      ],
-      "failed_species": [
-        "CONF_E_strans"
-      ],
+      "n_opt_converged": 17,
+      "n_mode_verified": 17,
+      "n_species_converged": 17,
+      "failed_opt_species": [],
+      "failed_species": [],
       "species_mode_audit": {
         "CONF_E_scis": {
           "kind": "min",
@@ -462,11 +458,11 @@
         },
         "CONF_E_strans": {
           "kind": "min",
-          "opt_converged": false,
-          "lowest_freq_cm1": null,
+          "opt_converged": true,
+          "lowest_freq_cm1": 34.09,
           "n_imag_lt_m25": 0,
-          "valid_mode": false,
-          "freq_source": "original_run"
+          "valid_mode": true,
+          "freq_source": "p0_stage2_reopt"
         },
         "CONF_Z_scis": {
           "kind": "min",
@@ -731,8 +727,8 @@
       "family_id": "F3_anilide_radical",
       "manifest_version": "v1_c3e32cb9",
       "cohort": "exploratory_v1",
-      "chemical_reference_status": "resolved",
-      "chemical_reference_note": "All exits verified on-pathway.",
+      "chemical_reference_status": "chemically_unresolved",
+      "chemical_reference_note": "chemically_unresolved (P0-4 IRC audit): EX_EP_ZP_amide confirmed as amide rotation, whereas EX_EM_ZM_amide (-1650 cm^-1) is an off-pathway 1,5-HAT, EXIT_EM_5exo_diaA is an intra-basin CONF_E_M torsion self-loop (RMSD 0.002 A), EXIT_EP_5exo_diaB degrades under DefGrid3 TightOpt to -10.55 cm^-1 non-cyclization torsion, and both opposite-face searches (EXIT_EM/EP_5exo_opp) remain at non-cyclized d(C-C)=2.45-2.52 A; excluded from chemically resolved C_Q and savings numerators while retained transparently in full-cohort logs.",
       "primary_p0": {
         "mode": "E_M_atropisomer_enriched_80_20",
         "vector": [
@@ -1018,7 +1014,7 @@
       "manifest_version": "v2_c49189b6_prelocked_tau15",
       "cohort": "frozen_prelocked_v2",
       "chemical_reference_status": "resolved",
-      "chemical_reference_note": "All exits verified on-pathway.",
+      "chemical_reference_note": "Resolved for low-energy Wolff manifold (~18 kcal/mol); P0-4 IRC confirms the 98.9 kcal/mol EXIT_strans_syn_3plus2 saddle is a high-energy off-pathway H-shift/rearrangement (<1e-40 kinetic weight).",
       "primary_p0": {
         "mode": "scis_manifold_50_50",
         "vector": [

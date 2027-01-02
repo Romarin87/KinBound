@@ -1,0 +1,273 @@
+{
+  "manifest_id": "E02_preregistration_v3_F6_F11_P02",
+  "frozen_timestamp_utc": "2027-01-01T13:50:00Z",
+  "staged_execution_protocol": {
+    "batch_plan": "2+4 staged execution: run pilot batch (F6, F7; 10 TSs + 2 IRCs) first; apply pre-registered stop-loss rule before committing remaining 26 TSs + 4 IRCs (F8-F11).",
+    "stop_loss_rule": "If both pilot families (F6 and F7) trigger pre-locked abstention/fallback (0/2 accepted early stops), stop at exploratory feasibility and do not spend the remaining 26 TS budget on F8-F11. Proceed to F8-F11 only if at least 1/2 pilot families accepts early stop with zero certification miss and resolved DFT reference.",
+    "zero_leakage_rule": "All blind seeds (GFN2-xTB/ALPB geometries + harmonic thermo) and dual-surrogate scores (MACE-OMol float64 + ALPB solvent shift, and GFN2-xTB/ALPB) are computed and locked to blind_seeds_locked.json BEFORE any ORCA DFT job is executed. The online KinBound policy queries one TS at a time and writes blind_decision_locked.json (with UTC timestamp and SHA-256) strictly BEFORE unqueried TS DFT references are computed. All overhead (seed generation, surrogate scoring, common reference conformer/monomer DFT, retries, failed attempts, and fallbacks) is logged in CPU core-hours (wall_sec * n_cores / 3600).",
+    "acceptance_targets_6fam": {
+      "n_independent_families": 6,
+      "min_accepted_early_stops": 4,
+      "min_competitive_accepted_50_70": 1,
+      "accepted_Q_ref_in_interval_pct": 100.0,
+      "accepted_max_abs_err_pp": 2.0,
+      "accepted_max_width_pp": 2.0,
+      "min_net_core_hour_savings_with_fallback_pct": 15.0,
+      "min_median_family_savings_pct": 0.0,
+      "min_lofo_net_savings_pct": 0.0,
+      "max_unresolved_accepted": 0
+    }
+  },
+  "frozen_surrogate_and_stopping_rules": {
+    "primary_surrogate": "MACE-OMol(float64) + GFN2-xTB(ALPB solvent shift) + GFN2-xTB(ALPB) harmonic thermo",
+    "secondary_surrogate": "GFN2-xTB(ALPB)",
+    "reference_dft": "wB97M-V/def2-TZVPPD/CPCM(solvent)//wB97X-3c/CPCM(solvent) (RKS closed-shell singlet)",
+    "fixed_loso_half_widths_kcal": {
+      "exchange_ts": 2.0,
+      "exit_ts": 2.5
+    },
+    "adaptive_rule": "half_width = min(12.0, max(fixed_loso, |G_mace - G_xtb|, 1.5 * max_observed_queried_residual))",
+    "residual_inflation_factor": 1.5,
+    "max_half_width_kcal": 12.0,
+    "prelocked_blind_abstention_threshold_kcal": 15.0,
+    "abstention_fallback_policy": "If max_p |G_p^MACE - G_p^xTB| > 15.0 kcal/mol on blind xTB seeds OR check_geometry_sanity() flags a distortion OR any queried TS fails DFT optimization/mode verification, abstain from early stop and route the full candidate pool to DFT (retaining all prior surrogate/query costs in H_policy).",
+    "stopping_tolerance_pp": 2.0,
+    "stopping_condition": "box.certified and box.outer_width <= 0.02 and (box.q_min_outer - 1e-12 <= q_est <= box.q_max_outer + 1e-12) and no geometry/abstention flags",
+    "solver_params": {
+      "exact_threshold": 10,
+      "max_bnb_nodes": 120,
+      "pin_budget": 0.005,
+      "selection_rule": "interval_gate (FPS)"
+    },
+    "endpoint_verification_policy": "Every TS undergoes imaginary mode check and bidirectional displacement (+/-0.25 A along imaginary mode -> unconstrained wB97X-3c Opt) to verify reactant/product connectivity. One TS per family undergoes full bidirectional IRC: the most suspicious endpoint if any exists, else the unqueried TS whose omission changes Q most (or highest-impact TS if all queried)."
+  },
+  "families": [
+    {
+      "family_id": "F6_azide_methyl_acrylate",
+      "batch": "pilot_1",
+      "slot_role": "2-state regular selectivity (1 exchange, 4 exits)",
+      "reaction_class": "Huisgen [3+2] 1,3-dipolar cycloaddition of methyl azide + methyl acrylate (1,4- vs 1,5-triazoline regioselectivity across acrylate s-cis/s-trans conformers)",
+      "substrates": {
+        "conformer_substrate": "methyl acrylate (C=CC(=O)OC)",
+        "partner_monomer": "methyl azide (CN=[N+]=[N-])"
+      },
+      "smiles": {
+        "conformer": "C=CC(=O)OC",
+        "partner": "CN=[N+]=[N-]"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 19,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 333.15,
+      "concentration_M": 1.0,
+      "target_product": "1,4-triazoline (N1(Me)-C_beta, N3-C_alpha)",
+      "competitor_product": "1,5-triazoline (N1(Me)-C_alpha, N3-C_beta)",
+      "canonical_states": ["scis", "strans"],
+      "initial_distribution_p0": {
+        "mode": "uniform_50_50",
+        "vector": [0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_scis_strans_acrylate", "u": "scis", "v": "strans", "motion": "acrylate C=C-C(=O) s-cis/s-trans rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_scis_14", "state": "scis", "is_target": true, "product": "1,4-triazoline"},
+        {"label": "EXIT_scis_15", "state": "scis", "is_target": false, "product": "1,5-triazoline"},
+        {"label": "EXIT_strans_14", "state": "strans", "is_target": true, "product": "1,4-triazoline"},
+        {"label": "EXIT_strans_15", "state": "strans", "is_target": false, "product": "1,5-triazoline"}
+      ]
+    },
+    {
+      "family_id": "F7_DA_Cp_methacrolein",
+      "batch": "pilot_1",
+      "slot_role": "2-state competitive selectivity 50-70% (1 exchange, 4 exits)",
+      "reaction_class": "Bimolecular [4+2] Diels-Alder cycloaddition of cyclopentadiene + methacrolein (exo vs endo diastereoselectivity across methacrolein s-trans/s-cis conformers; textbook ~65-72% exo)",
+      "substrates": {
+        "conformer_substrate": "methacrolein (C=C(C)C=O)",
+        "partner_monomer": "cyclopentadiene (C1=CC=CC1)"
+      },
+      "smiles": {
+        "conformer": "C=C(C)C=O",
+        "partner": "C1=CC=CC1"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 22,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 298.15,
+      "concentration_M": 1.0,
+      "target_product": "exo-norbornene carboxaldehyde",
+      "competitor_product": "endo-norbornene carboxaldehyde",
+      "canonical_states": ["strans", "scis"],
+      "initial_distribution_p0": {
+        "mode": "uniform_50_50",
+        "vector": [0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_strans_scis_methacrolein", "u": "strans", "v": "scis", "motion": "methacrolein C=C-C=O s-trans/s-cis rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_strans_exo", "state": "strans", "is_target": true, "product": "exo_DA"},
+        {"label": "EXIT_strans_endo", "state": "strans", "is_target": false, "product": "endo_DA"},
+        {"label": "EXIT_scis_exo", "state": "scis", "is_target": true, "product": "exo_DA"},
+        {"label": "EXIT_scis_endo", "state": "scis", "is_target": false, "product": "endo_DA"}
+      ]
+    },
+    {
+      "family_id": "F8_nitrile_oxide_vinylformamide",
+      "batch": "batch_2",
+      "slot_role": "2-state nearly frozen conformational exchange (1 exchange, 4 exits)",
+      "reaction_class": "Nitrile oxide [3+2] cycloaddition of acetonitrile oxide + N-methyl-N-vinylformamide (slow amide E/Z rotation ~18-20 kcal/mol vs fast dipolar cycloaddition; 5- vs 4-isoxazoline)",
+      "substrates": {
+        "conformer_substrate": "N-methyl-N-vinylformamide (C=CN(C)C=O)",
+        "partner_monomer": "acetonitrile oxide (CC#[N+][O-])"
+      },
+      "smiles": {
+        "conformer": "C=CN(C)C=O",
+        "partner": "CC#[N+][O-]"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 20,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 298.15,
+      "concentration_M": 1.0,
+      "target_product": "5-amido-isoxazoline",
+      "competitor_product": "4-amido-isoxazoline",
+      "canonical_states": ["Z_amide", "E_amide"],
+      "initial_distribution_p0": {
+        "mode": "uniform_50_50",
+        "vector": [0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Z_E_amide", "u": "Z_amide", "v": "E_amide", "motion": "amide C(=O)-N Z/E rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Z_5isox", "state": "Z_amide", "is_target": true, "product": "5_isoxazoline"},
+        {"label": "EXIT_Z_4isox", "state": "Z_amide", "is_target": false, "product": "4_isoxazoline"},
+        {"label": "EXIT_E_5isox", "state": "E_amide", "is_target": true, "product": "5_isoxazoline"},
+        {"label": "EXIT_E_4isox", "state": "E_amide", "is_target": false, "product": "4_isoxazoline"}
+      ]
+    },
+    {
+      "family_id": "F9_diazo_methyl_crotonate",
+      "batch": "batch_2",
+      "slot_role": "2-state faster conformational exchange (1 exchange, 4 exits)",
+      "reaction_class": "Diazomethane [3+2] cycloaddition to methyl (E)-crotonate (fast s-cis/s-trans exchange ~5 kcal/mol vs concerted 1-pyrazoline formation; C-beta vs C-alpha regioselectivity)",
+      "substrates": {
+        "conformer_substrate": "methyl (E)-crotonate (C/C=C/C(=O)OC)",
+        "partner_monomer": "diazomethane (C=[N+]=[N-])"
+      },
+      "smiles": {
+        "conformer": "C/C=C/C(=O)OC",
+        "partner": "C=[N+]=[N-]"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 20,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 298.15,
+      "concentration_M": 1.0,
+      "target_product": "normal_1_pyrazoline (C_diazo-C_beta, N_term-C_alpha)",
+      "competitor_product": "inverse_1_pyrazoline (C_diazo-C_alpha, N_term-C_beta)",
+      "canonical_states": ["scis", "strans"],
+      "initial_distribution_p0": {
+        "mode": "uniform_50_50",
+        "vector": [0.5, 0.5]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_scis_strans_crotonate", "u": "scis", "v": "strans", "motion": "crotonate C=C-C(=O) s-cis/s-trans rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_scis_normal", "state": "scis", "is_target": true, "product": "normal_pyrazoline"},
+        {"label": "EXIT_scis_inverse", "state": "scis", "is_target": false, "product": "inverse_pyrazoline"},
+        {"label": "EXIT_strans_normal", "state": "strans", "is_target": true, "product": "normal_pyrazoline"},
+        {"label": "EXIT_strans_inverse", "state": "strans", "is_target": false, "product": "inverse_pyrazoline"}
+      ]
+    },
+    {
+      "family_id": "F10_epox_methoxybutene",
+      "batch": "batch_2",
+      "slot_role": "3-state competitive network 50-70% (2-3 exchanges, 6 exits)",
+      "reaction_class": "Concerted Bartlett peracid epoxidation of (S)-3-methoxybut-1-ene with performic acid (anti/erythro vs syn/threo facial diastereoselectivity across 3 allylic C=C-C* rotamers)",
+      "substrates": {
+        "conformer_substrate": "(S)-3-methoxybut-1-ene (C=C[C@H](C)OC)",
+        "partner_monomer": "performic acid (O=COO)"
+      },
+      "smiles": {
+        "conformer": "C=C[C@H](C)OC",
+        "partner": "O=COO"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 22,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 298.15,
+      "concentration_M": 1.0,
+      "target_product": "anti_epoxide",
+      "competitor_product": "syn_epoxide",
+      "canonical_states": ["H_in", "OMe_in", "Me_in"],
+      "initial_distribution_p0": {
+        "mode": "uniform_3state",
+        "vector": [0.3333333333, 0.3333333333, 0.3333333334]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Hin_OMein", "u": "H_in", "v": "OMe_in", "motion": "allylic C=C-C* rotation H_in <-> OMe_in"},
+        {"label": "EX_OMein_Mein", "u": "OMe_in", "v": "Me_in", "motion": "allylic C=C-C* rotation OMe_in <-> Me_in"},
+        {"label": "EX_Mein_Hin", "u": "Me_in", "v": "H_in", "motion": "allylic C=C-C* rotation Me_in <-> H_in"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Hin_anti", "state": "H_in", "is_target": true, "product": "anti_epoxide"},
+        {"label": "EXIT_Hin_syn", "state": "H_in", "is_target": false, "product": "syn_epoxide"},
+        {"label": "EXIT_OMein_anti", "state": "OMe_in", "is_target": true, "product": "anti_epoxide"},
+        {"label": "EXIT_OMein_syn", "state": "OMe_in", "is_target": false, "product": "syn_epoxide"},
+        {"label": "EXIT_Mein_anti", "state": "Me_in", "is_target": true, "product": "anti_epoxide"},
+        {"label": "EXIT_Mein_syn", "state": "Me_in", "is_target": false, "product": "syn_epoxide"}
+      ]
+    },
+    {
+      "family_id": "F11_IM_ene_crotonamide",
+      "batch": "batch_2",
+      "slot_role": "3-state cross-conformer kinetic bottleneck (2 exchanges, 6 exits)",
+      "reaction_class": "Thermal intramolecular Alder-ene cyclization of N-allyl-N-methyl-(E)-crotonamide (slow amide Z/E bottleneck + fast enone s-cis/s-trans exchange; trans vs cis gamma-lactam diastereoselectivity)",
+      "substrates": {
+        "conformer_substrate": "N-allyl-N-methyl-(E)-crotonamide (C=CCN(C)C(=O)/C=C/C)"
+      },
+      "smiles": {
+        "conformer": "C=CCN(C)C(=O)/C=C/C"
+      },
+      "charge": 0,
+      "multiplicity": 1,
+      "n_atoms": 23,
+      "solvent": "Toluene",
+      "xtb_solvent": "toluene",
+      "temperature_K": 423.15,
+      "concentration_M": null,
+      "target_product": "trans_gamma_lactam_ene",
+      "competitor_product": "cis_gamma_lactam_ene",
+      "canonical_states": ["Z_scis", "Z_strans", "E_scis"],
+      "initial_distribution_p0": {
+        "mode": "uniform_3state",
+        "vector": [0.3333333333, 0.3333333333, 0.3333333334]
+      },
+      "candidate_exchange_ts": [
+        {"label": "EX_Zscis_Zstrans_enone", "u": "Z_scis", "v": "Z_strans", "motion": "fast enone C=C-C(=O) rotation (Z-amide)"},
+        {"label": "EX_Zscis_Escis_amide", "u": "Z_scis", "v": "E_scis", "motion": "slow amide C(=O)-N bottleneck rotation"}
+      ],
+      "candidate_exit_ts": [
+        {"label": "EXIT_Zscis_trans", "state": "Z_scis", "is_target": true, "product": "trans_lactam"},
+        {"label": "EXIT_Zscis_cis", "state": "Z_scis", "is_target": false, "product": "cis_lactam"},
+        {"label": "EXIT_Zstrans_trans", "state": "Z_strans", "is_target": true, "product": "trans_lactam"},
+        {"label": "EXIT_Zstrans_cis", "state": "Z_strans", "is_target": false, "product": "cis_lactam"},
+        {"label": "EXIT_Escis_trans", "state": "E_scis", "is_target": true, "product": "trans_lactam"},
+        {"label": "EXIT_Escis_cis", "state": "E_scis", "is_target": false, "product": "cis_lactam"}
+      ]
+    }
+  ]
+}
